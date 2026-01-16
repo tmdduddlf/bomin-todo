@@ -15,197 +15,29 @@
     </header>
 
     <main class="layout">
-      <section class="panel inputs">
-        <h2>입력</h2>
-        <p class="panel-sub">영웅문에서 확인한 값을 입력하세요.</p>
-
-        <div class="field-grid">
-          <label class="field">
-            <span>종목</span>
-            <input v-model="form.symbol" placeholder="TQQQ" />
-          </label>
-          <label class="field">
-            <span>평단</span>
-            <input v-model.number="form.avgPrice" type="number" min="0" step="0.01" />
-          </label>
-          <label class="field">
-            <span>기준가</span>
-            <input v-model.number="form.basePrice" type="number" min="0" step="0.01" />
-          </label>
-          <label class="field">
-            <span>기준가 선택</span>
-            <select v-model="form.basePriceType">
-              <option value="current">현재가</option>
-              <option value="close">종가</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="block">
-          <div class="block-title">투입금 방식</div>
-          <div class="radio-row">
-            <label class="radio">
-              <input type="radio" value="total" v-model="form.budgetMode" />
-              <span>총투입금</span>
-            </label>
-            <label class="radio">
-              <input type="radio" value="perBuy" v-model="form.budgetMode" />
-              <span>1회차 매수금 × 분할횟수</span>
-            </label>
-          </div>
-          <div class="field-grid">
-            <label v-if="form.budgetMode === 'total'" class="field">
-              <span>총투입금</span>
-              <input v-model.number="form.totalAmount" type="number" min="0" step="0.01" />
-            </label>
-            <label v-else class="field">
-              <span>1회차 매수금</span>
-              <input v-model.number="form.perBuyAmount" type="number" min="0" step="0.01" />
-            </label>
-            <label v-if="form.budgetMode === 'perBuy'" class="field">
-              <span>분할횟수</span>
-              <input v-model.number="form.splitCount" type="number" min="1" step="1" />
-            </label>
-          </div>
-        </div>
-
-        <div class="field-grid">
-          <label class="field">
-            <span>매수 분할비율 A</span>
-            <input v-model.number="form.ratioA" type="number" min="0" step="0.01" />
-            <small>합계 1.0</small>
-          </label>
-          <label class="field">
-            <span>매수 분할비율 B</span>
-            <input v-model.number="form.ratioB" type="number" min="0" step="0.01" />
-            <small>현재 합계 {{ ratioSum.toFixed(2) }}</small>
-          </label>
-        </div>
-
-        <div class="field-grid">
-          <label class="field">
-            <span>하방%</span>
-            <input v-model.number="form.downsidePct" type="number" min="0" step="0.01" />
-            <small>0.10 = 10%</small>
-          </label>
-          <label class="field">
-            <span>상단 가산율</span>
-            <input v-model.number="form.addPct" type="number" min="0" step="0.01" />
-            <small>0.10 = 10%</small>
-          </label>
-          <label class="field">
-            <span>익절률</span>
-            <input v-model.number="form.profitPct" type="number" min="0" step="0.01" />
-            <small>0.10 = 10%</small>
-          </label>
-          <label class="field">
-            <span>주문유형</span>
-            <select v-model="form.orderType">
-              <option value="LIMIT">지정가</option>
-              <option value="LOC">LOC 표기</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="field-grid">
-          <label class="field">
-            <span>유효기간</span>
-            <select v-model="form.validity">
-              <option value="DAY">당일</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>수량 라운딩</span>
-            <select v-model="form.rounding">
-              <option value="floor">정수 내림</option>
-              <option value="fractional">소수점 허용</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="block">
-          <div class="block-title">익절 매도 수량</div>
-          <div class="radio-row">
-            <label class="radio">
-              <input type="radio" value="calculated" v-model="form.sellQtyMode" />
-              <span>계산 수량 사용</span>
-            </label>
-            <label class="radio">
-              <input type="radio" value="holding" v-model="form.sellQtyMode" />
-              <span>보유수량 직접 입력</span>
-            </label>
-          </div>
-          <div v-if="form.sellQtyMode === 'holding'" class="field-grid">
-            <label class="field">
-              <span>보유수량</span>
-              <input v-model.number="form.holdingQty" type="number" min="0" step="1" />
-            </label>
-          </div>
-        </div>
-
-        <div class="alerts">
-          <div v-if="errors.length" class="alert error">
-            <strong>입력 오류</strong>
-            <ul>
-              <li v-for="error in errors" :key="error.code">{{ error.message }}</li>
-            </ul>
-          </div>
-          <div v-if="warnings.length" class="alert warn">
-            <strong>주의</strong>
-            <ul>
-              <li v-for="warning in warnings" :key="warning.message">{{ warning.message }}</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <ManualOrderForm
+        :form="store.form"
+        :ratio-sum="ratioSum"
+        :errors="errors"
+        :warnings="warnings"
+        @update="onUpdate"
+      />
 
       <section class="panel output">
         <h2>오늘 할 일</h2>
         <p class="panel-sub">주문명/가격/수량/주문유형/유효기간을 그대로 입력하세요.</p>
 
-        <div class="summary">
-          <div class="summary-item">
-            <span>총투입금</span>
-            <strong>{{ formatMoney(derived.budget) }}</strong>
-          </div>
-          <div class="summary-item">
-            <span>평단이하 매수 금액</span>
-            <strong>{{ formatMoney(derived.amountA) }}</strong>
-          </div>
-          <div class="summary-item">
-            <span>체결 유도용 매수 금액</span>
-            <strong>{{ formatMoney(derived.amountB) }}</strong>
-          </div>
-        </div>
+        <ManualOrderSummary :summary="derived" :format-money="formatMoney" />
 
         <div v-if="orders.length === 0" class="empty">
           입력값을 채우면 오늘의 주문 리스트가 생성됩니다.
         </div>
-        <div v-else class="order-list">
-          <article v-for="order in displayOrders" :key="order.id" class="order-card">
-            <div class="order-head">
-              <strong>{{ order.name }}</strong>
-              <div class="tag-row">
-                <span class="tag">{{ order.orderTypeLabel }}</span>
-                <span class="tag ghost">{{ order.validityLabel }}</span>
-              </div>
-            </div>
-            <div class="order-grid">
-              <div>
-                <span>가격</span>
-                <strong>{{ formatMoney(order.price) }}</strong>
-              </div>
-              <div>
-                <span>수량</span>
-                <strong>{{ formatQty(order.qty) }}</strong>
-              </div>
-              <div>
-                <span>금액</span>
-                <strong>{{ formatMoney(order.amount) }}</strong>
-              </div>
-            </div>
-          </article>
-        </div>
+        <ManualOrderList
+          v-else
+          :orders="displayOrders"
+          :format-money="formatMoney"
+          :format-qty="formatQty"
+        />
 
         <div class="checklist">
           <h3>체결 확인</h3>
@@ -220,76 +52,43 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from "vue";
-import { calculateOrders } from "./orderCalculator.js";
+import { computed } from "vue";
+import { useManualOrderStore } from "./stores/manualOrder";
+import ManualOrderForm from "./components/ManualOrderForm.vue";
+import ManualOrderSummary from "./components/ManualOrderSummary.vue";
+import ManualOrderList, { type DisplayOrder } from "./components/ManualOrderList.vue";
 
-const form = reactive({
-  symbol: "TQQQ",
-  avgPrice: 40,
-  basePrice: 38,
-  basePriceType: "current",
-  budgetMode: "total",
-  totalAmount: 1000,
-  perBuyAmount: 100,
-  splitCount: 10,
-  ratioA: 0.5,
-  ratioB: 0.5,
-  downsidePct: 0,
-  addPct: 0.1,
-  profitPct: 0.1,
-  orderType: "LIMIT",
-  validity: "DAY",
-  rounding: "floor",
-  sellQtyMode: "calculated",
-  holdingQty: 0,
-});
+const store = useManualOrderStore();
 
-const calculation = computed(() =>
-  calculateOrders({
-    symbol: form.symbol,
-    avgPrice: form.avgPrice,
-    basePrice: form.basePrice,
-    basePriceType: form.basePriceType,
-    totalAmount: form.budgetMode === "total" ? form.totalAmount : undefined,
-    perBuyAmount: form.budgetMode === "perBuy" ? form.perBuyAmount : undefined,
-    splitCount: form.budgetMode === "perBuy" ? form.splitCount : undefined,
-    ratioA: form.ratioA,
-    ratioB: form.ratioB,
-    downsidePct: form.downsidePct,
-    addPct: form.addPct,
-    profitPct: form.profitPct,
-    orderType: form.orderType,
-    validity: form.validity,
-    rounding: form.rounding,
-    sellQtyMode: form.sellQtyMode,
-    holdingQty: form.sellQtyMode === "holding" ? form.holdingQty : undefined,
-  })
-);
-
+const calculation = computed(() => store.calculation);
 const errors = computed(() => calculation.value.errors);
 const warnings = computed(() => calculation.value.warnings);
 const orders = computed(() => calculation.value.orders);
 const derived = computed(() => calculation.value.derived);
 
 const ratioSum = computed(() => {
-  const sum = Number(form.ratioA) + Number(form.ratioB);
+  const sum = Number(store.form.ratioA) + Number(store.form.ratioB);
   return Number.isFinite(sum) ? sum : 0;
 });
 
 const basePriceLabel = computed(() =>
-  form.basePriceType === "current" ? "현재가 기준" : "종가 기준"
+  store.form.basePriceType === "current" ? "현재가 기준" : "종가 기준"
 );
 
 const orderTypeLabel = (value: string) => (value === "LOC" ? "LOC" : "지정가");
 const validityLabel = (value: string) => (value === "DAY" ? "당일" : value);
 
-const displayOrders = computed(() =>
+const displayOrders = computed<DisplayOrder[]>(() =>
   orders.value.map((order) => ({
     ...order,
     orderTypeLabel: orderTypeLabel(order.orderType),
     validityLabel: validityLabel(order.validity),
   }))
 );
+
+const onUpdate = (payload: { field: keyof typeof store.form; value: unknown }) => {
+  store.updateField(payload.field, payload.value as never);
+};
 
 const formatMoney = (value?: number) =>
   value === undefined || Number.isNaN(value)
