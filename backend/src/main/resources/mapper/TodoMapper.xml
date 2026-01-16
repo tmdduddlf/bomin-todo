@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.mapper.TodoMapper">
+
+  <select id="findByDate" parameterType="java.time.LocalDate" resultType="com.bomin.todo.model.Todo">
+    select id, todo_date, title, completed, priority, sort_order, created_at
+    from todos
+    where todo_date = #{date}
+    order by sort_order asc, id desc
+  </select>
+
+  <select id="findById" parameterType="long" resultType="com.bomin.todo.model.Todo">
+    select id, todo_date, title, completed, priority, sort_order, created_at
+    from todos
+    where id = #{id}
+  </select>
+
+  <select id="findMaxOrderByDate" parameterType="java.time.LocalDate" resultType="int">
+    select max(sort_order)
+    from todos
+    where todo_date = #{date}
+  </select>
+
+  <insert id="insert" parameterType="com.bomin.todo.model.Todo" useGeneratedKeys="true" keyProperty="id">
+    insert into todos (todo_date, title, completed, priority, sort_order, created_at)
+    values (#{todoDate}, #{title}, #{completed}, #{priority}, #{sortOrder}, current_timestamp)
+  </insert>
+
+  <update id="update" parameterType="com.bomin.todo.model.Todo">
+    update todos
+    set title = #{title},
+        completed = #{completed},
+        priority = #{priority}
+    where id = #{id}
+  </update>
+
+  <update id="updateOrder">
+    update todos
+    set sort_order = #{sortOrder}
+    where id = #{id}
+  </update>
+
+  <delete id="delete" parameterType="long">
+    delete from todos
+    where id = #{id}
+  </delete>
+
+</mapper>

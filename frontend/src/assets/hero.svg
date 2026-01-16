@@ -1,0 +1,32 @@
+<svg width="520" height="320" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f2937"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#c7d2fe" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="520" height="320" rx="28" fill="url(#glow)"/>
+  <g transform="translate(70 50)">
+    <rect x="0" y="0" width="260" height="180" rx="24" fill="url(#card)"/>
+    <rect x="22" y="24" width="130" height="14" rx="7" fill="#cbd5f5"/>
+    <rect x="22" y="52" width="190" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="22" y="74" width="160" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="22" y="110" width="200" height="16" rx="8" fill="#e2e8f0"/>
+    <rect x="22" y="140" width="170" height="10" rx="5" fill="#e2e8f0"/>
+  </g>
+  <g transform="translate(220 120)">
+    <rect x="0" y="0" width="230" height="150" rx="22" fill="#ffffff" opacity="0.92"/>
+    <rect x="24" y="26" width="120" height="12" rx="6" fill="#e2e8f0"/>
+    <rect x="24" y="52" width="160" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="24" y="72" width="120" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="24" y="104" width="80" height="26" rx="13" fill="url(#accent)"/>
+  </g>
+</svg>
