@@ -42,6 +42,22 @@ class ManualOrderValidator {
             issues.add(issue("profit_pct", "익절률은 0 이상이어야 합니다."));
         }
 
+        if (request.getOrderType() == null) {
+            issues.add(issue("order_type", "주문유형을 선택하세요."));
+        }
+
+        if (request.getValidity() == null) {
+            issues.add(issue("validity", "유효기간을 선택하세요."));
+        }
+
+        if (request.getRounding() == null) {
+            issues.add(issue("rounding", "수량 라운딩 규칙을 선택하세요."));
+        }
+
+        if (request.getSellQtyMode() == null) {
+            issues.add(issue("sell_qty_mode", "익절 매도 수량 기준을 선택하세요."));
+        }
+
         if (!isPositive(request.getRatioA()) || !isPositive(request.getRatioB())) {
             issues.add(issue("ratio", "매수 분할비율은 0보다 커야 합니다."));
         } else {
