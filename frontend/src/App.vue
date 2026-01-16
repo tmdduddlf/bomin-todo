@@ -4,111 +4,48 @@
       <div class="brand">
         <div class="brand-mark"></div>
         <div>
-          <p class="brand-title">오늘 할 일</p>
-          <p class="brand-sub">영웅문S 주문 입력을 헷갈리지 않게 정리합니다.</p>
+          <p class="brand-title">Bomin Console</p>
+          <p class="brand-sub">투두와 무한매수 보조 화면</p>
         </div>
       </div>
-      <div class="context-card">
-        <span>기준</span>
-        <strong>{{ basePriceLabel }}</strong>
+      <div class="top-actions">
+        <div v-if="currentView === 'manual'" class="context-card">
+          <span>기준</span>
+          <strong>{{ basePriceLabel }}</strong>
+        </div>
+        <button class="nav-btn" @click="goEntry">서비스 선택</button>
       </div>
     </header>
 
-    <main class="layout">
-      <ManualOrderForm
-        :form="store.form"
-        :ratio-sum="ratioSum"
-        :errors="errors"
-        :warnings="warnings"
-        @update="onUpdate"
-      />
-
-      <section class="panel output">
-        <h2>오늘 할 일</h2>
-        <p class="panel-sub">주문명/가격/수량/주문유형/유효기간을 그대로 입력하세요.</p>
-
-        <ManualOrderSummary :summary="derived" :format-money="formatMoney" />
-
-        <div v-if="orders.length === 0" class="empty">
-          입력값을 채우면 오늘의 주문 리스트가 생성됩니다.
-        </div>
-        <ManualOrderList
-          v-else
-          :orders="displayOrders"
-          :format-money="formatMoney"
-          :format-qty="formatQty"
-        />
-
-        <div class="checklist">
-          <h3>체결 확인</h3>
-          <ol>
-            <li>영웅문S에 위 주문값을 그대로 입력합니다.</li>
-            <li>체결/미체결 내역에서 주문값이 일치하는지 확인합니다.</li>
-          </ol>
-        </div>
-      </section>
+    <main :class="['layout', { single: currentView !== 'manual' }]">
+      <EntryPage v-if="currentView === 'entry'" @select="onSelect" />
+      <ManualOrderView v-else-if="currentView === 'manual'" />
+      <TodoView v-else />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useManualOrderStore } from "./stores/manualOrder";
-import ManualOrderForm from "./components/ManualOrderForm.vue";
-import ManualOrderSummary from "./components/ManualOrderSummary.vue";
-import ManualOrderList, { type DisplayOrder } from "./components/ManualOrderList.vue";
+import EntryPage from "./components/EntryPage.vue";
+import ManualOrderView from "./components/ManualOrderView.vue";
+import TodoView from "./components/TodoView.vue";
 
-const store = useManualOrderStore();
-
-const calculation = computed(() => store.calculation);
-const errors = computed(() => calculation.value.errors);
-const warnings = computed(() => calculation.value.warnings);
-type RawOrder = {
-  id: string;
-  name: string;
-  price: number;
-  qty: number;
-  amount: number;
-  orderType: string;
-  validity: string;
-};
-
-const orders = computed<RawOrder[]>(() => calculation.value.orders);
-const derived = computed(() => calculation.value.derived);
-
-const ratioSum = computed(() => {
-  const sum = Number(store.form.ratioA) + Number(store.form.ratioB);
-  return Number.isFinite(sum) ? sum : 0;
-});
+const currentView = ref<"entry" | "manual" | "todo">("entry");
+const manualStore = useManualOrderStore();
 
 const basePriceLabel = computed(() =>
-  store.form.basePriceType === "current" ? "현재가 기준" : "종가 기준"
+  manualStore.form.basePriceType === "current" ? "현재가 기준" : "종가 기준"
 );
 
-const orderTypeLabel = (value: string) => (value === "LOC" ? "LOC" : "지정가");
-const validityLabel = (value: string) => (value === "DAY" ? "당일" : value);
-
-const displayOrders = computed<DisplayOrder[]>(() =>
-  orders.value.map((order) => ({
-    ...order,
-    orderTypeLabel: orderTypeLabel(order.orderType),
-    validityLabel: validityLabel(order.validity),
-  }))
-);
-
-const onUpdate = (payload: { field: keyof typeof store.form; value: unknown }) => {
-  store.updateField(payload.field, payload.value as never);
+const goEntry = () => {
+  currentView.value = "entry";
 };
 
-const formatMoney = (value?: number) =>
-  value === undefined || Number.isNaN(value)
-    ? "-"
-    : value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const formatQty = (value?: number) =>
-  value === undefined || Number.isNaN(value)
-    ? "-"
-    : value.toLocaleString(undefined, { maximumFractionDigits: 4 });
+const onSelect = (view: "manual" | "todo") => {
+  currentView.value = view;
+};
 </script>
 
 <style scoped>
@@ -191,6 +128,22 @@ const formatQty = (value?: number) =>
   color: var(--muted);
 }
 
+.top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #111827;
+  color: #fff;
+}
+
 .context-card {
   display: inline-flex;
   flex-direction: column;
@@ -216,16 +169,16 @@ const formatQty = (value?: number) =>
   gap: 24px;
 }
 
+.layout.single {
+  grid-template-columns: 1fr;
+}
+
 .panel {
   background: var(--panel);
   border-radius: 20px;
   padding: 24px;
   box-shadow: var(--shadow);
   animation: floatIn 0.6s ease both;
-}
-
-.panel:nth-child(2) {
-  animation-delay: 0.08s;
 }
 
 .panel h2 {
@@ -237,6 +190,18 @@ const formatQty = (value?: number) =>
   margin: 0 0 18px;
   color: var(--muted);
   font-size: 14px;
+}
+
+.entry {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
 }
 
 .field-grid {
@@ -254,7 +219,11 @@ const formatQty = (value?: number) =>
 }
 
 .field input,
-.field select {
+.field select,
+.todo-new,
+.todo-title,
+.todo-priority,
+.todo-date input {
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid #e2e8f0;
@@ -324,6 +293,24 @@ const formatQty = (value?: number) =>
 .alert.warn {
   background: rgba(254, 249, 195, 0.9);
   color: #92400e;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: #111827;
+  color: #fff;
+}
+
+.btn.ghost {
+  background: #f3f4f6;
+  color: #111827;
 }
 
 .summary {
@@ -426,6 +413,61 @@ const formatQty = (value?: number) =>
   font-size: 13px;
 }
 
+.manual-order-view {
+  display: contents;
+}
+
+.todo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.todo-date {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.todo-inputs {
+  display: grid;
+  grid-template-columns: 1fr 140px auto;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.todo-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.todo-title {
+  border: none;
+  background: transparent;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 @keyframes floatIn {
   from {
     opacity: 0;
@@ -449,6 +491,14 @@ const formatQty = (value?: number) =>
   .order-grid {
     grid-template-columns: 1fr;
   }
+
+  .todo-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .todo-item {
+    grid-template-columns: auto 1fr;
+  }
 }
 
 @media (max-width: 720px) {
@@ -463,6 +513,10 @@ const formatQty = (value?: number) =>
 
   .field-grid {
     grid-template-columns: 1fr;
+  }
+
+  .entry-actions {
+    flex-direction: column;
   }
 }
 </style>
