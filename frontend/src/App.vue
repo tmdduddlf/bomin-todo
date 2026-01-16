@@ -201,31 +201,35 @@ const onSelect = (view: "manual" | "todo") => {
 .entry-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .entry-card {
   border: none;
   text-align: left;
-  padding: 20px;
-  border-radius: 18px;
+  padding: 22px;
+  border-radius: 20px;
   background: #fff;
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
   cursor: pointer;
   display: grid;
   gap: 10px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  position: relative;
+  overflow: hidden;
 }
 
 .entry-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  transform: translateY(-3px);
+  box-shadow: 0 28px 55px rgba(15, 23, 42, 0.16);
+  border-color: rgba(15, 23, 42, 0.18);
 }
 
 .entry-eyebrow {
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.28em;
   color: var(--muted);
 }
 
@@ -239,13 +243,20 @@ const onSelect = (view: "manual" | "todo") => {
 }
 
 .entry-manual {
-  background: linear-gradient(135deg, rgba(255, 235, 214, 0.9), rgba(255, 255, 255, 0.9));
-  border: 1px solid rgba(255, 140, 87, 0.25);
+  background: linear-gradient(135deg, rgba(255, 232, 210, 0.9), rgba(255, 255, 255, 0.92));
 }
 
 .entry-todo {
-  background: linear-gradient(135deg, rgba(214, 238, 255, 0.9), rgba(255, 255, 255, 0.9));
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: linear-gradient(135deg, rgba(214, 242, 255, 0.9), rgba(255, 255, 255, 0.92));
+}
+
+.entry-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.6), transparent 55%);
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 .field-grid {
