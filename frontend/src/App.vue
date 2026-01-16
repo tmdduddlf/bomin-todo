@@ -48,7 +48,7 @@ const onSelect = (view: "manual" | "todo") => {
 };
 </script>
 
-<style scoped>
+<style>
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap");
 
 :global(:root) {
@@ -218,6 +218,9 @@ const onSelect = (view: "manual" | "todo") => {
   border: 1px solid rgba(15, 23, 42, 0.08);
   position: relative;
   overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
 }
 
 .entry-card:hover {
