@@ -10,6 +10,8 @@
 - 입력 검증 및 경고 메시지 제공
 - 프론트 Pinia store 중심 단방향 데이터 흐름
 - 백엔드 계산/검증/주문 생성 책임 분리 + In/Out DTO Builder 패턴
+- 날짜별 투두 CRUD 및 우선순위 관리
+- 드래그/정렬 순서 저장(백엔드 정렬 API)
 
 ## 아키텍처 개요
 - Frontend: Vue 3 + Vite + Pinia
@@ -28,6 +30,16 @@
 - DTO (Builder 패턴)
   - In: `ManualOrderRequest`
   - Out: `ManualOrderResponse`, `ManualOrderSummary`, `ManualOrderItem`, `ValidationIssue`
+
+## 투두 기능
+- API
+  - `GET /api/todos?date=YYYY-MM-DD`
+  - `POST /api/todos`
+  - `PUT /api/todos/{id}`
+  - `PUT /api/todos/order`
+  - `DELETE /api/todos/{id}`
+- Frontend store: `frontend/src/stores/todos.ts`
+- Backend 서비스/컨트롤러: `backend/src/main/java/com/bomin/todo/service/TodoService.java`, `backend/src/main/java/com/bomin/todo/controller/TodoController.java`
 
 ## 프론트 구성
 - Pinia store: `frontend/src/stores/manualOrder.ts`
