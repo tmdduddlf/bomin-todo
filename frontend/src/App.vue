@@ -194,14 +194,58 @@ const onSelect = (view: "manual" | "todo") => {
 
 .entry {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   align-items: start;
 }
 
-.entry-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.entry-card {
+  border: none;
+  text-align: left;
+  padding: 20px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  display: grid;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.entry-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+}
+
+.entry-eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.entry-card strong {
+  font-size: 20px;
+}
+
+.entry-desc {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.entry-manual {
+  background: linear-gradient(135deg, rgba(255, 235, 214, 0.9), rgba(255, 255, 255, 0.9));
+  border: 1px solid rgba(255, 140, 87, 0.25);
+}
+
+.entry-todo {
+  background: linear-gradient(135deg, rgba(214, 238, 255, 0.9), rgba(255, 255, 255, 0.9));
+  border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 .field-grid {
@@ -515,8 +559,8 @@ const onSelect = (view: "manual" | "todo") => {
     grid-template-columns: 1fr;
   }
 
-  .entry-actions {
-    flex-direction: column;
+  .entry-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>
