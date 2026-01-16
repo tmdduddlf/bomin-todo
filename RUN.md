@@ -37,6 +37,8 @@
 - `frontend/src/components/ManualOrderSummary.vue`
 - `frontend/src/components/ManualOrderList.vue`
 - `frontend/src/App.vue`
+- `frontend/src/orderCalculator.d.ts`
+- `frontend/src/vite-env.d.ts`
 
 ## 롤백/주의사항
 - 롤백은 `git revert <commit>`으로 각 단계 커밋을 되돌린다.
