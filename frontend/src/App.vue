@@ -63,7 +63,17 @@ const store = useManualOrderStore();
 const calculation = computed(() => store.calculation);
 const errors = computed(() => calculation.value.errors);
 const warnings = computed(() => calculation.value.warnings);
-const orders = computed(() => calculation.value.orders);
+type RawOrder = {
+  id: string;
+  name: string;
+  price: number;
+  qty: number;
+  amount: number;
+  orderType: string;
+  validity: string;
+};
+
+const orders = computed<RawOrder[]>(() => calculation.value.orders);
 const derived = computed(() => calculation.value.derived);
 
 const ratioSum = computed(() => {
