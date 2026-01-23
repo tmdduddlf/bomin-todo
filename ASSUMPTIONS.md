@@ -14,5 +14,10 @@
 - 소셜 로그인 사용자 저장은 서버 메모리(Map) 기반으로 처리한다.
 - 허용 리다이렉트 목록은 application.yml에 명시된 allowlist만 통과하도록 한다.
 - Mock 모드는 환경변수로 켤 수 있으며, local/dev 프로파일에서도 기본은 비활성화라고 가정한다.
+- local 프로파일은 upstream base URL을 기본값(Groq OpenAI 호환)으로 두고, API 키는 환경변수로 주입한다고 가정한다.
 - 외부 LLM upstream은 OpenAI 호환 SSE(라인 단위 data: ...)를 제공한다고 가정한다.
 - Continue 플러그인은 SSE 기반 스트리밍 응답을 그대로 읽을 수 있다고 가정한다.
+- Groq SSE 데모는 OpenAI 호환 SSE 포맷(라인 단위 data:)을 그대로 사용한다고 가정한다.
+- Groq API Key는 데모 목적상 코드 상수로 입력하며, 노출 시 즉시 폐기/재발급한다고 가정한다.
+- Groq SSE 스트림은 stream_options.include_usage를 지원하며, usage 필드가 있으면 토큰 로그를 남긴다고 가정한다.
+- Java 17을 기준으로 개발하며, 가독성이 높아지는 경우 람다/스트림/record/var/Optional을 허용한다고 가정한다.

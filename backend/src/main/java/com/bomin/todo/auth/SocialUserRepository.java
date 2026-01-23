@@ -3,7 +3,6 @@ package com.bomin.todo.auth;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
@@ -13,7 +12,11 @@ public class SocialUserRepository {
 
     public SocialUser upsert(SocialProvider provider, String providerUserId, String nickname, String email) {
         String key = toKey(provider, providerUserId);
-        SocialUser user = store.computeIfAbsent(key, k -> new SocialUser(provider, providerUserId));
+        SocialUser user = store.get(key);
+        if (user == null) {
+            user = new SocialUser(provider, providerUserId);
+            store.put(key, user);
+        }
         if (nickname != null && !nickname.isBlank()) {
             user.setNickname(nickname);
         }
@@ -23,8 +26,8 @@ public class SocialUserRepository {
         return user;
     }
 
-    public Optional<SocialUser> findByProvider(SocialProvider provider, String providerUserId) {
-        return Optional.ofNullable(store.get(toKey(provider, providerUserId)));
+    public SocialUser findByProvider(SocialProvider provider, String providerUserId) {
+        return store.get(toKey(provider, providerUserId));
     }
 
     private String toKey(SocialProvider provider, String providerUserId) {

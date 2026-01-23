@@ -1,0 +1,29 @@
+{
+  "slug": "groq-sse-stream",
+  "display_title": "[LLM] Groq SSE 스트리밍 데모 (Spring MVC + Vue3)",
+  "title": "Groq SSE 스트리밍 데모",
+  "date": "2026-01-23",
+  "request": "Groq OpenAI 호환 SSE 스트리밍을 POST로 호출하고, 브라우저에서 토큰을 읽어 출력하는 데모 화면과 API를 추가한다.",
+  "tags": ["llm", "groq", "sse", "streaming", "demo"],
+  "entry_points": [
+    "backend/src/main/java/com/bomin/todo/groq/GroqStreamController.java",
+    "backend/src/main/java/com/bomin/todo/groq/GroqStreamService.java",
+    "backend/src/main/java/com/bomin/todo/groq/dto/GroqStreamReq.java",
+    "/api/groq/stream",
+    "frontend/src/stores/groqStream.ts",
+    "frontend/src/components/llm/GroqStreamDemo.vue",
+    "frontend/src/components/EntryPage.vue",
+    "frontend/src/App.vue",
+    "/demo/groq-stream"
+  ],
+  "verify": [
+    "cd backend && ./mvnw test",
+    "cd frontend && npm run build"
+  ],
+  "notes": [
+    "GroqStreamService의 GROQ_API_KEY 상수를 실제 키로 교체해야 합니다.",
+    "Groq upstream은 OpenAI 호환 SSE 형식(data: ...)을 반환한다고 가정합니다.",
+    "CORS는 WebConfig의 /api/** 허용 규칙에 의해 처리됩니다."
+  ],
+  "demo_route": "/demo/groq-stream"
+}

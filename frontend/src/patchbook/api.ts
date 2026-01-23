@@ -57,7 +57,7 @@ const buildUrl = (base: string, path: string) => {
 
 const fetchJson = async (path: string) => {
   const primaryUrl = buildUrl(API_BASE, path);
-  const fallbackBase = `${window.location.protocol}//${window.location.hostname}:8080`;
+  const fallbackBase = `${window.location.protocol}//${window.location.hostname}:8081`;
   const fallbackUrl = buildUrl(fallbackBase, path);
   const debug: PatchbookDebug = {
     at: new Date().toISOString(),

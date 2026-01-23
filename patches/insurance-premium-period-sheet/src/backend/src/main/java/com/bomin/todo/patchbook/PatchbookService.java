@@ -9,16 +9,17 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 public class PatchbookService {
@@ -37,14 +38,36 @@ public class PatchbookService {
             return Collections.emptyList();
         }
 
-        try (Stream<Path> paths = Files.list(root)) {
-            return paths
-                    .filter(Files::isDirectory)
-                    .map(this::readListItem)
-                    .flatMap(Optional::stream)
-                    .sorted(Comparator.comparing(PatchbookListItem::getDate, Comparator.nullsLast(String::compareTo)).reversed())
-                    .collect(Collectors.toList());
+        List<PatchbookListItem> items = new ArrayList<>();
+        try (DirectoryStream<Path> paths = Files.newDirectoryStream(root)) {
+            for (Path path : paths) {
+                if (!Files.isDirectory(path)) {
+                    continue;
+                }
+                PatchbookListItem item = readListItem(path);
+                if (item != null) {
+                    items.add(item);
+                }
+            }
         }
+        items.sort(new Comparator<PatchbookListItem>() {
+            @Override
+            public int compare(PatchbookListItem left, PatchbookListItem right) {
+                String leftDate = left == null ? null : left.getDate();
+                String rightDate = right == null ? null : right.getDate();
+                if (leftDate == null && rightDate == null) {
+                    return 0;
+                }
+                if (leftDate == null) {
+                    return 1;
+                }
+                if (rightDate == null) {
+                    return -1;
+                }
+                return rightDate.compareTo(leftDate);
+            }
+        });
+        return items;
     }
 
     public PatchbookDetailResponse getDetail(String slug) throws IOException {
@@ -59,10 +82,10 @@ public class PatchbookService {
         return new PatchbookDetailResponse(manifest, summary, applyGuide, fileList, diff, files);
     }
 
-    private Optional<PatchbookListItem> readListItem(Path patchDir) {
+    private PatchbookListItem readListItem(Path patchDir) {
         try {
             Map<String, Object> manifest = readManifest(patchDir);
-            return Optional.of(new PatchbookListItem(
+            return new PatchbookListItem(
                     String.valueOf(manifest.getOrDefault("slug", patchDir.getFileName().toString())),
                     String.valueOf(manifest.getOrDefault("display_title", "")),
                     String.valueOf(manifest.getOrDefault("title", "")),
@@ -70,16 +93,16 @@ public class PatchbookService {
                     String.valueOf(manifest.getOrDefault("date", "")),
                     toStringList(manifest.get("tags")),
                     String.valueOf(manifest.getOrDefault("demo_route", ""))
-            ));
+            );
         } catch (IOException ex) {
-            return Optional.empty();
+            return null;
         }
     }
 
     private Map<String, Object> readManifest(Path patchDir) throws IOException {
         Path manifestPath = patchDir.resolve("manifest.json");
         byte[] bytes = Files.readAllBytes(manifestPath);
-        return objectMapper.readValue(bytes, new TypeReference<>() {});
+        return objectMapper.readValue(bytes, new TypeReference<Map<String, Object>>() {});
     }
 
     private String readOptional(Path path) throws IOException {
@@ -94,18 +117,27 @@ public class PatchbookService {
             return Collections.emptyList();
         }
         List<PatchbookFileEntry> files = new ArrayList<>();
-        try (Stream<Path> paths = Files.walk(root)) {
-            for (Path path : paths.filter(Files::isRegularFile).toList()) {
-                String relative = root.relativize(path).toString().replace("\\", "/");
-                files.add(new PatchbookFileEntry(relative, Files.readString(path, StandardCharsets.UTF_8)));
+        Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+            @Override
+            public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) throws IOException {
+                if (attrs != null && attrs.isRegularFile()) {
+                    String relative = root.relativize(path).toString().replace("\\", "/");
+                    files.add(new PatchbookFileEntry(relative, Files.readString(path, StandardCharsets.UTF_8)));
+                }
+                return FileVisitResult.CONTINUE;
             }
-        }
+        });
         return files;
     }
 
     private List<String> toStringList(Object value) {
-        if (value instanceof List<?> list) {
-            return list.stream().map(String::valueOf).collect(Collectors.toList());
+        if (value instanceof List<?>) {
+            List<?> list = (List<?>) value;
+            List<String> output = new ArrayList<>();
+            for (Object entry : list) {
+                output.add(String.valueOf(entry));
+            }
+            return output;
         }
         return Collections.emptyList();
     }

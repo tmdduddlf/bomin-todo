@@ -23,6 +23,11 @@
         <strong>Continue 프록시</strong>
         <span class="entry-desc">스트리밍 데모</span>
       </button>
+      <button class="entry-card entry-llm" @click="$emit('select', 'groq')">
+        <span class="entry-eyebrow">LLM</span>
+        <strong>Groq SSE</strong>
+        <span class="entry-desc">Groq 스트리밍 테스트</span>
+      </button>
     </div>
   </section>
 </template>
@@ -30,6 +35,6 @@
 <script setup lang="ts">
 // [PATCH:insurance-premium-period-sheet] entry selection for multi-service navigation
 const emit = defineEmits<{
-  (event: "select", value: "manual" | "todo" | "admin" | "llm"): void;
+  (event: "select", value: "manual" | "todo" | "admin" | "llm" | "groq"): void;
 }>();
 </script>

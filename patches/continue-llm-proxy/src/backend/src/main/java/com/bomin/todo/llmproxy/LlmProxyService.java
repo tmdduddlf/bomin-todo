@@ -5,13 +5,12 @@ import com.bomin.todo.llmproxy.dto.ChatMessage;
 import com.bomin.todo.llmproxy.dto.ContinueChatRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -19,6 +18,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -39,55 +39,57 @@ public class LlmProxyService {
                 .build();
     }
 
-    public void streamOpenAi(ChatCompletionRequest request, OutputStream outputStream) {
+    public void streamOpenAi(ChatCompletionRequest request, SseEmitter emitter) {
         ChatCompletionRequest payload = normalizeChatRequest(request);
-        streamUpstream(payload, outputStream, true);
+        streamUpstream(payload, emitter, true);
     }
 
-    public void streamContinue(ContinueChatRequest request, OutputStream outputStream) {
+    public void streamContinue(ContinueChatRequest request, SseEmitter emitter) {
         ChatCompletionRequest payload = normalizeContinueRequest(request);
-        streamUpstream(payload, outputStream, false);
+        streamUpstream(payload, emitter, false);
     }
 
     private ChatCompletionRequest normalizeChatRequest(ChatCompletionRequest request) {
-        String model = request.model();
+        String model = request.getModel();
         if (model == null || model.isBlank()) {
             model = properties.getUpstream().getModel();
         }
-        Boolean stream = request.stream();
+        Boolean stream = request.getStream();
         if (stream == null) {
             stream = true;
         }
-        List<ChatMessage> messages = request.messages();
+        List<ChatMessage> messages = request.getMessages();
         if (messages == null) {
-            messages = List.of(new ChatMessage("user", ""));
+            messages = new ArrayList<>();
+            messages.add(new ChatMessage("user", ""));
         }
-        return new ChatCompletionRequest(model, messages, stream, request.temperature());
+        return new ChatCompletionRequest(model, messages, stream, request.getTemperature());
     }
 
     private ChatCompletionRequest normalizeContinueRequest(ContinueChatRequest request) {
-        String prompt = request.prompt() == null ? "" : request.prompt();
-        String model = request.model();
+        String prompt = request.getPrompt() == null ? "" : request.getPrompt();
+        String model = request.getModel();
         if (model == null || model.isBlank()) {
             model = properties.getUpstream().getModel();
         }
-        List<ChatMessage> messages = List.of(new ChatMessage("user", prompt));
-        Boolean stream = request.stream();
+        List<ChatMessage> messages = new ArrayList<>();
+        messages.add(new ChatMessage("user", prompt));
+        Boolean stream = request.getStream();
         if (stream == null) {
             stream = true;
         }
         return new ChatCompletionRequest(model, messages, stream, null);
     }
 
-    private void streamUpstream(ChatCompletionRequest payload, OutputStream outputStream, boolean openAiMode) {
+    private void streamUpstream(ChatCompletionRequest payload, SseEmitter emitter, boolean openAiMode) {
         if (properties.getMock().isEnabled()) {
-            streamMock(outputStream, openAiMode);
+            streamMock(emitter, openAiMode);
             return;
         }
 
         String baseUrl = properties.getUpstream().getBaseUrl();
         if (baseUrl == null || baseUrl.isBlank()) {
-            streamMockOrError(outputStream, "upstream baseUrl missing", openAiMode);
+            streamMockOrError(emitter, "upstream baseUrl missing", openAiMode);
             return;
         }
 
@@ -95,12 +97,12 @@ public class LlmProxyService {
         try {
             HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
             if (response.statusCode() >= 400) {
-                streamMockOrError(outputStream, "upstream error", openAiMode);
+                streamMockOrError(emitter, "upstream error", openAiMode);
                 return;
             }
-            relayStream(response.body(), outputStream);
+            relayStream(response.body(), emitter);
         } catch (Exception ex) {
-            streamMockOrError(outputStream, "upstream request failed", openAiMode);
+            streamMockOrError(emitter, "upstream request failed", openAiMode);
         }
     }
 
@@ -130,11 +132,8 @@ public class LlmProxyService {
         return builder.POST(HttpRequest.BodyPublishers.ofString(json)).build();
     }
 
-    private void relayStream(InputStream inputStream, OutputStream outputStream) {
-        try (
-                BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8))
-        ) {
+    private void relayStream(InputStream inputStream, SseEmitter emitter) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
             boolean doneSent = false;
             while ((line = reader.readLine()) != null) {
@@ -146,32 +145,38 @@ public class LlmProxyService {
                     continue;
                 }
                 if (DONE_SIGNAL.equals(payload)) {
-                    writeSse(writer, DONE_SIGNAL);
+                    sendEvent(emitter, DONE_SIGNAL);
                     doneSent = true;
                     break;
                 }
-                writeSse(writer, payload);
+                sendEvent(emitter, payload);
             }
             if (!doneSent) {
-                writeSse(writer, DONE_SIGNAL);
+                sendEvent(emitter, DONE_SIGNAL);
             }
-        } catch (Exception ignored) {
+            emitter.complete();
+        } catch (Exception ex) {
+            emitter.completeWithError(ex);
         }
     }
 
-    private void streamMockOrError(OutputStream outputStream, String message, boolean openAiMode) {
+    private void streamMockOrError(SseEmitter emitter, String message, boolean openAiMode) {
         if (properties.getMock().isEnabled()) {
-            streamMock(outputStream, openAiMode);
+            streamMock(emitter, openAiMode);
             return;
         }
-        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8))) {
-            writeSse(writer, objectMapper.writeValueAsString(Map.of("error", message)));
-            writeSse(writer, DONE_SIGNAL);
-        } catch (Exception ignored) {
+        try {
+            Map<String, Object> errorPayload = new HashMap<>();
+            errorPayload.put("error", message);
+            sendEvent(emitter, objectMapper.writeValueAsString(errorPayload));
+            sendEvent(emitter, DONE_SIGNAL);
+            emitter.complete();
+        } catch (Exception ex) {
+            emitter.completeWithError(ex);
         }
     }
 
-    private void streamMock(OutputStream outputStream, boolean openAiMode) {
+    private void streamMock(SseEmitter emitter, boolean openAiMode) {
         String sentence = "Mock streaming response from gpt-oss-120b";
         String[] parts = sentence.split(" ");
         List<String> tokens = new ArrayList<>();
@@ -179,40 +184,36 @@ public class LlmProxyService {
             tokens.add(part + " ");
         }
 
-        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(outputStream, StandardCharsets.UTF_8))) {
+        try {
             for (String token : tokens) {
-                String payload = openAiMode
-                        ? buildOpenAiDelta(token)
-                        : token;
-                writeSse(writer, payload);
-                Thread.sleep(Math.max(60, properties.getMock().getTokenIntervalMs()));
+                String payload = openAiMode ? buildOpenAiDelta(token) : token;
+                sendEvent(emitter, payload);
+                Thread.sleep(Math.max(60L, properties.getMock().getTokenIntervalMs()));
             }
-            writeSse(writer, DONE_SIGNAL);
-        } catch (Exception ignored) {
+            sendEvent(emitter, DONE_SIGNAL);
+            emitter.complete();
+        } catch (Exception ex) {
+            emitter.completeWithError(ex);
         }
     }
 
     private String buildOpenAiDelta(String token) {
         try {
-            return objectMapper.writeValueAsString(
-                    Map.of(
-                            "choices",
-                            List.of(
-                                    Map.of(
-                                            "delta",
-                                            Map.of("content", token)
-                                    )
-                            )
-                    )
-            );
+            Map<String, Object> delta = new HashMap<>();
+            delta.put("content", token);
+            Map<String, Object> choice = new HashMap<>();
+            choice.put("delta", delta);
+            List<Map<String, Object>> choices = new ArrayList<>();
+            choices.add(choice);
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("choices", choices);
+            return objectMapper.writeValueAsString(payload);
         } catch (Exception ex) {
             return token;
         }
     }
 
-    private void writeSse(BufferedWriter writer, String payload) throws Exception {
-        writer.write("data: " + payload);
-        writer.write("\n\n");
-        writer.flush();
+    private void sendEvent(SseEmitter emitter, String payload) throws IOException {
+        emitter.send(SseEmitter.event().data(payload));
     }
 }

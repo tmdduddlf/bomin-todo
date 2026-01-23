@@ -234,13 +234,16 @@ const startStreaming = async () => {
 };
 
 const appendToken = (data: string) => {
+  if (!data || data === "[DONE]") {
+    return;
+  }
   try {
     const parsed = JSON.parse(data);
     const delta = parsed?.choices?.[0]?.delta?.content;
     if (delta) {
       output.value += delta;
-      return;
     }
+    return;
   } catch {
     // fallthrough
   }

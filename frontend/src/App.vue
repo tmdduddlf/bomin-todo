@@ -21,6 +21,7 @@
       <InsurancePremiumDemo v-else-if="normalizedPath === demoRoute" />
       <SocialLoginDemo v-else-if="normalizedPath === socialDemoRoute" />
       <ContinueProxyDemo v-else-if="normalizedPath === llmDemoRoute" />
+      <GroqStreamDemo v-else-if="normalizedPath === groqDemoRoute" />
       <PatchbookList v-else-if="normalizedPath === '/patchbook'" />
       <PatchbookDetail
         v-else-if="normalizedPath.startsWith('/patchbook/')"
@@ -40,6 +41,7 @@ import TodoView from "./components/TodoView.vue";
 import InsurancePremiumDemo from "./components/insurance/InsurancePremiumDemo.vue";
 import SocialLoginDemo from "./components/auth/SocialLoginDemo.vue";
 import ContinueProxyDemo from "./components/llm/ContinueProxyDemo.vue";
+import GroqStreamDemo from "./components/llm/GroqStreamDemo.vue";
 import PatchbookList from "./components/patchbook/PatchbookList.vue";
 import PatchbookDetail from "./components/patchbook/PatchbookDetail.vue";
 import { currentPath, setPath } from "./router";
@@ -51,6 +53,8 @@ const demoRoute = "/demo/insurance-premium-period";
 const socialDemoRoute = "/demo/social-login";
 // [PATCH:continue-llm-proxy] demo route for Continue streaming proxy
 const llmDemoRoute = "/demo/continue-proxy";
+// [PATCH:groq-sse-stream] demo route for Groq SSE streaming
+const groqDemoRoute = "/demo/groq-stream";
 
 const normalizedPath = computed(() => {
   if (currentPath.value === "/") return "/";
@@ -96,7 +100,7 @@ const goEntry = () => {
   setPath("/");
 };
 
-const onSelect = (view: "manual" | "todo" | "admin" | "llm") => {
+const onSelect = (view: "manual" | "todo" | "admin" | "llm" | "groq") => {
   if (view === "manual") {
     setPath("/manual");
     return;
@@ -109,6 +113,10 @@ const onSelect = (view: "manual" | "todo" | "admin" | "llm") => {
     setPath(llmDemoRoute);
     return;
   }
+  if (view === "groq") {
+    setPath(groqDemoRoute);
+    return;
+  }
   setPath("/patchbook");
 };
 
@@ -117,7 +125,7 @@ const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", "")
 </script>
 
 <style>
-:global(:root) {
+:root {
   --ink: #1d1d1f;
   --muted: #6e6e73;
   --accent: #0071e3;
@@ -131,20 +139,20 @@ const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", "")
     "Liberation Mono", "Courier New", monospace;
 }
 
-:global(*),
-:global(*::before),
-:global(*::after) {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-:global(html),
-:global(body),
-:global(#app) {
+html,
+body,
+#app {
   width: 100%;
   height: 100%;
 }
 
-:global(body) {
+body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--ink);
@@ -504,12 +512,19 @@ const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", "")
   cursor: pointer;
   background: #ffffff;
   color: var(--bs-btn-color);
-  -webkit-text-fill-color: var(--bs-btn-color);
+  -webkit-text-fill-color: currentColor;
   background-color: var(--bs-btn-bg);
   border-color: var(--bs-btn-border-color);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
     border-color 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  color: var(--bs-btn-color) !important;
+  -webkit-text-fill-color: currentColor !important;
 }
 
 .btn.small {

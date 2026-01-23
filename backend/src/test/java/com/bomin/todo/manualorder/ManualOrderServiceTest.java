@@ -68,7 +68,13 @@ class ManualOrderServiceTest {
         ManualOrderService service = new ManualOrderService();
         ManualOrderResponse response = service.preview(request);
 
-        assertTrue(response.getErrors().stream().map(ValidationIssue::getCode)
-                .anyMatch(code -> code.equals("ratio_sum")));
+        boolean hasRatioSum = false;
+        for (ValidationIssue issue : response.getErrors()) {
+            if ("ratio_sum".equals(issue.getCode())) {
+                hasRatioSum = true;
+                break;
+            }
+        }
+        assertTrue(hasRatioSum);
     }
 }

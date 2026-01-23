@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -41,8 +41,10 @@ public class SocialAuthController {
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().build();
         } catch (AuthException ex) {
-            String fallback = authService.sanitizeRedirect(redirect)
-                    .orElse(properties.getDefaultRedirect());
+            String fallback = authService.sanitizeRedirect(redirect);
+            if (fallback == null || fallback.isBlank()) {
+                fallback = properties.getDefaultRedirect();
+            }
             return ResponseEntity.status(302)
                     .header(HttpHeaders.LOCATION, appendQuery(fallback, "login", "failed", "reason", ex.getMessage()))
                     .build();
@@ -63,8 +65,10 @@ public class SocialAuthController {
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().build();
         }
-        String redirect = authService.consumeRedirect(resolved, session)
-                .orElse(properties.getDefaultRedirect());
+        String redirect = authService.consumeRedirect(resolved, session);
+        if (redirect == null || redirect.isBlank()) {
+            redirect = properties.getDefaultRedirect();
+        }
 
         if (error != null && !error.isBlank()) {
             return ResponseEntity.status(302)
@@ -92,30 +96,33 @@ public class SocialAuthController {
 
     @GetMapping("/me")
     public Map<String, Object> me(HttpSession session) {
-        Optional<SocialUser> user = authService.getSessionUser(session);
-        if (user.isEmpty()) {
-            return Map.of("loggedIn", false);
+        SocialUser user = authService.getSessionUser(session);
+        if (user == null) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("loggedIn", false);
+            return response;
         }
-        SocialUser value = user.get();
-        String nickname = value.getNickname() == null ? "" : value.getNickname();
-        String email = value.getEmail() == null ? "" : value.getEmail();
-        return Map.of(
-                "loggedIn", true,
-                "user", Map.of(
-                        "id", value.getId(),
-                        "provider", value.getProvider().name(),
-                        "providerUserId", value.getProviderUserId(),
-                        "nickname", nickname,
-                        "email", email,
-                        "updatedAt", value.getUpdatedAt().toString()
-                )
-        );
+        String nickname = user.getNickname() == null ? "" : user.getNickname();
+        String email = user.getEmail() == null ? "" : user.getEmail();
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("id", user.getId());
+        userMap.put("provider", user.getProvider().name());
+        userMap.put("providerUserId", user.getProviderUserId());
+        userMap.put("nickname", nickname);
+        userMap.put("email", email);
+        userMap.put("updatedAt", user.getUpdatedAt().toString());
+        Map<String, Object> response = new HashMap<>();
+        response.put("loggedIn", true);
+        response.put("user", userMap);
+        return response;
     }
 
     @PostMapping("/logout")
     public Map<String, Object> logout(HttpSession session) {
         authService.clearSession(session);
-        return Map.of("loggedIn", false);
+        Map<String, Object> response = new HashMap<>();
+        response.put("loggedIn", false);
+        return response;
     }
 
     private String appendQuery(String base, String key, String value, String key2, String value2) {

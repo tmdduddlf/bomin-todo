@@ -15,9 +15,9 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -48,7 +48,10 @@ public class SocialAuthService {
     }
 
     public String startLogin(SocialProvider provider, String redirect, HttpSession session) {
-        String safeRedirect = sanitizeRedirect(redirect).orElse(properties.getDefaultRedirect());
+        String safeRedirect = sanitizeRedirect(redirect);
+        if (safeRedirect == null || safeRedirect.isBlank()) {
+            safeRedirect = properties.getDefaultRedirect();
+        }
         if (properties.getMock().isEnabled()) {
             SocialUser user = mockUser(provider);
             session.setAttribute(SESSION_USER_KEY, user);
@@ -81,9 +84,8 @@ public class SocialAuthService {
             String state,
             HttpSession session
     ) {
-        String storedState = Optional.ofNullable(session.getAttribute(stateKey(provider)))
-                .map(Object::toString)
-                .orElse("");
+        Object stateValue = session.getAttribute(stateKey(provider));
+        String storedState = stateValue == null ? "" : stateValue.toString();
         if (storedState.isBlank() || !storedState.equals(state)) {
             throw new AuthException("state 검증 실패");
         }
@@ -93,49 +95,49 @@ public class SocialAuthService {
 
         String accessToken = exchangeToken(provider, config, code, state);
         OAuthProfile profile = fetchProfile(provider, config, accessToken);
-        SocialUser user = repository.upsert(provider, profile.providerUserId(), profile.nickname(), profile.email());
+        SocialUser user = repository.upsert(provider, profile.getProviderUserId(), profile.getNickname(), profile.getEmail());
         session.setAttribute(SESSION_USER_KEY, user);
         session.removeAttribute(stateKey(provider));
         return user;
     }
 
-    public Optional<SocialUser> getSessionUser(HttpSession session) {
+    public SocialUser getSessionUser(HttpSession session) {
         Object value = session.getAttribute(SESSION_USER_KEY);
-        if (value instanceof SocialUser user) {
-            return Optional.of(user);
+        if (value instanceof SocialUser) {
+            return (SocialUser) value;
         }
-        return Optional.empty();
+        return null;
     }
 
     public void clearSession(HttpSession session) {
         session.invalidate();
     }
 
-    public Optional<String> consumeRedirect(SocialProvider provider, HttpSession session) {
+    public String consumeRedirect(SocialProvider provider, HttpSession session) {
         Object value = session.getAttribute(redirectKey(provider));
         session.removeAttribute(redirectKey(provider));
         if (value == null) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.of(value.toString());
+        return value.toString();
     }
 
-    public Optional<String> sanitizeRedirect(String redirect) {
+    public String sanitizeRedirect(String redirect) {
         if (redirect == null || redirect.isBlank()) {
-            return Optional.empty();
+            return null;
         }
         if (redirect.startsWith("/")) {
-            return Optional.of(redirect);
+            return redirect;
         }
         List<String> allowed = properties.getAllowedRedirects();
         if (allowed != null) {
             for (String entry : allowed) {
                 if (!entry.isBlank() && redirect.startsWith(entry)) {
-                    return Optional.of(redirect);
+                    return redirect;
                 }
             }
         }
-        return Optional.empty();
+        return null;
     }
 
     private SocialUser mockUser(SocialProvider provider) {
@@ -223,19 +225,19 @@ public class SocialAuthService {
             throw new AuthException("OAuth 응답이 비어 있습니다");
         }
         try {
-            return objectMapper.readValue(body, new TypeReference<>() {});
+            return objectMapper.readValue(body, new TypeReference<Map<String, Object>>() {});
         } catch (Exception ex) {
             throw new AuthException("OAuth 응답 파싱 실패");
         }
     }
 
     private Map<String, Object> asMap(Object value) {
-        if (value instanceof Map<?, ?> map) {
+        if (value instanceof Map<?, ?>) {
             @SuppressWarnings("unchecked")
-            Map<String, Object> cast = (Map<String, Object>) map;
+            Map<String, Object> cast = (Map<String, Object>) value;
             return cast;
         }
-        return Map.of();
+        return Collections.emptyMap();
     }
 
     private String asString(Object value) {
@@ -259,5 +261,27 @@ public class SocialAuthService {
         return uri.toString();
     }
 
-    private record OAuthProfile(String providerUserId, String nickname, String email) {}
+    private static class OAuthProfile {
+        private final String providerUserId;
+        private final String nickname;
+        private final String email;
+
+        private OAuthProfile(String providerUserId, String nickname, String email) {
+            this.providerUserId = providerUserId;
+            this.nickname = nickname;
+            this.email = email;
+        }
+
+        public String getProviderUserId() {
+            return providerUserId;
+        }
+
+        public String getNickname() {
+            return nickname;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+    }
 }

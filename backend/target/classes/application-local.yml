@@ -14,6 +14,11 @@ auth:
 
 llm:
   proxy:
+    upstream:
+      base-url: "https://api.groq.com/openai"
+      chat-path: "/v1/chat/completions"
+      api-key: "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"
+      model: "gpt-oss-120b"
     # [PATCH:continue-llm-proxy] enable mock streaming for local profile
     mock:
       enabled: ${LLM_PROXY_MOCK_ENABLED:false}

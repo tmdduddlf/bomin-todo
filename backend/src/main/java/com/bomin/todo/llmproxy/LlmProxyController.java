@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import com.bomin.todo.llmproxy.dto.LlmProxyStatus;
 
 @RestController
@@ -26,33 +26,51 @@ public class LlmProxyController {
     }
 
     @PostMapping(path = "/v1/chat/completions", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public ResponseEntity<StreamingResponseBody> openAiStream(
+    public ResponseEntity<SseEmitter> openAiStream(
             @RequestBody ChatCompletionRequest request,
             HttpServletRequest httpRequest
     ) {
         if (!isAuthorized(httpRequest)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        StreamingResponseBody body = outputStream -> service.streamOpenAi(request, outputStream);
+        // Run streaming on a background thread to keep the response open.
+        final SseEmitter emitter = new SseEmitter(0L);
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                service.streamOpenAi(request, emitter);
+            }
+        });
+        worker.setDaemon(true);
+        worker.start();
         return ResponseEntity.ok()
                 .header(HttpHeaders.CACHE_CONTROL, "no-cache")
                 .contentType(MediaType.TEXT_EVENT_STREAM)
-                .body(body);
+                .body(emitter);
     }
 
     @PostMapping(path = "/api/continue/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public ResponseEntity<StreamingResponseBody> continueStream(
+    public ResponseEntity<SseEmitter> continueStream(
             @RequestBody ContinueChatRequest request,
             HttpServletRequest httpRequest
     ) {
         if (!isAuthorized(httpRequest)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        StreamingResponseBody body = outputStream -> service.streamContinue(request, outputStream);
+        // Run streaming on a background thread to keep the response open.
+        final SseEmitter emitter = new SseEmitter(0L);
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                service.streamContinue(request, emitter);
+            }
+        });
+        worker.setDaemon(true);
+        worker.start();
         return ResponseEntity.ok()
                 .header(HttpHeaders.CACHE_CONTROL, "no-cache")
                 .contentType(MediaType.TEXT_EVENT_STREAM)
-                .body(body);
+                .body(emitter);
     }
 
     @GetMapping(path = "/api/continue/status")
