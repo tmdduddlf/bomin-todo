@@ -1,0 +1,22 @@
+# FILELIST
+
+- backend/src/main/java/com/bomin/todo/auth/AuthProperties.java
+- backend/src/main/java/com/bomin/todo/auth/AuthException.java
+- backend/src/main/java/com/bomin/todo/auth/SocialProvider.java
+- backend/src/main/java/com/bomin/todo/auth/SocialUser.java
+- backend/src/main/java/com/bomin/todo/auth/SocialUserRepository.java
+- backend/src/main/java/com/bomin/todo/auth/SocialAuthService.java
+- backend/src/main/java/com/bomin/todo/auth/SocialAuthController.java
+- backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java
+- backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookDetailResponse.java
+- backend/src/main/resources/application.yml
+- backend/src/main/resources/application-local.yml
+- backend/src/main/resources/application-dev.yml
+- frontend/src/components/auth/SocialLoginDemo.vue
+- frontend/src/components/patchbook/PatchbookDetail.vue
+- frontend/src/patchbook/api.ts
+- frontend/src/App.vue
+- frontend/src/main.ts
+- frontend/package.json
+- frontend/package-lock.json
+- tools/generate_analysis.mjs

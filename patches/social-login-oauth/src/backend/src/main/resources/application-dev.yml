@@ -1,0 +1,13 @@
+patchbook:
+  # [PATCH:insurance-premium-period-sheet] enable patchbook for dev profile
+  enabled: true
+  root: ./patches
+
+auth:
+  # [PATCH:social-login-oauth] enable mock social login for dev profile
+  mock:
+    enabled: true
+  allowed-redirects:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+    - http://100.77.57.7:5173

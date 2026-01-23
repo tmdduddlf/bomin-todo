@@ -1,0 +1,26 @@
+{
+  "slug": "continue-llm-proxy",
+  "display_title": "[LLM] Continue 프록시: gpt-oss-120b REST + SSE 스트리밍(Controller/Service)",
+  "title": "Continue LLM 프록시 스트리밍 데모",
+  "date": "2026-01-22",
+  "request": "Continue 플러그인용 LLM REST 프록시와 SSE 스트리밍 응답을 구현하고, 신규 데모 페이지에서 스트리밍 토큰 출력과 엔드포인트 토글을 제공한다.",
+  "tags": ["llm", "continue", "proxy", "sse", "streaming", "mock"],
+  "entry_points": [
+    "backend/src/main/java/com/bomin/todo/llmproxy/LlmProxyController.java",
+    "backend/src/main/java/com/bomin/todo/llmproxy/LlmProxyService.java",
+    "/v1/chat/completions",
+    "/api/continue/chat",
+    "frontend/src/components/llm/ContinueProxyDemo.vue",
+    "/demo/continue-proxy"
+  ],
+  "verify": [
+    "cd backend && ./mvnw -q -DskipTests package",
+    "cd frontend && npm run build"
+  ],
+  "notes": [
+    "LLM_PROXY_BASE_URL/LLM_PROXY_API_KEY 미설정 시 mock 모드가 아니면 에러 SSE를 반환합니다.",
+    "Mock 모드는 local/dev 프로파일에서 llm.proxy.mock.enabled=true로 활성화됩니다.",
+    "X-API-KEY 보호는 llm.proxy.auth.enabled=true일 때만 동작합니다."
+  ],
+  "demo_route": "/demo/continue-proxy"
+}

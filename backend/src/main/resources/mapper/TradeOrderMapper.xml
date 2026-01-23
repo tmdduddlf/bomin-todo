@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.autobuy.mapper.TradeOrderMapper">
+
+  <select id="findByStrategyId" parameterType="long" resultType="com.bomin.todo.autobuy.model.TradeOrder">
+    select id,
+           strategy_id as strategyId,
+           symbol,
+           side,
+           order_type as orderType,
+           qty,
+           price,
+           status,
+           created_at as createdAt
+    from trade_orders
+    where strategy_id = #{strategyId}
+    order by id desc
+  </select>
+
+  <select id="findAll" resultType="com.bomin.todo.autobuy.model.TradeOrder">
+    select id,
+           strategy_id as strategyId,
+           symbol,
+           side,
+           order_type as orderType,
+           qty,
+           price,
+           status,
+           created_at as createdAt
+    from trade_orders
+    order by id desc
+  </select>
+
+  <insert id="insert" parameterType="com.bomin.todo.autobuy.model.TradeOrder" useGeneratedKeys="true" keyProperty="id">
+    insert into trade_orders (
+      strategy_id,
+      symbol,
+      side,
+      order_type,
+      qty,
+      price,
+      status,
+      created_at
+    ) values (
+      #{strategyId},
+      #{symbol},
+      #{side},
+      #{orderType},
+      #{qty},
+      #{price},
+      #{status},
+      current_timestamp
+    )
+  </insert>
+
+  <update id="updateStatus">
+    update trade_orders
+    set status = #{status}
+    where id = #{id}
+  </update>
+</mapper>

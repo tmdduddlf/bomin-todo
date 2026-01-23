@@ -1,8 +1,26 @@
 # RUN
 
 ## 로컬 실행
-- `cd frontend && npm run dev`
+- `cd frontend && npm run dev` (Vite: 0.0.0.0:5173)
 - `cd backend && ./mvnw spring-boot:run`
+
+## LLM 프록시 실호출 (Continue 데모)
+로컬/개발 프로파일은 기본적으로 mock 스트리밍이 켜져 있으므로, 실호출을 하려면 아래 환경변수를 설정하세요.
+```bash
+export LLM_PROXY_MOCK_ENABLED=false
+export LLM_PROXY_BASE_URL="https://api.groq.com/openai"
+export LLM_PROXY_CHAT_PATH="/v1/chat/completions"
+export LLM_PROXY_API_KEY="<YOUR_API_KEY>"
+```
+주의: API 키는 커밋/공유하지 말고 로컬 환경변수로만 관리하세요.
+프론트는 dev 모드에서 `/api`와 `/v1`을 Vite proxy로 백엔드에 연결합니다.
+
+## WSL2 + Tailscale에서 iPhone 접속
+WSL2는 Windows와 네트워크가 분리되므로, iPhone에서 Tailscale IP로 접속하려면 portproxy가 필요합니다.
+```bash
+tools/setup-tailscale-portproxy.sh
+```
+출력된 명령을 Windows PowerShell(관리자)에서 실행하세요.
 
 ## 테스트
 - `node frontend/tests/orderCalculator.test.js`

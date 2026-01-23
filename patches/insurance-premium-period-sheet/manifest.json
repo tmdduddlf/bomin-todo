@@ -1,0 +1,26 @@
+{
+  "slug": "insurance-premium-period-sheet",
+  "display_title": "[보험료] 결과팝업 납입기간 선택(bottom sheet) + mock API",
+  "title": "보험료 결과 팝업 납입기간 선택 추가",
+  "date": "2026-01-18",
+  "request": "보험료 계산 결과 팝업에 납입기간 선택 버튼을 추가하고, 버튼 클릭 시 bottom sheet로 선택 가능한 납입기간 리스트를 표시한다. 리스트는 Spring Boot mock API에서 내려오며(label/value), 선택 시 결과 팝업의 현재 선택값에 반영된다. 이 기능은 새 라우트에서만 동작하고, API 실패/빈 목록/파싱 실패 시 bottom sheet에서 재시도/닫기만 제공하며 기존 결과 표시 흐름은 유지한다.",
+  "tags": ["insurance", "bottom-sheet", "patchbook", "mock-api"],
+  "entry_points": [
+    "frontend/src/components/insurance/InsurancePremiumDemo.vue",
+    "frontend/src/components/insurance/PaymentPeriodSheet.vue",
+    "frontend/src/components/insurance/PremiumResultPopup.vue",
+    "backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java",
+    "backend/src/main/java/com/bomin/todo/patchbook/PatchbookController.java"
+  ],
+  "verify": [
+    "backend: ./mvnw test",
+    "frontend: npm run build",
+    "open /demo/insurance-premium-period",
+    "open /patchbook and /patchbook/:slug"
+  ],
+  "notes": [
+    "patchbook API is enabled only for local/dev profile with patchbook.enabled=true",
+    "bottom sheet error/empty states do not modify the premium result popup"
+  ],
+  "demo_route": "/demo/insurance-premium-period"
+}

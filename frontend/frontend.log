@@ -1,0 +1,12 @@
+
+> todo-frontend@0.1.0 dev
+> vite
+
+Port 5173 is in use, trying another one...
+Port 5174 is in use, trying another one...
+Port 5175 is in use, trying another one...
+
+  VITE v5.1.4  ready in 1890 ms
+
+  ➜  Local:   http://localhost:5176/
+  ➜  Network: http://172.28.183.160:5176/

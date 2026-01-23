@@ -1,0 +1,1311 @@
+diff --git a/backend/src/main/resources/application.yml b/backend/src/main/resources/application.yml
+index 4789a05..aca918e 100644
+--- a/backend/src/main/resources/application.yml
++++ b/backend/src/main/resources/application.yml
+@@ -18,4 +18,32 @@ spring:
+ mybatis:
+   mapper-locations: classpath:mapper/*.xml
+   configuration:
+-    map-underscore-to-camel-case: true
++    map-underscore-to-camel-case: true
++
++patchbook:
++  # [PATCH:insurance-premium-period-sheet] patchbook defaults (disabled)
++  enabled: false
++  root: ./patches
++
++auth:
++  # [PATCH:social-login-oauth] social login defaults (disabled)
++  mock:
++    enabled: false
++  allowed-redirects: []
++  default-redirect: /
++  kakao:
++    client-id: ${KAKAO_CLIENT_ID:}
++    client-secret: ${KAKAO_CLIENT_SECRET:}
++    redirect-uri: ${KAKAO_REDIRECT_URI:}
++    auth-url: https://kauth.kakao.com/oauth/authorize
++    token-url: https://kauth.kakao.com/oauth/token
++    user-info-url: https://kapi.kakao.com/v2/user/me
++    scope: ${KAKAO_SCOPE:}
++  naver:
++    client-id: ${NAVER_CLIENT_ID:}
++    client-secret: ${NAVER_CLIENT_SECRET:}
++    redirect-uri: ${NAVER_REDIRECT_URI:}
++    auth-url: https://nid.naver.com/oauth2.0/authorize
++    token-url: https://nid.naver.com/oauth2.0/token
++    user-info-url: https://openapi.naver.com/v1/nid/me
++    scope: ${NAVER_SCOPE:}
+diff --git a/frontend/package-lock.json b/frontend/package-lock.json
+index 3c1628b..794e8fc 100644
+--- a/frontend/package-lock.json
++++ b/frontend/package-lock.json
+@@ -8,6 +8,7 @@
+       "name": "todo-frontend",
+       "version": "0.1.0",
+       "dependencies": {
++        "bootstrap": "^5.3.3",
+         "pinia": "2.1.7",
+         "vue": "3.4.19"
+       },
+@@ -461,6 +462,17 @@
+       "integrity": "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==",
+       "license": "MIT"
+     },
++    "node_modules/@popperjs/core": {
++      "version": "2.11.8",
++      "resolved": "https://registry.npmjs.org/@popperjs/core/-/core-2.11.8.tgz",
++      "integrity": "sha512-P1st0aksCrn9sGZhp8GMYwBnQsbvAWsZAX44oXNNvLHGqAOcoVxmjZiohstwQ7SqKnbR47akdNi+uleWD8+g6A==",
++      "license": "MIT",
++      "peer": true,
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/popperjs"
++      }
++    },
+     "node_modules/@rollup/rollup-android-arm-eabi": {
+       "version": "4.53.5",
+       "resolved": "https://registry.npmjs.org/@rollup/rollup-android-arm-eabi/-/rollup-android-arm-eabi-4.53.5.tgz",
+@@ -959,6 +971,25 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/bootstrap": {
++      "version": "5.3.3",
++      "resolved": "https://registry.npmjs.org/bootstrap/-/bootstrap-5.3.3.tgz",
++      "integrity": "sha512-8HLCdWgyoMguSO9o+aH+iuZ+aht+mzW0u3HIMzVu7Srrpv7EBBxTnrFlSCskwdY1+EOFQSm7uMJhNQHkdPcmjg==",
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/twbs"
++        },
++        {
++          "type": "opencollective",
++          "url": "https://opencollective.com/bootstrap"
++        }
++      ],
++      "license": "MIT",
++      "peerDependencies": {
++        "@popperjs/core": "^2.11.8"
++      }
++    },
+     "node_modules/brace-expansion": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.0.2.tgz",
+@@ -1284,6 +1315,7 @@
+       "integrity": "sha512-mI4WrpHsbCIcwT9cF4FZvr80QUeKvsUsUvKDoR+X/7XHQH98xYD8YHZg7ANtz2GtZt/CBq2QJ0thkGJMHfqc1w==",
+       "devOptional": true,
+       "license": "Apache-2.0",
++      "peer": true,
+       "bin": {
+         "tsc": "bin/tsc",
+         "tsserver": "bin/tsserver"
+@@ -1298,6 +1330,7 @@
+       "integrity": "sha512-n+MPqzq+d9nMVTKyewqw6kSt+R3CkvF9QAKY8obiQn8g1fwTscKxyfaYnC632HtBXAQGc1Yjomphwn1dtwGAHg==",
+       "dev": true,
+       "license": "MIT",
++      "peer": true,
+       "dependencies": {
+         "esbuild": "^0.19.3",
+         "postcss": "^8.4.35",
+@@ -1353,6 +1386,7 @@
+       "resolved": "https://registry.npmjs.org/vue/-/vue-3.4.19.tgz",
+       "integrity": "sha512-W/7Fc9KUkajFU8dBeDluM4sRGc/aa4YJnOYck8dkjgZoXtVsn3OeTGni66FV1l3+nvPA7VBFYtPioaGKUmEADw==",
+       "license": "MIT",
++      "peer": true,
+       "dependencies": {
+         "@vue/compiler-dom": "3.4.19",
+         "@vue/compiler-sfc": "3.4.19",
+diff --git a/frontend/package.json b/frontend/package.json
+index ebb306a..7a931e3 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -9,6 +9,7 @@
+     "preview": "vite preview"
+   },
+   "dependencies": {
++    "bootstrap": "^5.3.3",
+     "pinia": "2.1.7",
+     "vue": "3.4.19"
+   },
+@@ -18,4 +19,4 @@
+     "vite": "5.1.4",
+     "vue-tsc": "1.8.27"
+   }
+-}
++}
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 8197923..cfe9f75 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -1,15 +1,12 @@
+ <template>
+   <div class="app">
+     <header class="topbar">
+-      <div class="brand">
+-        <div class="brand-mark"></div>
+-        <div>
+-          <p class="brand-title">Bomin Console</p>
+-          <p class="brand-sub">투두와 무한매수 보조 화면</p>
+-        </div>
++      <div class="brand" aria-label="Console">
++        <span class="brand-wordmark">just do it</span>
++        <span class="brand-meta">소스 최종 변경 {{ buildLabel }}</span>
+       </div>
+       <div class="top-actions">
+-        <div v-if="currentView === 'manual'" class="context-card">
++        <div v-if="isManual" class="context-card">
+           <span>기준</span>
+           <strong>{{ basePriceLabel }}</strong>
+         </div>
+@@ -17,70 +14,132 @@
+       </div>
+     </header>
+ 
+-    <main :class="['layout', { single: currentView !== 'manual' }]">
+-      <EntryPage v-if="currentView === 'entry'" @select="onSelect" />
+-      <ManualOrderView v-else-if="currentView === 'manual'" />
+-      <TodoView v-else />
++    <main :class="['layout', { single: !isManual }]">
++      <EntryPage v-if="normalizedPath === '/'" @select="onSelect" />
++      <ManualOrderView v-else-if="isManual" />
++      <TodoView v-else-if="normalizedPath === '/todo'" />
++      <InsurancePremiumDemo v-else-if="normalizedPath === demoRoute" />
++      <SocialLoginDemo v-else-if="normalizedPath === socialDemoRoute" />
++      <PatchbookList v-else-if="normalizedPath === '/patchbook'" />
++      <PatchbookDetail
++        v-else-if="normalizedPath.startsWith('/patchbook/')"
++        :slug="patchSlug"
++      />
++      <EntryPage v-else @select="onSelect" />
+     </main>
+   </div>
+ </template>
+ 
+ <script setup lang="ts">
+-import { computed, ref } from "vue";
++import { computed } from "vue";
+ import { useManualOrderStore } from "./stores/manualOrder";
+ import EntryPage from "./components/EntryPage.vue";
+ import ManualOrderView from "./components/ManualOrderView.vue";
+ import TodoView from "./components/TodoView.vue";
++import InsurancePremiumDemo from "./components/insurance/InsurancePremiumDemo.vue";
++import SocialLoginDemo from "./components/auth/SocialLoginDemo.vue";
++import PatchbookList from "./components/patchbook/PatchbookList.vue";
++import PatchbookDetail from "./components/patchbook/PatchbookDetail.vue";
++import { currentPath, setPath } from "./router";
+ 
+-const currentView = ref<"entry" | "manual" | "todo">("entry");
+ const manualStore = useManualOrderStore();
++// [PATCH:insurance-premium-period-sheet] demo route for new insurance flow
++const demoRoute = "/demo/insurance-premium-period";
++// [PATCH:social-login-oauth] demo route for social login flow
++const socialDemoRoute = "/demo/social-login";
++
++const normalizedPath = computed(() => {
++  if (currentPath.value === "/") return "/";
++  return currentPath.value.endsWith("/")
++    ? currentPath.value.slice(0, -1)
++    : currentPath.value;
++});
+ 
+ const basePriceLabel = computed(() =>
+   manualStore.form.basePriceType === "current" ? "현재가 기준" : "종가 기준"
+ );
+ 
++const buildLabel = computed(() => {
++  if (!__BUILD_TIME__) return "unknown";
++  const date = new Date(__BUILD_TIME__);
++  if (Number.isNaN(date.getTime())) return __BUILD_TIME__;
++  return date.toLocaleString();
++});
++
+ const goEntry = () => {
+-  currentView.value = "entry";
++  // [PATCH:insurance-premium-period-sheet] navigation fallback to entry
++  setPath("/");
+ };
+ 
+-const onSelect = (view: "manual" | "todo") => {
+-  currentView.value = view;
++const onSelect = (view: "manual" | "todo" | "admin") => {
++  if (view === "manual") {
++    setPath("/manual");
++    return;
++  }
++  if (view === "todo") {
++    setPath("/todo");
++    return;
++  }
++  setPath("/patchbook");
+ };
++
++const isManual = computed(() => normalizedPath.value === "/manual");
++const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", ""));
+ </script>
+ 
+ <style>
+-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap");
+-
+ :global(:root) {
+-  --ink: #1e1e24;
+-  --muted: #5f6b7a;
+-  --accent: #ff6b3d;
+-  --accent-dark: #1f2937;
+-  --panel: rgba(255, 255, 255, 0.92);
+-  --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
++  --ink: #1d1d1f;
++  --muted: #6e6e73;
++  --accent: #0071e3;
++  --accent-dark: #0056b3;
++  --panel: #ffffff;
++  --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
++  --border: rgba(0, 0, 0, 0.12);
++  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
++    "Helvetica Neue", Arial, sans-serif;
++  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
++    "Liberation Mono", "Courier New", monospace;
++}
++
++:global(*),
++:global(*::before),
++:global(*::after) {
++  box-sizing: border-box;
++}
++
++:global(html),
++:global(body),
++:global(#app) {
++  width: 100%;
++  height: 100%;
+ }
+ 
+ :global(body) {
+   margin: 0;
+-  font-family: "Space Grotesk", "IBM Plex Mono", sans-serif;
++  font-family: var(--font-sans);
+   color: var(--ink);
+-  background: radial-gradient(circle at top, #fff1e1 0%, #f2f5ff 55%, #eaf4f0 100%);
++  background: #f5f5f7;
++  overflow-x: hidden;
+ }
+ 
+ .app {
+   min-height: 100vh;
++  min-height: 100dvh;
++  min-height: 100svh;
++  min-height: -webkit-fill-available;
++  width: 100%;
++  max-width: 100vw;
+   padding: 32px 48px 80px;
+   position: relative;
+-  overflow: hidden;
++  overflow-x: hidden;
+ }
+ 
+ .app::before {
+   content: "";
+   position: absolute;
+-  inset: -40px;
+-  background: radial-gradient(circle at 20% 20%, rgba(255, 118, 76, 0.12), transparent 45%),
+-    radial-gradient(circle at 80% 0%, rgba(91, 192, 190, 0.12), transparent 45%),
+-    radial-gradient(circle at 90% 90%, rgba(250, 204, 21, 0.12), transparent 40%);
++  inset: 0;
++  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.7), transparent 60%);
+   z-index: -1;
+ }
+ 
+@@ -88,9 +147,8 @@ const onSelect = (view: "manual" | "todo") => {
+   content: "";
+   position: absolute;
+   inset: 0;
+-  background-image: radial-gradient(rgba(30, 30, 36, 0.08) 1px, transparent 1px);
+-  background-size: 120px 120px;
+-  opacity: 0.3;
++  background: none;
++  opacity: 0;
+   z-index: -2;
+ }
+ 
+@@ -98,33 +156,38 @@ const onSelect = (view: "manual" | "todo") => {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  gap: 24px;
++  gap: 16px;
+   margin-bottom: 32px;
++  padding: 10px 0 14px;
++  position: sticky;
++  top: 0;
++  z-index: 20;
++  background: rgba(245, 245, 247, 0.92);
++  backdrop-filter: blur(14px);
++  border-bottom: 1px solid rgba(210, 210, 215, 0.8);
+ }
+ 
+ .brand {
+   display: flex;
++  flex-direction: column;
+   align-items: center;
+-  gap: 16px;
+-}
+-
+-.brand-mark {
+-  width: 52px;
+-  height: 52px;
+-  border-radius: 16px;
+-  background: conic-gradient(from 200deg, #ff6b3d, #fcd34d, #86efac, #60a5fa, #ff6b3d);
+-  box-shadow: 0 18px 30px rgba(31, 41, 55, 0.18);
++  gap: 4px;
++  flex: 1;
++  justify-content: center;
+ }
+ 
+-.brand-title {
+-  margin: 0;
+-  font-weight: 700;
+-  font-size: 22px;
++.brand-wordmark {
++  font-size: 14px;
++  font-weight: 600;
++  letter-spacing: 0.16em;
++  text-transform: none;
++  color: var(--ink);
+ }
+ 
+-.brand-sub {
+-  margin: 4px 0 0;
+-  font-size: 13px;
++.brand-meta {
++  font-size: 11px;
++  letter-spacing: 0.04em;
++  text-transform: none;
+   color: var(--muted);
+ }
+ 
+@@ -132,16 +195,32 @@ const onSelect = (view: "manual" | "todo") => {
+   display: inline-flex;
+   align-items: center;
+   gap: 12px;
++  margin-left: auto;
+ }
+ 
+ .nav-btn {
+-  border: none;
++  border: 1px solid rgba(29, 29, 31, 0.2);
+   border-radius: 999px;
+-  padding: 10px 16px;
++  padding: 8px 18px;
+   font-weight: 600;
+   cursor: pointer;
+-  background: #111827;
+-  color: #fff;
++  background: #ffffff;
++  color: var(--ink);
++  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
++  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
++    border-color 0.2s ease;
++}
++
++.nav-btn:hover {
++  transform: translateY(-1px);
++  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
++  background: #f5f5f7;
++  border-color: rgba(29, 29, 31, 0.3);
++}
++
++.nav-btn:active {
++  transform: translateY(0);
++  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+ }
+ 
+ .context-card {
+@@ -149,12 +228,13 @@ const onSelect = (view: "manual" | "todo") => {
+   flex-direction: column;
+   gap: 4px;
+   padding: 12px 16px;
+-  background: var(--panel);
++  background: #ffffff;
++  border: 1px solid var(--border);
+   border-radius: 14px;
+-  box-shadow: var(--shadow);
++  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+   font-size: 12px;
+-  text-transform: uppercase;
+-  letter-spacing: 0.08em;
++  text-transform: none;
++  letter-spacing: 0.02em;
+ }
+ 
+ .context-card strong {
+@@ -167,6 +247,8 @@ const onSelect = (view: "manual" | "todo") => {
+   display: grid;
+   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+   gap: 24px;
++  width: 100%;
++  min-width: 0;
+ }
+ 
+ .layout.single {
+@@ -177,8 +259,21 @@ const onSelect = (view: "manual" | "todo") => {
+   background: var(--panel);
+   border-radius: 20px;
+   padding: 24px;
++  border: 1px solid var(--border);
+   box-shadow: var(--shadow);
+   animation: floatIn 0.6s ease both;
++  min-width: 0;
++}
++
++.panel.patchbook,
++.panel.patchbook-detail {
++  background: #ffffff;
++  border: 1px solid var(--border);
++  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
++  backdrop-filter: none;
++  max-width: 1080px;
++  margin: 0 auto;
++  padding: 28px 28px 32px;
+ }
+ 
+ .panel h2 {
+@@ -200,7 +295,7 @@ const onSelect = (view: "manual" | "todo") => {
+ 
+ .entry-grid {
+   display: grid;
+-  grid-template-columns: repeat(2, minmax(0, 1fr));
++  grid-template-columns: repeat(3, minmax(0, 1fr));
+   gap: 18px;
+ }
+ 
+@@ -210,12 +305,12 @@ const onSelect = (view: "manual" | "todo") => {
+   padding: 22px;
+   border-radius: 20px;
+   background: #fff;
+-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
++  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+   cursor: pointer;
+   display: grid;
+   gap: 10px;
+   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+-  border: 1px solid rgba(15, 23, 42, 0.08);
++  border: 1px solid var(--border);
+   position: relative;
+   overflow: hidden;
+   appearance: none;
+@@ -224,15 +319,15 @@ const onSelect = (view: "manual" | "todo") => {
+ }
+ 
+ .entry-card:hover {
+-  transform: translateY(-3px);
+-  box-shadow: 0 28px 55px rgba(15, 23, 42, 0.16);
+-  border-color: rgba(15, 23, 42, 0.18);
++  transform: translateY(-2px);
++  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
++  border-color: rgba(0, 0, 0, 0.18);
+ }
+ 
+ .entry-eyebrow {
+   font-size: 11px;
+   text-transform: uppercase;
+-  letter-spacing: 0.28em;
++  letter-spacing: 0.22em;
+   color: var(--muted);
+ }
+ 
+@@ -246,19 +341,27 @@ const onSelect = (view: "manual" | "todo") => {
+ }
+ 
+ .entry-manual {
+-  background: linear-gradient(135deg, rgba(255, 232, 210, 0.9), rgba(255, 255, 255, 0.92));
++  border-top: 3px solid rgba(29, 29, 31, 0.65);
+ }
+ 
+ .entry-todo {
+-  background: linear-gradient(135deg, rgba(214, 242, 255, 0.9), rgba(255, 255, 255, 0.92));
++  border-top: 3px solid rgba(0, 113, 227, 0.75);
++}
++
++.entry-admin {
++  border-top: 3px solid rgba(94, 92, 230, 0.75);
++}
++
++.entry-admin {
++  background: linear-gradient(135deg, rgba(231, 233, 255, 0.92), rgba(255, 255, 255, 0.92));
+ }
+ 
+ .entry-card::after {
+   content: "";
+   position: absolute;
+   inset: 0;
+-  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.6), transparent 55%);
+-  opacity: 0.6;
++  background: none;
++  opacity: 0;
+   pointer-events: none;
+ }
+ 
+@@ -283,11 +386,11 @@ const onSelect = (view: "manual" | "todo") => {
+ .todo-priority,
+ .todo-date input {
+   padding: 10px 12px;
+-  border-radius: 10px;
+-  border: 1px solid #e2e8f0;
++  border-radius: 12px;
++  border: 1px solid rgba(210, 210, 215, 0.9);
+   font-size: 14px;
+-  font-family: "IBM Plex Mono", monospace;
+-  background: #fff;
++  font-family: var(--font-mono);
++  background: #ffffff;
+ }
+ 
+ .field small {
+@@ -336,6 +439,8 @@ const onSelect = (view: "manual" | "todo") => {
+   font-size: 13px;
+   display: grid;
+   gap: 6px;
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  background: #ffffff;
+ }
+ 
+ .alert ul {
+@@ -344,31 +449,113 @@ const onSelect = (view: "manual" | "todo") => {
+ }
+ 
+ .alert.error {
+-  background: rgba(254, 226, 226, 0.9);
+-  color: #b91c1c;
++  background: rgba(255, 237, 237, 0.95);
++  color: #b42318;
++  border-color: rgba(248, 205, 201, 0.9);
+ }
+ 
+ .alert.warn {
+-  background: rgba(254, 249, 195, 0.9);
+-  color: #92400e;
++  background: rgba(255, 244, 229, 0.95);
++  color: #b45309;
++  border-color: rgba(252, 223, 170, 0.9);
+ }
+ 
+ .btn {
+-  border: none;
+-  border-radius: 10px;
++  --bs-btn-color: var(--ink);
++  --bs-btn-bg: #ffffff;
++  --bs-btn-border-color: rgba(210, 210, 215, 0.9);
++  --bs-btn-hover-bg: #f5f5f7;
++  --bs-btn-hover-border-color: rgba(210, 210, 215, 0.9);
++  --bs-btn-active-bg: #eaeaed;
++  --bs-btn-active-border-color: rgba(210, 210, 215, 0.9);
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  border-radius: 12px;
+   padding: 10px 16px;
+   font-weight: 600;
+   cursor: pointer;
++  background: #ffffff;
++  color: var(--bs-btn-color);
++  -webkit-text-fill-color: var(--bs-btn-color);
++  background-color: var(--bs-btn-bg);
++  border-color: var(--bs-btn-border-color);
++  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
++  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
++    border-color 0.2s ease;
++}
++
++.btn.small {
++  padding: 6px 12px;
++  font-size: 11px;
++  border-radius: 10px;
++  letter-spacing: 0.02em;
+ }
+ 
+ .btn.primary {
+-  background: #111827;
+-  color: #fff;
++  --bs-btn-color: #fff;
++  --bs-btn-bg: var(--accent);
++  --bs-btn-border-color: var(--accent);
++  --bs-btn-hover-bg: #0062c2;
++  --bs-btn-hover-border-color: #0062c2;
++  --bs-btn-active-bg: #0059b3;
++  --bs-btn-active-border-color: #0059b3;
++  background: var(--accent);
++  color: #fff !important;
++  -webkit-text-fill-color: #fff !important;
++  border-color: var(--accent) !important;
++  background-color: var(--bs-btn-bg) !important;
++  border-color: var(--bs-btn-border-color) !important;
++  box-shadow: 0 10px 20px rgba(0, 113, 227, 0.3);
+ }
+ 
+ .btn.ghost {
+-  background: #f3f4f6;
+-  color: #111827;
++  background: #f5f5f7;
++  color: var(--ink);
++  border-color: rgba(210, 210, 215, 0.9);
++  box-shadow: none;
++}
++
++.btn.copied {
++  background: #1d1d1f;
++  color: #fff;
++  border-color: #1d1d1f;
++}
++
++.app-toast-stack {
++  position: fixed;
++  inset: 0;
++  z-index: 80;
++  pointer-events: none;
++}
++
++.app-toast {
++  position: absolute;
++  min-width: 220px;
++  max-width: 320px;
++  padding: 12px 14px;
++  border-radius: 14px;
++  background: rgba(255, 255, 255, 0.92);
++  border: 1px solid rgba(15, 23, 42, 0.12);
++  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.18);
++  display: grid;
++  gap: 4px;
++  font-size: 12px;
++  animation: toastIn 0.2s ease both;
++}
++
++.app-toast strong {
++  font-size: 12px;
++  letter-spacing: 0.08em;
++  text-transform: uppercase;
++}
++
++.app-toast.success {
++  border-color: rgba(16, 185, 129, 0.35);
++  background: linear-gradient(135deg, rgba(209, 250, 229, 0.96), rgba(255, 255, 255, 0.94));
++}
++
++.app-toast.error {
++  border-color: rgba(239, 68, 68, 0.35);
++  background: linear-gradient(135deg, rgba(254, 226, 226, 0.96), rgba(255, 255, 255, 0.94));
+ }
+ 
+ .summary {
+@@ -513,12 +700,77 @@ const onSelect = (view: "manual" | "todo") => {
+   background: #fff;
+   border-radius: 12px;
+   padding: 12px;
+-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
++  border: 1px solid var(--border);
++  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+ }
+ 
+ .todo-title {
+   border: none;
+   background: transparent;
++  font-family: var(--font-sans);
++}
++
++/* [PATCH:social-login-oauth] social login demo styles */
++.social-login {
++  display: grid;
++  gap: 18px;
++}
++
++.social-hero {
++  display: grid;
++  gap: 6px;
++}
++
++.social-status {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 12px;
++}
++
++.status-card {
++  background: #ffffff;
++  border: 1px solid var(--border);
++  border-radius: 16px;
++  padding: 14px;
++  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
++  display: grid;
++  gap: 6px;
++}
++
++.status-label {
++  font-size: 11px;
++  letter-spacing: 0.08em;
++  text-transform: uppercase;
++  color: var(--muted);
++}
++
++.status-desc {
++  font-size: 12px;
++  color: var(--muted);
++}
++
++.social-actions {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 12px;
++}
++
++.social-btn.kakao {
++  background: #fee500 !important;
++  background-color: #fee500 !important;
++  color: #181600 !important;
++  -webkit-text-fill-color: #181600 !important;
++  border-color: #f1d900 !important;
++  box-shadow: 0 10px 20px rgba(254, 229, 0, 0.35);
++}
++
++.social-btn.naver {
++  background: #03c75a !important;
++  background-color: #03c75a !important;
++  color: #ffffff !important;
++  -webkit-text-fill-color: #ffffff !important;
++  border-color: #03b652 !important;
++  box-shadow: 0 10px 20px rgba(3, 199, 90, 0.3);
+ }
+ 
+ .muted {
+@@ -526,6 +778,386 @@ const onSelect = (view: "manual" | "todo") => {
+   font-size: 13px;
+ }
+ 
++.patchbook-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  gap: 16px;
++  margin-bottom: 16px;
++}
++
++.patchbook-header h2 {
++  font-size: 28px;
++  letter-spacing: -0.01em;
++}
++
++.patchbook-header .panel-sub {
++  font-size: 14px;
++  color: var(--muted);
++}
++
++.patchbook-search {
++  min-width: 240px;
++  border-radius: 999px;
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  background: #ffffff;
++  padding: 10px 16px;
++  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
++}
++
++.patchbook-list {
++  display: grid;
++  gap: 18px;
++}
++
++.patchbook-card {
++  padding: 20px 22px;
++  border-radius: 20px;
++  background: #ffffff;
++  border: 1px solid var(--border);
++  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.1);
++  cursor: pointer;
++  display: grid;
++  gap: 6px;
++  transition: transform 0.2s ease, box-shadow 0.2s ease;
++}
++
++.patchbook-card:hover {
++  transform: translateY(-2px);
++  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.14);
++}
++
++.patchbook-title {
++  font-weight: 600;
++  font-size: 16px;
++}
++
++.patchbook-meta {
++  display: flex;
++  gap: 12px;
++  color: var(--muted);
++  font-size: 11px;
++  text-transform: none;
++  letter-spacing: 0.02em;
++}
++
++.patchbook-detail-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: flex-end;
++  gap: 16px;
++  margin-bottom: 16px;
++}
++
++.patchbook-detail-header .btn.primary {
++  background: var(--accent);
++  color: #fff;
++  border-color: var(--accent);
++  box-shadow: 0 10px 20px rgba(0, 113, 227, 0.3);
++}
++
++.patchbook-detail-header .demo-btn {
++  background: #ffffff !important;
++  color: #1d1d1f !important;
++  -webkit-text-fill-color: #1d1d1f !important;
++  border-color: rgba(0, 0, 0, 0.18) !important;
++  background-color: #ffffff !important;
++  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.12) !important;
++}
++
++.patchbook-detail-header h2 {
++  font-size: 26px;
++  letter-spacing: -0.01em;
++}
++
++.patchbook-tabs {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 8px;
++  margin-bottom: 16px;
++  width: 100%;
++  max-width: 100%;
++}
++
++.patchbook-tabs.tabs-scroll {
++  display: flex;
++  flex-wrap: nowrap;
++  overflow-x: auto;
++  -webkit-overflow-scrolling: touch;
++  padding-bottom: 4px;
++}
++
++.patchbook-tabs.tabs-scroll .tab {
++  flex: 0 0 auto;
++  width: auto;
++  min-width: 94px;
++}
++
++.patchbook-tabs.tabs-scroll .tab-label {
++  white-space: nowrap;
++}
++
++.tab {
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  padding: 8px 10px;
++  border-radius: 12px;
++  background: #f5f5f7;
++  cursor: pointer;
++  font-weight: 600;
++  text-transform: none;
++  letter-spacing: 0.02em;
++  font-size: 11px;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  line-height: 1;
++  width: 100%;
++  min-width: 0;
++  overflow: hidden;
++}
++
++.tab-label {
++  display: block;
++  width: 100%;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.tab.active {
++  background: #1d1d1f;
++  color: #fff;
++  border-color: #1d1d1f;
++}
++
++.patchbook-body pre {
++  white-space: pre;
++  background: #f5f5f7;
++  padding: 12px;
++  border-radius: 12px;
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  font-size: 12px;
++  line-height: 1.5;
++  overflow-x: auto;
++  -webkit-overflow-scrolling: touch;
++  font-family: var(--font-mono);
++  max-width: 100%;
++  display: block;
++  width: 100%;
++}
++
++.patchbook-body {
++  overflow-x: auto;
++}
++
++.analysis {
++  display: grid;
++  gap: 16px;
++}
++
++.analysis-files {
++  display: grid;
++  gap: 16px;
++}
++
++.analysis-file-list {
++  display: grid;
++  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
++  gap: 8px;
++}
++
++.analysis-section {
++  display: grid;
++  gap: 8px;
++}
++
++.analysis-header {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++}
++
++.highlight-intro {
++  font-size: 13px;
++  color: var(--muted);
++  padding: 12px 14px;
++  border-radius: 12px;
++  background: #f5f5f7;
++}
++
++.highlight-grid {
++  display: grid;
++  gap: 16px;
++}
++
++.highlight-card {
++  background: #ffffff;
++  border-radius: 16px;
++  padding: 16px;
++  border: 1px solid var(--border);
++  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
++  display: grid;
++  gap: 10px;
++}
++
++.highlight-head {
++  display: flex;
++  justify-content: space-between;
++  gap: 12px;
++  align-items: baseline;
++}
++
++.highlight-path {
++  font-size: 11px;
++  color: var(--muted);
++}
++
++.highlight-summary {
++  margin: 0;
++  color: var(--ink);
++  font-size: 13px;
++}
++
++.highlight-code {
++  white-space: pre;
++  background: #f5f5f7;
++  color: var(--ink);
++  padding: 12px;
++  border-radius: 12px;
++  font-size: 12px;
++  line-height: 1.5;
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  overflow-x: auto;
++  -webkit-overflow-scrolling: touch;
++  max-width: 100%;
++  width: 100%;
++  font-family: var(--font-mono);
++}
++
++.highlight-code mark {
++  background: rgba(250, 204, 21, 0.5);
++  color: #0f172a;
++  padding: 0 2px;
++  border-radius: 4px;
++}
++
++.debug-panel {
++  margin-top: 12px;
++  padding: 10px 12px;
++  border-radius: 12px;
++  background: #f5f5f7;
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  font-size: 12px;
++}
++
++.debug-panel summary {
++  cursor: pointer;
++  font-weight: 600;
++  margin-bottom: 8px;
++  display: flex;
++  align-items: center;
++  gap: 8px;
++}
++
++.debug-panel summary::marker {
++  font-size: 0.85em;
++}
++
++.debug-panel .debug-copy {
++  padding: 4px 10px;
++  font-size: 11px;
++  text-transform: none;
++  letter-spacing: 0.02em;
++}
++
++.debug-panel pre {
++  white-space: pre-wrap;
++  margin: 0;
++}
++
++.patchbook-files-actions {
++  display: flex;
++  justify-content: flex-end;
++  margin-bottom: 10px;
++}
++
++.patchbook-file {
++  margin-bottom: 16px;
++}
++
++.patchbook-file-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  margin-bottom: 6px;
++  font-size: 12px;
++  color: var(--muted);
++}
++
++.sheet-backdrop {
++  position: fixed;
++  inset: 0;
++  background: rgba(15, 23, 42, 0.35);
++  display: flex;
++  align-items: flex-end;
++  justify-content: center;
++  z-index: 50;
++}
++
++.sheet {
++  width: min(520px, 92vw);
++  background: #ffffff;
++  border-radius: 20px 20px 0 0;
++  padding: 18px;
++  box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.18);
++  display: grid;
++  gap: 12px;
++}
++
++.sheet-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++}
++
++.sheet-actions {
++  display: flex;
++  gap: 10px;
++  margin-top: 10px;
++}
++
++.sheet-list {
++  list-style: none;
++  padding: 0;
++  margin: 0;
++  display: grid;
++  gap: 10px;
++}
++
++.sheet-item {
++  width: 100%;
++  border: 1px solid rgba(210, 210, 215, 0.9);
++  border-radius: 12px;
++  padding: 12px;
++  background: #f5f5f7;
++  text-align: left;
++  cursor: pointer;
++  font-weight: 600;
++}
++
++.result-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 12px;
++  margin-bottom: 16px;
++}
++
++.insurance-demo {
++  display: grid;
++  gap: 16px;
++}
++
+ @keyframes floatIn {
+   from {
+     opacity: 0;
+@@ -537,11 +1169,26 @@ const onSelect = (view: "manual" | "todo") => {
+   }
+ }
+ 
++@keyframes toastIn {
++  from {
++    opacity: 0;
++    transform: translateY(10px) scale(0.98);
++  }
++  to {
++    opacity: 1;
++    transform: translateY(0) scale(1);
++  }
++}
++
+ @media (max-width: 960px) {
+   .layout {
+     grid-template-columns: 1fr;
+   }
+ 
++  .entry-grid {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++
+   .summary {
+     grid-template-columns: 1fr;
+   }
+@@ -557,16 +1204,48 @@ const onSelect = (view: "manual" | "todo") => {
+   .todo-item {
+     grid-template-columns: auto 1fr;
+   }
++
++  .social-status {
++    grid-template-columns: 1fr;
++  }
+ }
+ 
+ @media (max-width: 720px) {
+   .app {
+-    padding: 24px 18px 60px;
++    padding: calc(20px + env(safe-area-inset-top))
++      calc(16px + env(safe-area-inset-right))
++      calc(56px + env(safe-area-inset-bottom))
++      calc(16px + env(safe-area-inset-left));
++  }
++
++  .panel {
++    padding: 18px;
++  }
++
++  .panel.patchbook,
++  .panel.patchbook-detail {
++    padding: 22px 18px 24px;
++    width: calc(100% - 16px);
++    max-width: calc(100% - 16px);
++    margin: 0 auto;
++  }
++
++  .patchbook-tabs {
++    display: grid;
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    grid-auto-rows: minmax(32px, auto);
++    margin-left: 0;
++    margin-right: 0;
++    padding-left: 0;
++    padding-right: 0;
++    gap: 8px;
++    overflow: visible;
+   }
+ 
+   .topbar {
+-    flex-direction: column;
+-    align-items: flex-start;
++    flex-direction: row;
++    align-items: center;
++    justify-content: flex-end;
+   }
+ 
+   .field-grid {
+@@ -576,5 +1255,58 @@ const onSelect = (view: "manual" | "todo") => {
+   .entry-grid {
+     grid-template-columns: 1fr;
+   }
++
++  .patchbook-detail-header {
++    flex-direction: column;
++    align-items: flex-start;
++  }
++
++  .patchbook-file-header {
++    flex-direction: column;
++    align-items: flex-start;
++    gap: 6px;
++  }
++
++  .patchbook-body pre,
++  .highlight-code,
++  .analysis pre {
++    font-size: 9px;
++    line-height: 1.6;
++    padding: 10px;
++  }
++
++  .tab {
++    padding: 6px 6px;
++    font-size: 10px;
++    text-align: center;
++    min-width: 0;
++    min-height: 30px;
++    letter-spacing: 0.01em;
++    text-transform: none;
++    overflow: visible;
++    width: auto;
++    max-width: none;
++    flex: initial;
++  }
++
++  .tab-label {
++    white-space: normal;
++    word-break: break-word;
++    text-overflow: clip;
++    line-height: 1.2;
++    overflow: visible;
++  }
++
++  .analysis-file-list {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++
++  .patchbook-card {
++    padding: 14px;
++  }
++
++  .app-toast {
++    max-width: calc(100vw - 32px);
++  }
+ }
+ </style>
+diff --git a/frontend/src/main.ts b/frontend/src/main.ts
+index bef5c1c..ac33771 100644
+--- a/frontend/src/main.ts
++++ b/frontend/src/main.ts
+@@ -1,5 +1,6 @@
+ import { createApp } from "vue";
+ import { createPinia } from "pinia";
++import "bootstrap/dist/css/bootstrap.min.css";
+ import App from "./App.vue";
+ 
+ const app = createApp(App);

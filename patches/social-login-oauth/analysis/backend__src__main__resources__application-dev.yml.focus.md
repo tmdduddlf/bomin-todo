@@ -1,0 +1,20 @@
+## Segment 1 (L1-L14)
+
+```
+patchbook:
+  # [PATCH:insurance-premium-period-sheet] enable patchbook for dev profile
+  enabled: true
+  root: ./patches
+
+auth:
+  # [PATCH:social-login-oauth] enable mock social login for dev profile
+  mock:
+    enabled: true
+  allowed-redirects:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+    - http://100.77.57.7:5173
+
+```
+
+설명: 로그인 성공/실패 후 리다이렉트를 제어하는 구간입니다.

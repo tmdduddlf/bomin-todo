@@ -1,0 +1,25 @@
+{
+  "slug": "social-login-oauth",
+  "display_title": "[인증] 카카오/네이버 소셜로그인 + 자동회원가입 + Mock모드",
+  "title": "카카오/네이버 OAuth 로그인 + 자동회원가입 데모",
+  "date": "2026-01-18",
+  "request": "카카오톡 로그인과 네이버 로그인을 통한 회원가입+로그인 기능을 구현하고, 새 소셜 로그인 데모 페이지와 Mock 모드를 제공하며, patchbook 해석 탭을 추가해 분석 결과를 복붙 가능하게 만든다.",
+  "tags": ["auth", "oauth", "kakao", "naver", "mock", "patchbook", "interpretation"],
+  "entry_points": [
+    "frontend/src/components/auth/SocialLoginDemo.vue",
+    "/demo/social-login",
+    "/api/auth/{provider}/login",
+    "/api/auth/{provider}/callback",
+    "/api/auth/me",
+    "/api/auth/logout"
+  ],
+  "verify": [
+    "cd frontend && npm run build",
+    "cd backend && ./mvnw -q -DskipTests package"
+  ],
+  "notes": [
+    "auth.mock.enabled=true일 때 Mock 로그인으로 처리되며 실제 OAuth 호출을 생략합니다.",
+    "auth.allowed-redirects에 프론트 주소를 등록해야 redirect 파라미터가 허용됩니다."
+  ],
+  "demo_route": "/demo/social-login"
+}

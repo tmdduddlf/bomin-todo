@@ -13,12 +13,23 @@
         <strong>투두</strong>
         <span class="entry-desc">오늘 할 일</span>
       </button>
+      <button class="entry-card entry-admin" @click="$emit('select', 'admin')">
+        <span class="entry-eyebrow">Admin</span>
+        <strong>관리자</strong>
+        <span class="entry-desc">패치북</span>
+      </button>
+      <button class="entry-card entry-llm" @click="$emit('select', 'llm')">
+        <span class="entry-eyebrow">LLM</span>
+        <strong>Continue 프록시</strong>
+        <span class="entry-desc">스트리밍 데모</span>
+      </button>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+// [PATCH:insurance-premium-period-sheet] entry selection for multi-service navigation
 const emit = defineEmits<{
-  (event: "select", value: "manual" | "todo"): void;
+  (event: "select", value: "manual" | "todo" | "admin" | "llm"): void;
 }>();
 </script>

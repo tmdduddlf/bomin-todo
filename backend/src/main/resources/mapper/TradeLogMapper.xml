@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.autobuy.mapper.TradeLogMapper">
+
+  <select id="findAll" resultType="com.bomin.todo.autobuy.model.TradeLog">
+    select id,
+           level,
+           message,
+           context,
+           created_at as createdAt
+    from trade_logs
+    order by id desc
+  </select>
+
+  <insert id="insert" parameterType="com.bomin.todo.autobuy.model.TradeLog" useGeneratedKeys="true" keyProperty="id">
+    insert into trade_logs (
+      level,
+      message,
+      context,
+      created_at
+    ) values (
+      #{level},
+      #{message},
+      #{context},
+      current_timestamp
+    )
+  </insert>
+</mapper>

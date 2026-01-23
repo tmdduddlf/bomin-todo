@@ -1,0 +1,1902 @@
+diff --git a/backend/src/main/resources/application.yml b/backend/src/main/resources/application.yml
+index 4789a05..752f524 100644
+--- a/backend/src/main/resources/application.yml
++++ b/backend/src/main/resources/application.yml
+@@ -18,4 +18,9 @@ spring:
+ mybatis:
+   mapper-locations: classpath:mapper/*.xml
+   configuration:
+-    map-underscore-to-camel-case: true
++    map-underscore-to-camel-case: true
++
++patchbook:
++  # [PATCH:insurance-premium-period-sheet] patchbook defaults (disabled)
++  enabled: false
++  root: ./patches
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 8197923..67478d1 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -1,15 +1,11 @@
+ <template>
+   <div class="app">
+     <header class="topbar">
+-      <div class="brand">
+-        <div class="brand-mark"></div>
+-        <div>
+-          <p class="brand-title">Bomin Console</p>
+-          <p class="brand-sub">투두와 무한매수 보조 화면</p>
+-        </div>
++      <div class="brand" aria-label="Console">
++        <span class="brand-wordmark">just do it</span>
+       </div>
+       <div class="top-actions">
+-        <div v-if="currentView === 'manual'" class="context-card">
++        <div v-if="isManual" class="context-card">
+           <span>기준</span>
+           <strong>{{ basePriceLabel }}</strong>
+         </div>
+@@ -17,35 +13,48 @@
+       </div>
+     </header>
+ 
+-    <main :class="['layout', { single: currentView !== 'manual' }]">
+-      <EntryPage v-if="currentView === 'entry'" @select="onSelect" />
+-      <ManualOrderView v-else-if="currentView === 'manual'" />
+-      <TodoView v-else />
++    <main :class="['layout', { single: !isManual }]">
++      <EntryPage v-if="currentPath === '/'" @select="onSelect" />
++      <ManualOrderView v-else-if="isManual" />
++      <TodoView v-else-if="currentPath === '/todo'" />
++      <InsurancePremiumDemo v-else-if="currentPath === demoRoute" />
++      <PatchbookList v-else-if="currentPath === '/patchbook'" />
++      <PatchbookDetail v-else-if="currentPath.startsWith('/patchbook/')" :slug="patchSlug" />
++      <EntryPage v-else @select="onSelect" />
+     </main>
+   </div>
+ </template>
+ 
+ <script setup lang="ts">
+-import { computed, ref } from "vue";
++import { computed } from "vue";
+ import { useManualOrderStore } from "./stores/manualOrder";
+ import EntryPage from "./components/EntryPage.vue";
+ import ManualOrderView from "./components/ManualOrderView.vue";
+ import TodoView from "./components/TodoView.vue";
++import InsurancePremiumDemo from "./components/insurance/InsurancePremiumDemo.vue";
++import PatchbookList from "./components/patchbook/PatchbookList.vue";
++import PatchbookDetail from "./components/patchbook/PatchbookDetail.vue";
++import { currentPath, setPath } from "./router";
+ 
+-const currentView = ref<"entry" | "manual" | "todo">("entry");
+ const manualStore = useManualOrderStore();
++// [PATCH:insurance-premium-period-sheet] demo route for new insurance flow
++const demoRoute = "/demo/insurance-premium-period";
+ 
+ const basePriceLabel = computed(() =>
+   manualStore.form.basePriceType === "current" ? "현재가 기준" : "종가 기준"
+ );
+ 
+ const goEntry = () => {
+-  currentView.value = "entry";
++  // [PATCH:insurance-premium-period-sheet] navigation fallback to entry
++  setPath("/");
+ };
+ 
+ const onSelect = (view: "manual" | "todo") => {
+-  currentView.value = view;
++  setPath(view === "manual" ? "/manual" : "/todo");
+ };
++
++const isManual = computed(() => currentPath.value === "/manual");
++const patchSlug = computed(() => currentPath.value.replace("/patchbook/", ""));
+ </script>
+ 
+ <style>
+@@ -60,18 +69,37 @@ const onSelect = (view: "manual" | "todo") => {
+   --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+ }
+ 
++:global(*),
++:global(*::before),
++:global(*::after) {
++  box-sizing: border-box;
++}
++
++:global(html),
++:global(body),
++:global(#app) {
++  width: 100%;
++  height: 100%;
++}
++
+ :global(body) {
+   margin: 0;
+   font-family: "Space Grotesk", "IBM Plex Mono", sans-serif;
+   color: var(--ink);
+   background: radial-gradient(circle at top, #fff1e1 0%, #f2f5ff 55%, #eaf4f0 100%);
++  overflow-x: hidden;
+ }
+ 
+ .app {
+   min-height: 100vh;
++  min-height: 100dvh;
++  min-height: 100svh;
++  min-height: -webkit-fill-available;
++  width: 100%;
++  max-width: 100vw;
+   padding: 32px 48px 80px;
+   position: relative;
+-  overflow: hidden;
++  overflow-x: hidden;
+ }
+ 
+ .app::before {
+@@ -98,50 +126,61 @@ const onSelect = (view: "manual" | "todo") => {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+-  gap: 24px;
++  gap: 16px;
+   margin-bottom: 32px;
++  padding: 10px 0 14px;
++  position: sticky;
++  top: 0;
++  z-index: 20;
++  background: rgba(255, 255, 255, 0.72);
++  backdrop-filter: blur(18px);
++  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+ }
+ 
+ .brand {
+   display: flex;
+   align-items: center;
+-  gap: 16px;
+-}
+-
+-.brand-mark {
+-  width: 52px;
+-  height: 52px;
+-  border-radius: 16px;
+-  background: conic-gradient(from 200deg, #ff6b3d, #fcd34d, #86efac, #60a5fa, #ff6b3d);
+-  box-shadow: 0 18px 30px rgba(31, 41, 55, 0.18);
+-}
+-
+-.brand-title {
+-  margin: 0;
+-  font-weight: 700;
+-  font-size: 22px;
++  gap: 12px;
++  flex: 1;
++  justify-content: center;
+ }
+ 
+-.brand-sub {
+-  margin: 4px 0 0;
++.brand-wordmark {
+   font-size: 13px;
+-  color: var(--muted);
++  font-weight: 600;
++  letter-spacing: 0.38em;
++  text-transform: uppercase;
++  color: #0f172a;
+ }
+ 
+ .top-actions {
+   display: inline-flex;
+   align-items: center;
+   gap: 12px;
++  margin-left: auto;
+ }
+ 
+ .nav-btn {
+-  border: none;
++  border: 1px solid rgba(15, 23, 42, 0.15);
+   border-radius: 999px;
+-  padding: 10px 16px;
++  padding: 8px 16px;
+   font-weight: 600;
+   cursor: pointer;
+-  background: #111827;
+-  color: #fff;
++  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92));
++  color: #f8fafc;
++  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
++  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
++}
++
++.nav-btn:hover {
++  transform: translateY(-1px);
++  box-shadow: 0 16px 28px rgba(15, 23, 42, 0.24);
++  background: linear-gradient(135deg, rgba(15, 23, 42, 1), rgba(51, 65, 85, 0.95));
++}
++
++.nav-btn:active {
++  transform: translateY(0);
++  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+ }
+ 
+ .context-card {
+@@ -167,6 +206,8 @@ const onSelect = (view: "manual" | "todo") => {
+   display: grid;
+   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+   gap: 24px;
++  width: 100%;
++  min-width: 0;
+ }
+ 
+ .layout.single {
+@@ -179,6 +220,18 @@ const onSelect = (view: "manual" | "todo") => {
+   padding: 24px;
+   box-shadow: var(--shadow);
+   animation: floatIn 0.6s ease both;
++  min-width: 0;
++}
++
++.panel.patchbook,
++.panel.patchbook-detail {
++  background: rgba(255, 255, 255, 0.7);
++  border: 1px solid rgba(148, 163, 184, 0.2);
++  box-shadow: 0 32px 80px rgba(15, 23, 42, 0.12);
++  backdrop-filter: blur(18px);
++  max-width: 1080px;
++  margin: 0 auto;
++  padding: 28px 28px 32px;
+ }
+ 
+ .panel h2 {
+@@ -371,6 +424,49 @@ const onSelect = (view: "manual" | "todo") => {
+   color: #111827;
+ }
+ 
++.btn.copied {
++  background: #111827;
++  color: #fff;
++}
++
++.toast-stack {
++  position: fixed;
++  inset: 0;
++  z-index: 80;
++  pointer-events: none;
++}
++
++.toast {
++  position: absolute;
++  min-width: 220px;
++  max-width: 320px;
++  padding: 12px 14px;
++  border-radius: 14px;
++  background: rgba(255, 255, 255, 0.92);
++  border: 1px solid rgba(15, 23, 42, 0.12);
++  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.18);
++  display: grid;
++  gap: 4px;
++  font-size: 12px;
++  animation: toastIn 0.2s ease both;
++}
++
++.toast strong {
++  font-size: 12px;
++  letter-spacing: 0.08em;
++  text-transform: uppercase;
++}
++
++.toast.success {
++  border-color: rgba(16, 185, 129, 0.35);
++  background: linear-gradient(135deg, rgba(209, 250, 229, 0.96), rgba(255, 255, 255, 0.94));
++}
++
++.toast.error {
++  border-color: rgba(239, 68, 68, 0.35);
++  background: linear-gradient(135deg, rgba(254, 226, 226, 0.96), rgba(255, 255, 255, 0.94));
++}
++
+ .summary {
+   display: grid;
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+@@ -526,6 +622,283 @@ const onSelect = (view: "manual" | "todo") => {
+   font-size: 13px;
+ }
+ 
++.patchbook-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  gap: 16px;
++  margin-bottom: 16px;
++}
++
++.patchbook-header h2 {
++  font-size: 30px;
++  letter-spacing: -0.02em;
++}
++
++.patchbook-header .panel-sub {
++  font-size: 14px;
++  color: rgba(15, 23, 42, 0.6);
++}
++
++.patchbook-search {
++  min-width: 240px;
++  border-radius: 999px;
++  border: 1px solid rgba(148, 163, 184, 0.35);
++  background: rgba(255, 255, 255, 0.9);
++  padding: 10px 16px;
++  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
++}
++
++.patchbook-list {
++  display: grid;
++  gap: 18px;
++}
++
++.patchbook-card {
++  padding: 20px 22px;
++  border-radius: 20px;
++  background: rgba(255, 255, 255, 0.95);
++  border: 1px solid rgba(148, 163, 184, 0.25);
++  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.1);
++  cursor: pointer;
++  display: grid;
++  gap: 6px;
++  transition: transform 0.2s ease, box-shadow 0.2s ease;
++}
++
++.patchbook-card:hover {
++  transform: translateY(-2px);
++  box-shadow: 0 26px 56px rgba(15, 23, 42, 0.14);
++}
++
++.patchbook-title {
++  font-weight: 600;
++  font-size: 16px;
++}
++
++.patchbook-meta {
++  display: flex;
++  gap: 12px;
++  color: rgba(15, 23, 42, 0.55);
++  font-size: 11px;
++  text-transform: uppercase;
++  letter-spacing: 0.1em;
++}
++
++.patchbook-detail-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: flex-end;
++  gap: 16px;
++  margin-bottom: 16px;
++}
++
++.patchbook-detail-header h2 {
++  font-size: 26px;
++  letter-spacing: -0.01em;
++}
++
++.patchbook-tabs {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 10px;
++  margin-bottom: 16px;
++  width: 100%;
++  max-width: 100%;
++}
++
++.tab {
++  border: 1px solid rgba(148, 163, 184, 0.3);
++  padding: 8px 10px;
++  border-radius: 999px;
++  background: rgba(255, 255, 255, 0.9);
++  cursor: pointer;
++  font-weight: 600;
++  white-space: nowrap;
++  text-transform: uppercase;
++  letter-spacing: 0.06em;
++  font-size: 11px;
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  line-height: 1;
++  width: 100%;
++  min-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.tab.active {
++  background: #111827;
++  color: #fff;
++  border-color: #111827;
++}
++
++.patchbook-body pre {
++  white-space: pre;
++  background: rgba(255, 255, 255, 0.92);
++  padding: 12px;
++  border-radius: 12px;
++  border: 1px solid rgba(148, 163, 184, 0.2);
++  font-size: 12px;
++  line-height: 1.5;
++  overflow-x: auto;
++  -webkit-overflow-scrolling: touch;
++  font-family: "IBM Plex Mono", monospace;
++  max-width: 100%;
++  display: block;
++  width: 100%;
++}
++
++.patchbook-body {
++  overflow-x: auto;
++}
++
++.highlight-intro {
++  font-size: 13px;
++  color: #475569;
++  padding: 12px 14px;
++  border-radius: 12px;
++  background: rgba(15, 23, 42, 0.04);
++}
++
++.highlight-grid {
++  display: grid;
++  gap: 16px;
++}
++
++.highlight-card {
++  background: #fff;
++  border-radius: 16px;
++  padding: 16px;
++  border: 1px solid rgba(15, 23, 42, 0.08);
++  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
++  display: grid;
++  gap: 10px;
++}
++
++.highlight-head {
++  display: flex;
++  justify-content: space-between;
++  gap: 12px;
++  align-items: baseline;
++}
++
++.highlight-path {
++  font-size: 11px;
++  color: var(--muted);
++}
++
++.highlight-summary {
++  margin: 0;
++  color: #334155;
++  font-size: 13px;
++}
++
++.highlight-code {
++  white-space: pre;
++  background: rgba(248, 250, 252, 0.95);
++  color: #0f172a;
++  padding: 12px;
++  border-radius: 12px;
++  font-size: 12px;
++  line-height: 1.5;
++  border: 1px solid rgba(148, 163, 184, 0.25);
++  overflow-x: auto;
++  -webkit-overflow-scrolling: touch;
++  max-width: 100%;
++  width: 100%;
++}
++
++.highlight-code mark {
++  background: rgba(250, 204, 21, 0.5);
++  color: #0f172a;
++  padding: 0 2px;
++  border-radius: 4px;
++}
++
++.patchbook-files-actions {
++  display: flex;
++  justify-content: flex-end;
++  margin-bottom: 10px;
++}
++
++.patchbook-file {
++  margin-bottom: 16px;
++}
++
++.patchbook-file-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  margin-bottom: 6px;
++  font-size: 12px;
++  color: var(--muted);
++}
++
++.sheet-backdrop {
++  position: fixed;
++  inset: 0;
++  background: rgba(15, 23, 42, 0.35);
++  display: flex;
++  align-items: flex-end;
++  justify-content: center;
++  z-index: 50;
++}
++
++.sheet {
++  width: min(520px, 92vw);
++  background: #fff;
++  border-radius: 20px 20px 0 0;
++  padding: 18px;
++  box-shadow: 0 -18px 40px rgba(15, 23, 42, 0.2);
++  display: grid;
++  gap: 12px;
++}
++
++.sheet-header {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++}
++
++.sheet-actions {
++  display: flex;
++  gap: 10px;
++  margin-top: 10px;
++}
++
++.sheet-list {
++  list-style: none;
++  padding: 0;
++  margin: 0;
++  display: grid;
++  gap: 10px;
++}
++
++.sheet-item {
++  width: 100%;
++  border: 1px solid rgba(15, 23, 42, 0.08);
++  border-radius: 12px;
++  padding: 12px;
++  background: #f8fafc;
++  text-align: left;
++  cursor: pointer;
++  font-weight: 600;
++}
++
++.result-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: 12px;
++  margin-bottom: 16px;
++}
++
++.insurance-demo {
++  display: grid;
++  gap: 16px;
++}
++
+ @keyframes floatIn {
+   from {
+     opacity: 0;
+@@ -537,6 +910,17 @@ const onSelect = (view: "manual" | "todo") => {
+   }
+ }
+ 
++@keyframes toastIn {
++  from {
++    opacity: 0;
++    transform: translateY(10px) scale(0.98);
++  }
++  to {
++    opacity: 1;
++    transform: translateY(0) scale(1);
++  }
++}
++
+ @media (max-width: 960px) {
+   .layout {
+     grid-template-columns: 1fr;
+@@ -561,12 +945,34 @@ const onSelect = (view: "manual" | "todo") => {
+ 
+ @media (max-width: 720px) {
+   .app {
+-    padding: 24px 18px 60px;
++    padding: calc(20px + env(safe-area-inset-top))
++      calc(16px + env(safe-area-inset-right))
++      calc(56px + env(safe-area-inset-bottom))
++      calc(16px + env(safe-area-inset-left));
++  }
++
++  .panel {
++    padding: 18px;
++  }
++
++  .panel.patchbook,
++  .panel.patchbook-detail {
++    padding: 22px 18px 24px;
++  }
++
++  .patchbook-tabs {
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    margin-left: 0;
++    margin-right: 0;
++    padding-left: 0;
++    padding-right: 0;
++    gap: 8px;
+   }
+ 
+   .topbar {
+-    flex-direction: column;
+-    align-items: flex-start;
++    flex-direction: row;
++    align-items: center;
++    justify-content: flex-end;
+   }
+ 
+   .field-grid {
+@@ -576,5 +982,42 @@ const onSelect = (view: "manual" | "todo") => {
+   .entry-grid {
+     grid-template-columns: 1fr;
+   }
++
++  .patchbook-detail-header {
++    flex-direction: column;
++    align-items: flex-start;
++  }
++
++  .patchbook-file-header {
++    flex-direction: column;
++    align-items: flex-start;
++    gap: 6px;
++  }
++
++  .patchbook-body pre,
++  .highlight-code {
++    font-size: 9px;
++    line-height: 1.6;
++    padding: 10px;
++  }
++
++  .tab {
++    padding: 6px 6px;
++    font-size: 10px;
++    text-align: center;
++    min-width: 0;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    min-height: 30px;
++    letter-spacing: 0.05em;
++  }
++
++  .patchbook-card {
++    padding: 14px;
++  }
++
++  .toast {
++    max-width: calc(100vw - 32px);
++  }
+ }
+ </style>
+diff --git a/frontend/src/components/EntryPage.vue b/frontend/src/components/EntryPage.vue
+index 8504c90..b1cb1fa 100644
+--- a/frontend/src/components/EntryPage.vue
++++ b/frontend/src/components/EntryPage.vue
+@@ -18,6 +18,7 @@
+ </template>
+ 
+ <script setup lang="ts">
++// [PATCH:insurance-premium-period-sheet] entry selection for multi-service navigation
+ const emit = defineEmits<{
+   (event: "select", value: "manual" | "todo"): void;
+ }>();
+diff --git a/frontend/src/api.ts b/frontend/src/api.ts
+index 5235c0a..d779ff8 100644
+--- a/frontend/src/api.ts
++++ b/frontend/src/api.ts
+@@ -1,4 +1,3 @@
+-const defaultApiPort = "8081";
+-export const API_BASE =
+-  import.meta.env.VITE_API_BASE_URL ||
+-  `${window.location.protocol}//${window.location.hostname}:${defaultApiPort}`;
++// [PATCH:insurance-premium-period-sheet] prefer same-origin (Vite proxy) unless overridden
++const defaultApiBase = "";
++export const API_BASE = import.meta.env.VITE_API_BASE_URL || defaultApiBase;
+diff --git a/frontend/vite.config.ts b/frontend/vite.config.ts
+index 1153f64..3e56359 100644
+--- a/frontend/vite.config.ts
++++ b/frontend/vite.config.ts
+@@ -5,6 +5,16 @@ export default defineConfig({
+   plugins: [vue()],
+   server: {
+     host: true,
+-    port: 5173
++    port: 5173,
++    proxy: {
++      "/api": {
++        target: "http://localhost:8080",
++        changeOrigin: true
++      },
++      "/__patchbook": {
++        target: "http://localhost:8080",
++        changeOrigin: true
++      }
++    }
+   }
+ });
+diff --git a/backend/src/main/java/com/bomin/todo/config/WebConfig.java b/backend/src/main/java/com/bomin/todo/config/WebConfig.java
+index 34b8fc0..7e19349 100644
+--- a/backend/src/main/java/com/bomin/todo/config/WebConfig.java
++++ b/backend/src/main/java/com/bomin/todo/config/WebConfig.java
+@@ -12,9 +12,16 @@ public class WebConfig implements WebMvcConfigurer {
+                 .allowedOriginPatterns(
+                         "http://localhost:*",
+                         "http://127.0.0.1:*",
+-                        "http://172.28.*.*:*")
++                        "http://172.28.*.*:*",
++                        "http://100.*.*.*:*")
+                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                 .allowedHeaders("*")
+                 .allowCredentials(false);
++        // [PATCH:insurance-premium-period-sheet] allow patchbook UI to call patchbook API
++        registry.addMapping("/__patchbook/**")
++                .allowedOriginPatterns("*")
++                .allowedMethods("GET")
++                .allowedHeaders("*")
++                .allowCredentials(false);
+     }
+ }
+diff --git a/frontend/index.html b/frontend/index.html
+index a72ca02..5f85007 100644
+--- a/frontend/index.html
++++ b/frontend/index.html
+@@ -2,7 +2,9 @@
+ <html lang="en">
+   <head>
+     <meta charset="UTF-8" />
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
++    <meta name="apple-mobile-web-app-capable" content="yes" />
++    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+     <title>Bomin Todo</title>
+   </head>
+   <body>
+diff --git a/backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java b/backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java
+new file mode 100755
+index 0000000..bb80bd7
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java
+@@ -0,0 +1,24 @@
++package com.bomin.todo.insurance;
++
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++import java.util.Map;
++
++@RestController
++@RequestMapping("/api/mock")
++public class MockInsuranceController {
++    @GetMapping("/payment-periods")
++    public List<Map<String, String>> getPaymentPeriods() {
++        // [PATCH:insurance-premium-period-sheet] mock data for closed network demo
++        return List.of(
++                Map.of("label", "10년", "value", "10"),
++                Map.of("label", "15년", "value", "15"),
++                Map.of("label", "20년", "value", "20"),
++                Map.of("label", "25년", "value", "25"),
++                Map.of("label", "30년", "value", "30")
++        );
++    }
++}
+diff --git a/backend/src/main/java/com/bomin/todo/patchbook/PatchbookController.java b/backend/src/main/java/com/bomin/todo/patchbook/PatchbookController.java
+new file mode 100755
+index 0000000..ba526e4
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/patchbook/PatchbookController.java
+@@ -0,0 +1,47 @@
++package com.bomin.todo.patchbook;
++
++import com.bomin.todo.patchbook.dto.PatchbookDetailResponse;
++import com.bomin.todo.patchbook.dto.PatchbookListItem;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.context.annotation.Profile;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RestController;
++import org.springframework.web.server.ResponseStatusException;
++
++import java.io.IOException;
++import java.util.List;
++
++@Profile({"local", "dev"})
++@ConditionalOnProperty(prefix = "patchbook", name = "enabled", havingValue = "true")
++@RestController
++@RequestMapping("/__patchbook")
++public class PatchbookController {
++    private final PatchbookService service;
++
++    public PatchbookController(PatchbookService service) {
++        this.service = service;
++    }
++
++    @GetMapping("/patches")
++    public List<PatchbookListItem> list() {
++        try {
++            // [PATCH:insurance-premium-period-sheet] list patch manifests for closed-network handoff
++            return service.listPatches();
++        } catch (IOException ex) {
++            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read patchbook", ex);
++        }
++    }
++
++    @GetMapping("/patches/{slug}")
++    public PatchbookDetailResponse detail(@PathVariable String slug) {
++        try {
++            // [PATCH:insurance-premium-period-sheet] read patch detail content
++            return service.getDetail(slug);
++        } catch (IOException ex) {
++            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read patch", ex);
++        }
++    }
++}
+diff --git a/backend/src/main/java/com/bomin/todo/patchbook/PatchbookProperties.java b/backend/src/main/java/com/bomin/todo/patchbook/PatchbookProperties.java
+new file mode 100755
+index 0000000..263c53e
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/patchbook/PatchbookProperties.java
+@@ -0,0 +1,28 @@
++package com.bomin.todo.patchbook;
++
++import org.springframework.boot.context.properties.ConfigurationProperties;
++import org.springframework.stereotype.Component;
++
++@Component
++@ConfigurationProperties(prefix = "patchbook")
++public class PatchbookProperties {
++    // [PATCH:insurance-premium-period-sheet] configuration holder for patchbook feature
++    private boolean enabled = false;
++    private String root = "./patches";
++
++    public boolean isEnabled() {
++        return enabled;
++    }
++
++    public void setEnabled(boolean enabled) {
++        this.enabled = enabled;
++    }
++
++    public String getRoot() {
++        return root;
++    }
++
++    public void setRoot(String root) {
++        this.root = root;
++    }
++}
+diff --git a/backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java b/backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java
+new file mode 100755
+index 0000000..5f104e4
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java
+@@ -0,0 +1,112 @@
++package com.bomin.todo.patchbook;
++
++import com.bomin.todo.patchbook.dto.PatchbookDetailResponse;
++import com.bomin.todo.patchbook.dto.PatchbookFileEntry;
++import com.bomin.todo.patchbook.dto.PatchbookListItem;
++import com.fasterxml.jackson.core.type.TypeReference;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import org.springframework.stereotype.Service;
++
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.Comparator;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.stream.Collectors;
++import java.util.stream.Stream;
++
++@Service
++public class PatchbookService {
++    // [PATCH:insurance-premium-period-sheet] read patch artifacts for closed-network handoff
++    private final PatchbookProperties properties;
++    private final ObjectMapper objectMapper;
++
++    public PatchbookService(PatchbookProperties properties, ObjectMapper objectMapper) {
++        this.properties = properties;
++        this.objectMapper = objectMapper;
++    }
++
++    public List<PatchbookListItem> listPatches() throws IOException {
++        Path root = Path.of(properties.getRoot());
++        if (!Files.exists(root)) {
++            return Collections.emptyList();
++        }
++
++        try (Stream<Path> paths = Files.list(root)) {
++            return paths
++                    .filter(Files::isDirectory)
++                    .map(this::readListItem)
++                    .flatMap(Optional::stream)
++                    .sorted(Comparator.comparing(PatchbookListItem::getDate, Comparator.nullsLast(String::compareTo)).reversed())
++                    .collect(Collectors.toList());
++        }
++    }
++
++    public PatchbookDetailResponse getDetail(String slug) throws IOException {
++        Path base = Path.of(properties.getRoot()).resolve(slug);
++        Map<String, Object> manifest = readManifest(base);
++        String summary = readOptional(base.resolve("SUMMARY.md"));
++        String applyGuide = readOptional(base.resolve("APPLY_GUIDE.md"));
++        String fileList = readOptional(base.resolve("FILELIST.md"));
++        String diff = readOptional(base.resolve("DIFF.patch"));
++        List<PatchbookFileEntry> files = readFiles(base.resolve("src"));
++
++        return new PatchbookDetailResponse(manifest, summary, applyGuide, fileList, diff, files);
++    }
++
++    private Optional<PatchbookListItem> readListItem(Path patchDir) {
++        try {
++            Map<String, Object> manifest = readManifest(patchDir);
++            return Optional.of(new PatchbookListItem(
++                    String.valueOf(manifest.getOrDefault("slug", patchDir.getFileName().toString())),
++                    String.valueOf(manifest.getOrDefault("display_title", "")),
++                    String.valueOf(manifest.getOrDefault("title", "")),
++                    String.valueOf(manifest.getOrDefault("request", "")),
++                    String.valueOf(manifest.getOrDefault("date", "")),
++                    toStringList(manifest.get("tags")),
++                    String.valueOf(manifest.getOrDefault("demo_route", ""))
++            ));
++        } catch (IOException ex) {
++            return Optional.empty();
++        }
++    }
++
++    private Map<String, Object> readManifest(Path patchDir) throws IOException {
++        Path manifestPath = patchDir.resolve("manifest.json");
++        byte[] bytes = Files.readAllBytes(manifestPath);
++        return objectMapper.readValue(bytes, new TypeReference<>() {});
++    }
++
++    private String readOptional(Path path) throws IOException {
++        if (!Files.exists(path)) {
++            return "";
++        }
++        return Files.readString(path, StandardCharsets.UTF_8);
++    }
++
++    private List<PatchbookFileEntry> readFiles(Path root) throws IOException {
++        if (!Files.exists(root)) {
++            return Collections.emptyList();
++        }
++        List<PatchbookFileEntry> files = new ArrayList<>();
++        try (Stream<Path> paths = Files.walk(root)) {
++            for (Path path : paths.filter(Files::isRegularFile).toList()) {
++                String relative = root.relativize(path).toString().replace("\\", "/");
++                files.add(new PatchbookFileEntry(relative, Files.readString(path, StandardCharsets.UTF_8)));
++            }
++        }
++        return files;
++    }
++
++    private List<String> toStringList(Object value) {
++        if (value instanceof List<?> list) {
++            return list.stream().map(String::valueOf).collect(Collectors.toList());
++        }
++        return Collections.emptyList();
++    }
++}
+diff --git a/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookDetailResponse.java b/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookDetailResponse.java
+new file mode 100755
+index 0000000..a2ce7e0
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookDetailResponse.java
+@@ -0,0 +1,54 @@
++package com.bomin.todo.patchbook.dto;
++
++import java.util.List;
++import java.util.Map;
++
++public class PatchbookDetailResponse {
++    // [PATCH:insurance-premium-period-sheet] detail DTO for patchbook UI
++    private final Map<String, Object> manifest;
++    private final String summary;
++    private final String applyGuide;
++    private final String fileList;
++    private final String diff;
++    private final List<PatchbookFileEntry> files;
++
++    public PatchbookDetailResponse(
++            Map<String, Object> manifest,
++            String summary,
++            String applyGuide,
++            String fileList,
++            String diff,
++            List<PatchbookFileEntry> files
++    ) {
++        this.manifest = manifest;
++        this.summary = summary;
++        this.applyGuide = applyGuide;
++        this.fileList = fileList;
++        this.diff = diff;
++        this.files = files;
++    }
++
++    public Map<String, Object> getManifest() {
++        return manifest;
++    }
++
++    public String getSummary() {
++        return summary;
++    }
++
++    public String getApplyGuide() {
++        return applyGuide;
++    }
++
++    public String getFileList() {
++        return fileList;
++    }
++
++    public String getDiff() {
++        return diff;
++    }
++
++    public List<PatchbookFileEntry> getFiles() {
++        return files;
++    }
++}
+diff --git a/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookFileEntry.java b/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookFileEntry.java
+new file mode 100755
+index 0000000..dd39edd
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookFileEntry.java
+@@ -0,0 +1,20 @@
++package com.bomin.todo.patchbook.dto;
++
++public class PatchbookFileEntry {
++    // [PATCH:insurance-premium-period-sheet] file DTO for patchbook detail
++    private final String path;
++    private final String content;
++
++    public PatchbookFileEntry(String path, String content) {
++        this.path = path;
++        this.content = content;
++    }
++
++    public String getPath() {
++        return path;
++    }
++
++    public String getContent() {
++        return content;
++    }
++}
+diff --git a/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookListItem.java b/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookListItem.java
+new file mode 100755
+index 0000000..080f2f3
+--- /dev/null
++++ b/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookListItem.java
+@@ -0,0 +1,60 @@
++package com.bomin.todo.patchbook.dto;
++
++import java.util.List;
++
++public class PatchbookListItem {
++    // [PATCH:insurance-premium-period-sheet] list DTO for patchbook cards
++    private final String slug;
++    private final String displayTitle;
++    private final String title;
++    private final String request;
++    private final String date;
++    private final List<String> tags;
++    private final String demoRoute;
++
++    public PatchbookListItem(
++            String slug,
++            String displayTitle,
++            String title,
++            String request,
++            String date,
++            List<String> tags,
++            String demoRoute
++    ) {
++        this.slug = slug;
++        this.displayTitle = displayTitle;
++        this.title = title;
++        this.request = request;
++        this.date = date;
++        this.tags = tags;
++        this.demoRoute = demoRoute;
++    }
++
++    public String getSlug() {
++        return slug;
++    }
++
++    public String getDisplayTitle() {
++        return displayTitle;
++    }
++
++    public String getTitle() {
++        return title;
++    }
++
++    public String getRequest() {
++        return request;
++    }
++
++    public String getDate() {
++        return date;
++    }
++
++    public List<String> getTags() {
++        return tags;
++    }
++
++    public String getDemoRoute() {
++        return demoRoute;
++    }
++}
+diff --git a/backend/src/main/resources/application-local.yml b/backend/src/main/resources/application-local.yml
+new file mode 100755
+index 0000000..6bdb5be
+--- /dev/null
++++ b/backend/src/main/resources/application-local.yml
+@@ -0,0 +1,4 @@
++patchbook:
++  # [PATCH:insurance-premium-period-sheet] enable patchbook for local profile
++  enabled: true
++  root: ./patches
+diff --git a/backend/src/main/resources/application-dev.yml b/backend/src/main/resources/application-dev.yml
+new file mode 100755
+index 0000000..23d48ff
+--- /dev/null
++++ b/backend/src/main/resources/application-dev.yml
+@@ -0,0 +1,4 @@
++patchbook:
++  # [PATCH:insurance-premium-period-sheet] enable patchbook for dev profile
++  enabled: true
++  root: ./patches
+diff --git a/frontend/src/router.ts b/frontend/src/router.ts
+new file mode 100755
+index 0000000..a7cf3db
+--- /dev/null
++++ b/frontend/src/router.ts
+@@ -0,0 +1,16 @@
++import { ref } from "vue";
++
++// [PATCH:insurance-premium-period-sheet] minimal router for new routes
++const currentPath = ref(window.location.pathname);
++
++const setPath = (path: string) => {
++  if (currentPath.value === path) return;
++  window.history.pushState({}, "", path);
++  currentPath.value = path;
++};
++
++window.addEventListener("popstate", () => {
++  currentPath.value = window.location.pathname;
++});
++
++export { currentPath, setPath };
+diff --git a/frontend/src/patchbook/api.ts b/frontend/src/patchbook/api.ts
+new file mode 100755
+index 0000000..6eeed1d
+--- /dev/null
++++ b/frontend/src/patchbook/api.ts
+@@ -0,0 +1,44 @@
++import { API_BASE } from "../api";
++
++// [PATCH:insurance-premium-period-sheet] patchbook API helpers for closed-network handoff UI
++
++export type PatchListItem = {
++  slug: string;
++  displayTitle: string;
++  title: string;
++  request: string;
++  date: string;
++  tags: string[];
++  demoRoute: string;
++};
++
++export type PatchFileEntry = {
++  path: string;
++  content: string;
++};
++
++export type PatchDetail = {
++  manifest: Record<string, unknown>;
++  summary: string;
++  applyGuide: string;
++  fileList: string;
++  diff: string;
++  files: PatchFileEntry[];
++};
++
++const ensureOk = async (res: Response) => {
++  if (!res.ok) {
++    throw new Error(await res.text());
++  }
++  return res.json();
++};
++
++export const fetchPatchList = async (): Promise<PatchListItem[]> => {
++  const res = await fetch(`${API_BASE}/__patchbook/patches`);
++  return ensureOk(res);
++};
++
++export const fetchPatchDetail = async (slug: string): Promise<PatchDetail> => {
++  const res = await fetch(`${API_BASE}/__patchbook/patches/${slug}`);
++  return ensureOk(res);
++};
+diff --git a/frontend/src/components/patchbook/PatchbookList.vue b/frontend/src/components/patchbook/PatchbookList.vue
+new file mode 100755
+index 0000000..5144e51
+--- /dev/null
++++ b/frontend/src/components/patchbook/PatchbookList.vue
+@@ -0,0 +1,93 @@
++<template>
++  <section class="panel patchbook">
++    <div class="patchbook-header">
++      <div>
++        <h2>Patchbook</h2>
++        <p class="panel-sub">요구사항별 패치 묶음을 확인하세요.</p>
++      </div>
++      <input
++        class="patchbook-search"
++        type="search"
++        placeholder="제목/태그/요구사항 검색"
++        :value="query"
++        @input="onQuery"
++      />
++    </div>
++
++    <div v-if="state.loading" class="muted">불러오는 중...</div>
++    <div v-else-if="state.error" class="alert error">
++      <strong>불러오기 실패</strong>
++      <div>{{ state.error }}</div>
++      <button class="btn primary" @click="load">재시도</button>
++    </div>
++    <div v-else-if="filtered.length === 0" class="empty">표시할 항목이 없습니다.</div>
++    <div v-else class="patchbook-list">
++      <article
++        v-for="item in filtered"
++        :key="item.slug"
++        class="patchbook-card"
++        @click="goDetail(item.slug)"
++      >
++        <div class="patchbook-title">{{ item.displayTitle }}</div>
++        <div class="patchbook-meta">
++          <span>{{ item.date }}</span>
++          <span v-if="item.tags.length">{{ item.tags.join(", ") }}</span>
++        </div>
++      </article>
++    </div>
++  </section>
++</template>
++
++<script setup lang="ts">
++import { computed, onMounted, reactive, ref } from "vue";
++import { fetchPatchList, type PatchListItem } from "../../patchbook/api";
++import { setPath } from "../../router";
++
++// [PATCH:insurance-premium-period-sheet] patchbook list view for closed-network handoff
++
++const state = reactive({
++  loading: false,
++  error: "",
++  items: [] as PatchListItem[],
++});
++
++const query = ref("");
++
++const load = async () => {
++  state.loading = true;
++  state.error = "";
++  try {
++    // [PATCH:insurance-premium-period-sheet] load patchbook list
++    state.items = await fetchPatchList();
++  } catch (error) {
++    state.error = error instanceof Error ? error.message : String(error);
++  } finally {
++    state.loading = false;
++  }
++};
++
++const filtered = computed(() => {
++  const q = query.value.trim().toLowerCase();
++  if (!q) return state.items;
++  return state.items.filter((item) => {
++    return (
++      item.displayTitle.toLowerCase().includes(q) ||
++      item.title.toLowerCase().includes(q) ||
++      item.request.toLowerCase().includes(q) ||
++      item.tags.join(" ").toLowerCase().includes(q)
++    );
++  });
++});
++
++const onQuery = (event: Event) => {
++  query.value = (event.target as HTMLInputElement).value;
++};
++
++const goDetail = (slug: string) => {
++  setPath(`/patchbook/${slug}`);
++};
++
++onMounted(() => {
++  void load();
++});
++</script>
+diff --git a/frontend/src/components/patchbook/PatchbookDetail.vue b/frontend/src/components/patchbook/PatchbookDetail.vue
+new file mode 100755
+index 0000000..537c319
+--- /dev/null
++++ b/frontend/src/components/patchbook/PatchbookDetail.vue
+@@ -0,0 +1,359 @@
++<template>
++  <section class="panel patchbook-detail">
++    <div v-if="state.loading" class="muted">불러오는 중...</div>
++    <div v-else-if="state.error" class="alert error">
++      <strong>불러오기 실패</strong>
++      <div>{{ state.error }}</div>
++      <button class="btn primary" @click="load">재시도</button>
++    </div>
++    <div v-else-if="!state.detail" class="empty">상세 정보를 찾지 못했습니다.</div>
++    <div v-else>
++      <header class="patchbook-detail-header">
++        <div>
++          <h2>{{ displayTitle }}</h2>
++          <div class="patchbook-meta">
++            <span>{{ manifest.date }}</span>
++            <span v-if="tags.length">{{ tags.join(", ") }}</span>
++          </div>
++        </div>
++        <button class="btn primary" @click="goDemo">구현 화면 보기</button>
++      </header>
++
++      <div class="patchbook-tabs">
++        <button
++          v-for="tab in tabs"
++          :key="tab.key"
++          class="tab"
++          :class="{ active: tab.key === currentTab }"
++          @click="currentTab = tab.key"
++        >
++          {{ tab.label }}
++        </button>
++      </div>
++
++      <div class="patchbook-body">
++        <pre v-if="currentTab === 'summary'">{{ state.detail.summary }}</pre>
++        <pre v-else-if="currentTab === 'apply'">{{ state.detail.applyGuide }}</pre>
++        <pre v-else-if="currentTab === 'filelist'">{{ state.detail.fileList }}</pre>
++        <pre v-else-if="currentTab === 'diff'">{{ state.detail.diff }}</pre>
++        <div v-else-if="currentTab === 'highlights'" class="highlight-grid">
++          <div class="highlight-intro">
++            핵심 로직만 뽑아서 자연어 요약과 함께 강조합니다. 이 탭만 보면 전체 흐름을 빠르게 파악할 수 있습니다.
++          </div>
++          <article v-for="item in highlightItems" :key="item.file" class="highlight-card">
++            <div class="highlight-head">
++              <strong>{{ item.title }}</strong>
++              <span class="highlight-path">{{ item.file }}</span>
++            </div>
++            <p class="highlight-summary">{{ item.summary }}</p>
++            <pre class="highlight-code" v-html="item.snippet"></pre>
++          </article>
++        </div>
++        <div v-else>
++          <div class="patchbook-files-actions">
++            <button
++              class="btn ghost"
++              :class="{ copied: copiedAll }"
++              @click="copyAll($event)"
++            >
++              {{ copiedAll ? "Copied" : "Copy all" }}
++            </button>
++          </div>
++          <div v-for="file in state.detail.files" :key="file.path" class="patchbook-file">
++            <div class="patchbook-file-header">
++              <span>{{ file.path }}</span>
++              <button
++                class="btn ghost"
++                :class="{ copied: copiedFilePath === file.path }"
++                @click="copyFile(file, $event)"
++              >
++                {{ copiedFilePath === file.path ? "Copied" : "Copy file" }}
++              </button>
++            </div>
++            <pre>{{ file.content }}</pre>
++          </div>
++        </div>
++      </div>
++    </div>
++    <teleport to="body">
++      <div class="toast-stack">
++        <div
++          v-for="toast in toasts"
++          :key="toast.id"
++          class="toast"
++          :class="toast.type"
++          :style="{ left: `${toast.x}px`, top: `${toast.y}px` }"
++        >
++          <strong>{{ toast.title }}</strong>
++          <span>{{ toast.message }}</span>
++        </div>
++      </div>
++    </teleport>
++  </section>
++</template>
++
++<script setup lang="ts">
++import { computed, onMounted, reactive, ref } from "vue";
++import { fetchPatchDetail, type PatchDetail, type PatchFileEntry } from "../../patchbook/api";
++import { setPath } from "../../router";
++
++// [PATCH:insurance-premium-period-sheet] patchbook detail view for copy-ready artifacts
++
++const props = defineProps<{ slug: string }>();
++
++const state = reactive<{ loading: boolean; error: string; detail: PatchDetail | null }>(
++  {
++    loading: false,
++    error: "",
++    detail: null,
++  }
++);
++
++const currentTab = ref("summary");
++const copiedAll = ref(false);
++const copiedFilePath = ref("");
++const toasts = ref<
++  {
++    id: number;
++    title: string;
++    message: string;
++    type: "success" | "error";
++    x: number;
++    y: number;
++  }[]
++>([]);
++
++let copyTimer: number | undefined;
++let toastCounter = 0;
++
++const tabs = [
++  { key: "summary", label: "SUMMARY" },
++  { key: "apply", label: "APPLY_GUIDE" },
++  { key: "filelist", label: "FILELIST" },
++  { key: "diff", label: "DIFF" },
++  { key: "highlights", label: "HIGHLIGHTS" },
++  { key: "files", label: "FILES" },
++];
++
++const load = async () => {
++  state.loading = true;
++  state.error = "";
++  try {
++    // [PATCH:insurance-premium-period-sheet] load patchbook detail
++    state.detail = await fetchPatchDetail(props.slug);
++  } catch (error) {
++    state.error = error instanceof Error ? error.message : String(error);
++  } finally {
++    state.loading = false;
++  }
++};
++
++const manifest = computed(() => state.detail?.manifest ?? {});
++const displayTitle = computed(() => String(manifest.value.display_title ?? ""));
++const tags = computed(() => {
++  const value = manifest.value.tags;
++  return Array.isArray(value) ? value.map(String) : [];
++});
++
++const escapeHtml = (value: string) =>
++  value
++    .replace(/&/g, "&amp;")
++    .replace(/</g, "&lt;")
++    .replace(/>/g, "&gt;")
++    .replace(/"/g, "&quot;")
++    .replace(/'/g, "&#039;");
++
++const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
++
++const fileMap = computed(() => {
++  const entries = state.detail?.files ?? [];
++  return new Map(entries.map((file) => [file.path, file.content]));
++});
++
++const buildSnippet = (content: string, target: string, contextLines = 4) => {
++  const lines = content.split("\n");
++  const hitIndex = lines.findIndex((line) => line.includes(target));
++  const start = hitIndex >= 0 ? Math.max(0, hitIndex - contextLines) : 0;
++  const end = hitIndex >= 0 ? Math.min(lines.length, hitIndex + contextLines + 1) : Math.min(lines.length, 12);
++  const snippet = lines.slice(start, end).join("\n");
++  const escapedSnippet = escapeHtml(snippet);
++  if (hitIndex < 0) {
++    return escapedSnippet;
++  }
++  const escapedTarget = escapeHtml(target);
++  return escapedSnippet.replace(new RegExp(escapeRegExp(escapedTarget)), `<mark>${escapedTarget}</mark>`);
++};
++
++const highlightItems = computed(() => {
++  const getFile = (path: string) => fileMap.value.get(path) ?? "";
++  const items: Array<{ title: string; summary: string; file: string; snippet: string }> = [];
++
++  const addItem = (file: string, title: string, summary: string, target: string) => {
++    const content = getFile(file);
++    if (!content) return;
++    items.push({
++      title,
++      summary,
++      file,
++      snippet: buildSnippet(content, target),
++    });
++  };
++
++  addItem(
++    "frontend/src/api.ts",
++    "API 기본 포트",
++    "프론트의 기본 API 포트를 8080으로 고정해 patchbook 호출이 즉시 동작하도록 맞췄습니다.",
++    "const defaultApiPort = \"8080\";"
++  );
++  addItem(
++    "frontend/src/components/patchbook/PatchbookDetail.vue",
++    "복사 성공/실패 토스트",
++    "복사 성공 여부를 실제로 판정해 성공/실패 토스트와 버튼 상태를 갱신합니다.",
++    "const copyText = async (text: string) => {"
++  );
++  addItem(
++    "frontend/src/components/insurance/InsurancePremiumDemo.vue",
++    "mock API 호출",
++    "보험료 납입기간 목록은 mock API에서 가져오며 실패 시 에러 상태로 전환합니다.",
++    "fetch(`${API_BASE}/api/mock/payment-periods`)"
++  );
++  addItem(
++    "frontend/src/components/insurance/PaymentPeriodSheet.vue",
++    "bottom sheet 상태 UI",
++    "로딩/에러/빈값/성공 상태를 분리해 하단 시트가 실수 없이 동작합니다.",
++    "state.status === 'error'"
++  );
++  addItem(
++    "backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java",
++    "납입기간 mock API",
++    "보험료 납입기간 선택 리스트를 목데이터로 내려주는 백엔드 엔드포인트입니다.",
++    "@GetMapping(\"/payment-periods\")"
++  );
++  addItem(
++    "backend/src/main/java/com/bomin/todo/patchbook/PatchbookController.java",
++    "Patchbook API 노출",
++    "패치 목록/상세를 제공하는 관리자용 API 엔드포인트입니다.",
++    "@RequestMapping(\"/__patchbook\")"
++  );
++  addItem(
++    "backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java",
++    "패치 묶음 읽기",
++    "manifest/SUMMARY/FILES 등 패치 묶음을 읽어 관리자 UI로 전달합니다.",
++    "readManifest"
++  );
++  addItem(
++    "backend/src/main/java/com/bomin/todo/config/WebConfig.java",
++    "Patchbook CORS 허용",
++    "관리자 페이지에서 patchbook API 호출이 차단되지 않도록 CORS를 열었습니다.",
++    "registry.addMapping(\"/__patchbook/**\")"
++  );
++
++  return items;
++});
++
++const goDemo = () => {
++  const route = String(manifest.value.demo_route ?? "");
++  if (route) setPath(route);
++};
++
++const getToastPosition = (event?: MouseEvent) => {
++  const fallbackX = window.innerWidth - 340;
++  const fallbackY = window.innerHeight - 120;
++  if (!event) {
++    return { x: Math.max(16, fallbackX), y: Math.max(16, fallbackY) };
++  }
++  const width = 320;
++  const height = 72;
++  const offset = 14;
++  const rawX = event.clientX + offset;
++  const rawY = event.clientY + offset;
++  const x = Math.min(Math.max(16, rawX), window.innerWidth - width - 16);
++  const y = Math.min(Math.max(16, rawY), window.innerHeight - height - 16);
++  return { x, y };
++};
++
++const pushToast = (
++  title: string,
++  message: string,
++  type: "success" | "error",
++  event?: MouseEvent
++) => {
++  const id = ++toastCounter;
++  const position = getToastPosition(event);
++  toasts.value = [...toasts.value, { id, title, message, type, ...position }];
++  window.setTimeout(() => {
++    toasts.value = toasts.value.filter((item) => item.id !== id);
++  }, 2200);
++};
++
++const clearCopyState = () => {
++  copiedAll.value = false;
++  copiedFilePath.value = "";
++  if (copyTimer) {
++    window.clearTimeout(copyTimer);
++    copyTimer = undefined;
++  }
++};
++
++const setCopied = (path?: string) => {
++  clearCopyState();
++  if (path) {
++    copiedFilePath.value = path;
++  } else {
++    copiedAll.value = true;
++  }
++  copyTimer = window.setTimeout(() => {
++    clearCopyState();
++  }, 1200);
++};
++
++const copyText = async (text: string) => {
++  try {
++    await navigator.clipboard.writeText(text);
++    return true;
++  } catch {
++    try {
++      const textarea = document.createElement("textarea");
++      textarea.value = text;
++      document.body.appendChild(textarea);
++      textarea.select();
++      const ok = document.execCommand("copy");
++      textarea.remove();
++      return ok;
++    } catch {
++      return false;
++    }
++  }
++};
++
++const copyFile = async (file: PatchFileEntry, event?: MouseEvent) => {
++  const ok = await copyText(file.content);
++  if (ok) {
++    setCopied(file.path);
++    pushToast("Copy OK", "파일이 클립보드에 복사되었습니다.", "success", event);
++  } else {
++    clearCopyState();
++    pushToast("Copy Failed", "복사에 실패했습니다. 다시 시도하세요.", "error", event);
++  }
++};
++
++const copyAll = async (event?: MouseEvent) => {
++  const all = state.detail?.files
++    .map((file) => `# ${file.path}\n${file.content}`)
++    .join("\n\n");
++  if (all) {
++    const ok = await copyText(all);
++    if (ok) {
++      setCopied();
++      pushToast("Copy OK", "전체 파일이 클립보드에 복사되었습니다.", "success", event);
++    } else {
++      clearCopyState();
++      pushToast("Copy Failed", "복사에 실패했습니다. 다시 시도하세요.", "error", event);
++    }
++  }
++};
++
++onMounted(() => {
++  void load();
++});
++</script>
+diff --git a/frontend/src/components/insurance/InsurancePremiumDemo.vue b/frontend/src/components/insurance/InsurancePremiumDemo.vue
+new file mode 100755
+index 0000000..930537e
+--- /dev/null
++++ b/frontend/src/components/insurance/InsurancePremiumDemo.vue
+@@ -0,0 +1,93 @@
++<template>
++  <section class="panel insurance-demo">
++    <h2>보험료 결과 팝업 데모</h2>
++    <p class="panel-sub">납입기간 선택(bottom sheet) + mock API</p>
++
++    <PremiumResultPopup
++      :premium="premium"
++      :selected-label="selectedLabel"
++      @open-sheet="openSheet"
++    />
++
++    <PaymentPeriodSheet
++      :open="sheetOpen"
++      :state="sheetState"
++      @close="closeSheet"
++      @retry="loadPeriods"
++      @select="selectPeriod"
++    />
++  </section>
++</template>
++
++<script setup lang="ts">
++import { reactive, ref } from "vue";
++import { API_BASE } from "../../api";
++import PaymentPeriodSheet, {
++  type PaymentPeriodItem,
++  type SheetState,
++} from "./PaymentPeriodSheet.vue";
++import PremiumResultPopup from "./PremiumResultPopup.vue";
++
++// [PATCH:insurance-premium-period-sheet] demo page for payment period selection flow
++const premium = "₩120,000";
++const selectedLabel = ref("선택 없음");
++const sheetOpen = ref(false);
++
++const sheetState = reactive<SheetState>({
++  status: "loading",
++  items: [],
++  errorMessage: "",
++});
++
++const openSheet = () => {
++  sheetOpen.value = true;
++  void loadPeriods();
++};
++
++const closeSheet = () => {
++  sheetOpen.value = false;
++};
++
++const loadPeriods = async () => {
++  sheetState.status = "loading";
++  sheetState.items = [];
++  sheetState.errorMessage = "";
++
++  try {
++    // [PATCH:insurance-premium-period-sheet] safe fetch with fallback
++    const res = await fetch(`${API_BASE}/api/mock/payment-periods`);
++    if (!res.ok) {
++      throw new Error("mock API 응답 오류");
++    }
++    const data = (await res.json()) as PaymentPeriodItem[];
++    if (!Array.isArray(data) || data.length === 0) {
++      sheetState.status = "empty";
++      return;
++    }
++
++    const normalized = data
++      .map((item) => ({
++        label: String(item.label ?? ""),
++        value: String(item.value ?? ""),
++      }))
++      .filter((item) => item.label && item.value);
++
++    if (normalized.length === 0) {
++      sheetState.status = "empty";
++      return;
++    }
++
++    sheetState.items = normalized;
++    sheetState.status = "success";
++  } catch (error) {
++    sheetState.status = "error";
++    sheetState.errorMessage =
++      error instanceof Error ? error.message : "알 수 없는 오류";
++  }
++};
++
++const selectPeriod = (item: PaymentPeriodItem) => {
++  selectedLabel.value = item.label;
++  closeSheet();
++};
++</script>
+diff --git a/frontend/src/components/insurance/PaymentPeriodSheet.vue b/frontend/src/components/insurance/PaymentPeriodSheet.vue
+new file mode 100755
+index 0000000..bc48cd9
+--- /dev/null
++++ b/frontend/src/components/insurance/PaymentPeriodSheet.vue
+@@ -0,0 +1,54 @@
++<template>
++  <div v-if="open" class="sheet-backdrop" @click.self="emit('close')">
++    <div class="sheet">
++      <div class="sheet-header">
++        <strong>납입기간 선택</strong>
++        <button class="btn ghost" @click="emit('close')">닫기</button>
++      </div>
++
++      <div v-if="state.status === 'loading'" class="muted">불러오는 중...</div>
++      <div v-else-if="state.status === 'error'" class="alert error">
++        <strong>불러오기 실패</strong>
++        <div>{{ state.errorMessage }}</div>
++        <div class="sheet-actions">
++          <button class="btn primary" @click="emit('retry')">재시도</button>
++          <button class="btn ghost" @click="emit('close')">닫기</button>
++        </div>
++      </div>
++      <div v-else-if="state.status === 'empty'" class="empty">
++        선택 가능한 항목이 없습니다.
++        <div class="sheet-actions">
++          <button class="btn ghost" @click="emit('close')">닫기</button>
++        </div>
++      </div>
++      <ul v-else class="sheet-list">
++        <li v-for="item in state.items" :key="item.value">
++          <button class="sheet-item" @click="emit('select', item)">
++            <span>{{ item.label }}</span>
++          </button>
++        </li>
++      </ul>
++    </div>
++  </div>
++</template>
++
++<script setup lang="ts">
++// [PATCH:insurance-premium-period-sheet] bottom sheet UI for payment period selection
++export type PaymentPeriodItem = { label: string; value: string };
++export type SheetState = {
++  status: "loading" | "success" | "empty" | "error";
++  items: PaymentPeriodItem[];
++  errorMessage: string;
++};
++
++const props = defineProps<{
++  open: boolean;
++  state: SheetState;
++}>();
++
++const emit = defineEmits<{
++  (event: "close"): void;
++  (event: "retry"): void;
++  (event: "select", item: PaymentPeriodItem): void;
++}>();
++</script>
+diff --git a/frontend/src/components/insurance/PremiumResultPopup.vue b/frontend/src/components/insurance/PremiumResultPopup.vue
+new file mode 100755
+index 0000000..a3a6644
+--- /dev/null
++++ b/frontend/src/components/insurance/PremiumResultPopup.vue
+@@ -0,0 +1,31 @@
++<template>
++  <section class="panel premium-result">
++    <h2>보험료 계산 결과</h2>
++    <p class="panel-sub">계산 결과 팝업 (기존 로직 대체 없음)</p>
++
++    <div class="result-grid">
++      <div>
++        <span>월 보험료</span>
++        <strong>{{ premium }}</strong>
++      </div>
++      <div>
++        <span>납입기간</span>
++        <strong>{{ selectedLabel }}</strong>
++      </div>
++    </div>
++
++    <button class="btn primary" @click="emit('open-sheet')">납입기간 선택</button>
++  </section>
++</template>
++
++<script setup lang="ts">
++// [PATCH:insurance-premium-period-sheet] result popup wrapper with period selection entry
++const props = defineProps<{
++  premium: string;
++  selectedLabel: string;
++}>();
++
++const emit = defineEmits<{
++  (event: "open-sheet"): void;
++}>();
++</script>

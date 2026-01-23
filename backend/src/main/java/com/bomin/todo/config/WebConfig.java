@@ -12,8 +12,25 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedOriginPatterns(
                         "http://localhost:*",
                         "http://127.0.0.1:*",
-                        "http://172.28.*.*:*")
+                        "http://172.28.*.*:*",
+                        "http://100.*.*.*:*")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(false);
+        // [PATCH:continue-llm-proxy] allow browser demo to call OpenAI-compatible endpoint
+        registry.addMapping("/v1/**")
+                .allowedOriginPatterns(
+                        "http://localhost:*",
+                        "http://127.0.0.1:*",
+                        "http://172.28.*.*:*",
+                        "http://100.*.*.*:*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(false);
+        // [PATCH:insurance-premium-period-sheet] allow patchbook UI to call patchbook API
+        registry.addMapping("/__patchbook/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET")
                 .allowedHeaders("*")
                 .allowCredentials(false);
     }

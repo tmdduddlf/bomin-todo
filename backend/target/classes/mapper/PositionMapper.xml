@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.autobuy.mapper.PositionMapper">
+
+  <select id="findByStrategyId" parameterType="long" resultType="com.bomin.todo.autobuy.model.Position">
+    select id,
+           strategy_id as strategyId,
+           symbol,
+           qty,
+           avg_price as avgPrice,
+           last_price as lastPrice,
+           updated_at as updatedAt
+    from positions
+    where strategy_id = #{strategyId}
+    limit 1
+  </select>
+
+  <insert id="insert" parameterType="com.bomin.todo.autobuy.model.Position" useGeneratedKeys="true" keyProperty="id">
+    insert into positions (
+      strategy_id,
+      symbol,
+      qty,
+      avg_price,
+      last_price,
+      updated_at
+    ) values (
+      #{strategyId},
+      #{symbol},
+      #{qty},
+      #{avgPrice},
+      #{lastPrice},
+      current_timestamp
+    )
+  </insert>
+
+  <update id="update" parameterType="com.bomin.todo.autobuy.model.Position">
+    update positions
+    set qty = #{qty},
+        avg_price = #{avgPrice},
+        last_price = #{lastPrice},
+        updated_at = current_timestamp
+    where id = #{id}
+  </update>
+</mapper>
