@@ -128,8 +128,6 @@ const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", "")
 :root {
   --ink: #1d1d1f;
   --muted: #6e6e73;
-  --accent: #0071e3;
-  --accent-dark: #0056b3;
   --panel: #ffffff;
   --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
   --border: rgba(0, 0, 0, 0.12);
@@ -142,6 +140,11 @@ const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", "")
   --nb-panel: #fffdf7;
   --nb-stone: #f5f0df;
   --nb-border: #0f0f0f;
+  --nb-btn-bg: #f77f00;
+  --nb-btn-accent: #2a4bff;
+  --nb-card-shadow: 0 12px 20px rgba(15, 15, 15, 0.35);
+  --nb-grid-line: rgba(15, 15, 15, 0.12);
+  --nb-border-thick: 4px solid var(--nb-border);
 }
 
 *,
@@ -216,13 +219,14 @@ body {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 32px;
-  padding: 10px 0 14px;
+  padding: 10px 0 16px;
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(245, 245, 247, 0.92);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(210, 210, 215, 0.8);
+  background: var(--nb-panel);
+  border: var(--nb-border-thick);
+  box-shadow: var(--nb-card-shadow);
+  border-radius: 18px;
 }
 
 .brand {
@@ -237,15 +241,15 @@ body {
 .brand-wordmark {
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: none;
-  color: var(--ink);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--nb-ink);
 }
 
 .brand-meta {
   font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -257,54 +261,58 @@ body {
 }
 
 .nav-btn {
-  border: 1px solid rgba(29, 29, 31, 0.2);
-  border-radius: 999px;
-  padding: 8px 18px;
-  font-weight: 600;
+  border: var(--nb-border-thick);
+  border-radius: 16px;
+  padding: 10px 20px;
+  font-weight: 700;
   cursor: pointer;
-  background: #ffffff;
-  color: var(--ink);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
-    border-color 0.2s ease;
+  background: var(--nb-btn-bg);
+  color: #0f0f0f;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  box-shadow: var(--nb-card-shadow);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
 }
 
 .nav-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
-  background: #f5f5f7;
-  border-color: rgba(29, 29, 31, 0.3);
+  transform: translate(-2px, -2px);
+  box-shadow: 0 16px 32px rgba(15, 15, 15, 0.35);
+  filter: brightness(1.05);
+}
+
+.nav-btn:focus-visible {
+  outline: 3px solid var(--nb-border);
+  outline-offset: 4px;
 }
 
 .nav-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transform: translate(0, 0);
+  box-shadow: 0 10px 24px rgba(15, 15, 15, 0.45);
 }
 
 .context-card {
   display: inline-flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 16px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+  padding: 12px 18px;
+  background: var(--nb-panel);
+  border: var(--nb-border-thick);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(15, 15, 15, 0.2);
   font-size: 12px;
-  text-transform: none;
-  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
 .context-card strong {
   font-size: 13px;
-  text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: 0.04em;
 }
 
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 24px;
+  gap: 32px;
   width: 100%;
   min-width: 0;
 }
@@ -314,20 +322,31 @@ body {
 }
 
 .panel {
-  background: var(--panel);
+  background: rgba(255, 255, 255, 0.9);
   border-radius: 20px;
-  padding: 24px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  padding: 28px;
+  border: var(--nb-border-thick);
+  box-shadow: var(--nb-card-shadow);
   animation: floatIn 0.6s ease both;
   min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 3px solid rgba(15, 15, 15, 0.3);
+  pointer-events: none;
+  border-radius: 14px;
 }
 
 .panel.patchbook,
 .panel.patchbook-detail {
   background: #ffffff;
-  border: 1px solid var(--border);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
+  border: var(--nb-border-thick);
+  box-shadow: 0 18px 40px rgba(15, 15, 15, 0.28);
   backdrop-filter: none;
   max-width: 1080px;
   margin: 0 auto;
@@ -361,14 +380,14 @@ body {
   border: none;
   text-align: left;
   padding: 22px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 15, 15, 0.2);
   cursor: pointer;
   display: grid;
   gap: 10px;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  border: 1px solid var(--border);
+  border: var(--nb-border-thick);
   position: relative;
   overflow: hidden;
   appearance: none;
@@ -377,8 +396,8 @@ body {
 }
 
 .entry-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+  transform: translate(-2px, -2px);
+  box-shadow: 0 20px 38px rgba(15, 15, 15, 0.3);
   border-color: rgba(0, 0, 0, 0.18);
 }
 
@@ -443,12 +462,12 @@ body {
 .todo-title,
 .todo-priority,
 .todo-date input {
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(210, 210, 215, 0.9);
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: var(--nb-border-thick);
   font-size: 14px;
   font-family: var(--font-mono);
-  background: #ffffff;
+  background: #fff;
 }
 
 .field small {
@@ -460,8 +479,8 @@ body {
   margin-top: 18px;
   padding: 16px;
   border-radius: 14px;
-  background: rgba(248, 250, 252, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(255, 255, 255, 0.88);
+  border: var(--nb-border-thick);
 }
 
 .block-title {
@@ -497,7 +516,7 @@ body {
   font-size: 13px;
   display: grid;
   gap: 6px;
-  border: 1px solid rgba(210, 210, 215, 0.9);
+  border: var(--nb-border-thick);
   background: #ffffff;
 }
 
@@ -519,26 +538,17 @@ body {
 }
 
 .btn {
-  --bs-btn-color: var(--ink);
-  --bs-btn-bg: #ffffff;
-  --bs-btn-border-color: rgba(210, 210, 215, 0.9);
-  --bs-btn-hover-bg: #f5f5f7;
-  --bs-btn-hover-border-color: rgba(210, 210, 215, 0.9);
-  --bs-btn-active-bg: #eaeaed;
-  --bs-btn-active-border-color: rgba(210, 210, 215, 0.9);
-  border: 1px solid rgba(210, 210, 215, 0.9);
-  border-radius: 12px;
-  padding: 10px 16px;
-  font-weight: 600;
+  border: var(--nb-border-thick);
+  border-radius: 16px;
+  padding: 12px 18px;
+  font-weight: 800;
   cursor: pointer;
-  background: #ffffff;
-  color: var(--bs-btn-color);
-  -webkit-text-fill-color: currentColor;
-  background-color: var(--bs-btn-bg);
-  border-color: var(--bs-btn-border-color);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease,
-    border-color 0.2s ease;
+  background: var(--nb-btn-bg);
+  color: #0f0f0f;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: var(--nb-card-shadow);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
 }
 
 .btn:disabled {
@@ -556,26 +566,16 @@ body {
 }
 
 .btn.primary {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: var(--accent);
-  --bs-btn-border-color: var(--accent);
-  --bs-btn-hover-bg: #0062c2;
-  --bs-btn-hover-border-color: #0062c2;
-  --bs-btn-active-bg: #0059b3;
-  --bs-btn-active-border-color: #0059b3;
-  background: var(--accent);
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-  border-color: var(--accent) !important;
-  background-color: var(--bs-btn-bg) !important;
-  border-color: var(--bs-btn-border-color) !important;
-  box-shadow: 0 10px 20px rgba(0, 113, 227, 0.3);
+  border-color: var(--nb-btn-bg);
+  background: var(--nb-btn-bg);
+  color: #0f0f0f;
+  box-shadow: var(--nb-card-shadow);
 }
 
 .btn.ghost {
-  background: #f5f5f7;
-  color: var(--ink);
-  border-color: rgba(210, 210, 215, 0.9);
+  background: #fff;
+  color: var(--nb-ink);
+  border-color: var(--nb-border-thick);
   box-shadow: none;
 }
 
