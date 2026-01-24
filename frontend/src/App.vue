@@ -137,6 +137,11 @@ const patchSlug = computed(() => normalizedPath.value.replace("/patchbook/", "")
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
+  --nb-ink: #0f0f0f;
+  --nb-cream: #fff6d6;
+  --nb-panel: #fffdf7;
+  --nb-stone: #f5f0df;
+  --nb-border: #0f0f0f;
 }
 
 *,
@@ -155,8 +160,14 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  color: var(--ink);
-  background: #f5f5f7;
+  color: var(--nb-ink);
+  background: var(--nb-cream);
+  background-image: repeating-linear-gradient(
+      90deg,
+      rgba(15, 15, 15, 0.12) 0 2px,
+      transparent 2px 28px
+    ),
+    repeating-linear-gradient(0deg, rgba(15, 15, 15, 0.12) 0 2px, transparent 2px 28px);
   overflow-x: hidden;
 }
 
@@ -170,22 +181,32 @@ body {
   padding: 32px 48px 80px;
   position: relative;
   overflow-x: hidden;
+  border: 4px solid var(--nb-border);
+  border-radius: 24px;
+  background: var(--nb-panel);
+  box-shadow: 0 12px 40px rgba(15, 15, 15, 0.3);
 }
 
 .app::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.7), transparent 60%);
+  inset: 12px;
+  border: 6px solid rgba(15, 15, 15, 0.15);
+  pointer-events: none;
   z-index: -1;
 }
 
 .app::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: none;
-  opacity: 0;
+  width: 180px;
+  height: 180px;
+  background: rgba(255, 255, 255, 0.8);
+  right: 40px;
+  top: 40px;
+  border: 4px solid var(--nb-border);
+  transform: rotate(-6deg);
+  pointer-events: none;
   z-index: -2;
 }
 

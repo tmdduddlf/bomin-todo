@@ -21,4 +21,5 @@
 - Groq API Key는 데모 목적상 코드 상수로 입력하며, 노출 시 즉시 폐기/재발급한다고 가정한다.
 - Groq SSE 스트림은 stream_options.include_usage를 지원하며, usage 필드가 있으면 토큰 로그를 남긴다고 가정한다.
 - Qwen 계열 모델은 <think> 태그를 포함할 수 있으며, 스트림에서 해당 구간을 제거한다고 가정한다.
+- Groq SSE 데모 UI는 외부 UI 라이브러리 없이 CSS만으로 네오브루탈리즘 스타일을 구현한다고 가정한다.
 - Java 17을 기준으로 개발하며, 가독성이 높아지는 경우 람다/스트림/record/var/Optional을 허용한다고 가정한다.
