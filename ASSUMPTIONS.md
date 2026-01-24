@@ -20,4 +20,5 @@
 - Groq SSE 데모는 OpenAI 호환 SSE 포맷(라인 단위 data:)을 그대로 사용한다고 가정한다.
 - Groq API Key는 데모 목적상 코드 상수로 입력하며, 노출 시 즉시 폐기/재발급한다고 가정한다.
 - Groq SSE 스트림은 stream_options.include_usage를 지원하며, usage 필드가 있으면 토큰 로그를 남긴다고 가정한다.
+- Qwen 계열 모델은 <think> 태그를 포함할 수 있으며, 스트림에서 해당 구간을 제거한다고 가정한다.
 - Java 17을 기준으로 개발하며, 가독성이 높아지는 경우 람다/스트림/record/var/Optional을 허용한다고 가정한다.

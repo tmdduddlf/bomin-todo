@@ -10,10 +10,16 @@ type UsagePayload = {
 export const useGroqStreamStore = defineStore("groqStream", {
   state: () => ({
     prompt: "Streaming test. Reply in one short sentence.",
+    model: "qwen/qwen3-32b",
+    temperature: 0.2,
+    maxTokens: 8000,
     output: "",
     usagePromptTokens: null as number | null,
     usageCompletionTokens: null as number | null,
     usageTotalTokens: null as number | null,
+    requestCount: 0,
+    lastDurationMs: null as number | null,
+    recentPrompts: [] as string[],
     state: "idle" as StreamState,
     error: "" as string,
     _abort: null as AbortController | null,
@@ -32,11 +38,15 @@ export const useGroqStreamStore = defineStore("groqStream", {
       this.usagePromptTokens = null;
       this.usageCompletionTokens = null;
       this.usageTotalTokens = null;
+      this.lastDurationMs = null;
       this.error = "";
       this.state = "streaming";
 
       const ac = new AbortController();
       this._abort = ac;
+      const startedAt = performance.now();
+      this.requestCount += 1;
+      this.recentPrompts = updateRecentPrompts(this.recentPrompts, this.prompt);
 
       try {
         const res = await fetch("/api/groq/stream", {
@@ -44,8 +54,9 @@ export const useGroqStreamStore = defineStore("groqStream", {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             prompt: this.prompt,
-            temperature: 0.2,
-            maxTokens: 8000,
+            model: this.model,
+            temperature: this.temperature,
+            maxTokens: this.maxTokens,
           }),
           signal: ac.signal,
         });
@@ -85,6 +96,7 @@ export const useGroqStreamStore = defineStore("groqStream", {
             if (payload === "[DONE]" || currentEvent === "done") {
               this.state = "done";
               this._abort = null;
+              this.lastDurationMs = performance.now() - startedAt;
               return;
             }
 
@@ -108,11 +120,13 @@ export const useGroqStreamStore = defineStore("groqStream", {
         }
 
         if (this.state === "streaming") this.state = "done";
+        if (this.state === "done") this.lastDurationMs = performance.now() - startedAt;
         this._abort = null;
       } catch (e: any) {
         if (e?.name === "AbortError") return;
         this.state = "error";
         this.error = String(e?.message ?? e);
+        this.lastDurationMs = performance.now() - startedAt;
         this._abort = null;
       }
     },
@@ -125,4 +139,11 @@ function safeParseUsage(payload: string): UsagePayload | null {
   } catch {
     return null;
   }
+}
+
+function updateRecentPrompts(list: string[], prompt: string): string[] {
+  const trimmed = prompt.trim();
+  if (!trimmed) return list;
+  const next = [trimmed, ...list.filter((item) => item !== trimmed)];
+  return next.slice(0, 5);
 }

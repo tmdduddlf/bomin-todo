@@ -55,12 +55,13 @@ public class GroqStreamService {
     }
 
     private void pipeUpstream(GroqStreamReq req, SseEmitter emitter) throws Exception {
+        String model = req != null && req.getModel() != null && !req.getModel().isBlank() ? req.getModel() : MODEL;
         double temperature = req != null && req.getTemperature() != null ? req.getTemperature() : DEFAULT_TEMPERATURE;
         int maxTokens = req != null && req.getMaxTokens() != null ? req.getMaxTokens() : DEFAULT_MAX_TOKENS;
         String prompt = req == null || req.getPrompt() == null ? "" : req.getPrompt();
 
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", MODEL);
+        body.put("model", model);
         body.put("stream", true);
         body.put("temperature", temperature);
         body.put("max_tokens", maxTokens);
@@ -85,11 +86,12 @@ public class GroqStreamService {
             throw new IllegalStateException("Groq HTTP " + resp.statusCode() + " / " + err);
         }
 
-        relayStream(resp.body(), emitter);
+        relayStream(resp.body(), emitter, model);
     }
 
-    private void relayStream(InputStream inputStream, SseEmitter emitter) throws Exception {
+    private void relayStream(InputStream inputStream, SseEmitter emitter, String model) throws Exception {
         try (BufferedReader br = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+            ThinkTagFilter thinkFilter = shouldFilterThinkTags(model) ? new ThinkTagFilter() : null;
             String line;
             while ((line = br.readLine()) != null) {
                 if (line.isBlank()) continue;
@@ -98,6 +100,12 @@ public class GroqStreamService {
                 String payload = line.substring(5).trim();
                 logger.info("Groq upstream line={}", truncateForLog(payload));
                 if ("[DONE]".equals(payload)) {
+                    if (thinkFilter != null) {
+                        String tail = thinkFilter.finish();
+                        if (tail != null && !tail.isEmpty()) {
+                            emitter.send(SseEmitter.event().data(tail, MediaType.TEXT_PLAIN));
+                        }
+                    }
                     emitter.send(SseEmitter.event().name("done").data("[DONE]"));
                     emitter.complete();
                     return;
@@ -111,10 +119,13 @@ public class GroqStreamService {
                             usage.completionTokens(),
                             usage.totalTokens()
                     );
-//                    emitter.send(SseEmitter.event().name("usage").data(usage, MediaType.APPLICATION_JSON));
+                    emitter.send(SseEmitter.event().name("usage").data(usage, MediaType.APPLICATION_JSON));
                 }
 
                 String delta = extractDeltaContent(payload);
+                if (thinkFilter != null && delta != null && !delta.isEmpty()) {
+                    delta = thinkFilter.filter(delta);
+                }
                 if (delta != null && !delta.isEmpty()) {
                     emitter.send(SseEmitter.event().data(delta, MediaType.TEXT_PLAIN));
                 }
@@ -151,6 +162,11 @@ public class GroqStreamService {
         }
     }
 
+    private boolean shouldFilterThinkTags(String model) {
+        if (model == null) return false;
+        return model.toLowerCase().contains("qwen");
+    }
+
     private String truncateForLog(String value) {
         if (value == null) return null;
         int limit = 1000;
@@ -159,5 +175,73 @@ public class GroqStreamService {
     }
 
     record UsageTokens(int promptTokens, int completionTokens, int totalTokens) {
+    }
+
+    static class ThinkTagFilter {
+        private static final String OPEN_TAG = "<think>";
+        private static final String CLOSE_TAG = "</think>";
+        private boolean inThink = false;
+        private String carry = "";
+
+        String filter(String delta) {
+            if (delta == null || delta.isEmpty()) return "";
+            String input = carry + delta;
+            carry = "";
+            StringBuilder out = new StringBuilder();
+            int i = 0;
+            while (i < input.length()) {
+                if (inThink) {
+                    int closeIdx = input.indexOf(CLOSE_TAG, i);
+                    if (closeIdx == -1) {
+                        String tail = input.substring(i);
+                        int suffixLen = suffixPrefixLength(tail, CLOSE_TAG);
+                        if (suffixLen > 0) {
+                            carry = tail.substring(tail.length() - suffixLen);
+                        }
+                        return out.toString();
+                    }
+                    i = closeIdx + CLOSE_TAG.length();
+                    inThink = false;
+                    continue;
+                }
+
+                int openIdx = input.indexOf(OPEN_TAG, i);
+                if (openIdx == -1) {
+                    String tail = input.substring(i);
+                    int suffixLen = suffixPrefixLength(tail, OPEN_TAG);
+                    if (suffixLen > 0) {
+                        out.append(tail, 0, tail.length() - suffixLen);
+                        carry = tail.substring(tail.length() - suffixLen);
+                    } else {
+                        out.append(tail);
+                    }
+                    return out.toString();
+                }
+                out.append(input, i, openIdx);
+                i = openIdx + OPEN_TAG.length();
+                inThink = true;
+            }
+            return out.toString();
+        }
+
+        String finish() {
+            if (inThink) {
+                carry = "";
+                return "";
+            }
+            String tail = carry;
+            carry = "";
+            return tail == null ? "" : tail;
+        }
+
+        private int suffixPrefixLength(String input, String tag) {
+            int max = Math.min(tag.length() - 1, input.length());
+            for (int len = max; len > 0; len--) {
+                if (tag.startsWith(input.substring(input.length() - len))) {
+                    return len;
+                }
+            }
+            return 0;
+        }
     }
 }

@@ -45,6 +45,7 @@ com/bomin/todo/manualorder/dto/ManualOrderRequest.class
 com/bomin/todo/auth/AuthProperties$Provider.class
 com/bomin/todo/llmproxy/LlmProxyController.class
 com/bomin/todo/llmproxy/LlmProxyController$1.class
+com/bomin/todo/groq/GroqStreamService$ThinkTagFilter.class
 com/bomin/todo/llmproxy/LlmProxyProperties$Upstream.class
 com/bomin/todo/autobuy/mapper/TradeOrderMapper.class
 com/bomin/todo/insurance/MockInsuranceController.class

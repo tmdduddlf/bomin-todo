@@ -62,6 +62,38 @@ class GroqStreamServiceTest {
         assertNull(usage);
     }
 
+    @Test
+    void filtersThinkBlocksWithinChunk() {
+        GroqStreamService.ThinkTagFilter filter = new GroqStreamService.ThinkTagFilter();
+
+        String out = filter.filter("hi<think>secret</think>bye");
+
+        assertEquals("hibye", out);
+        assertEquals("", filter.finish());
+    }
+
+    @Test
+    void filtersThinkBlocksAcrossChunks() {
+        GroqStreamService.ThinkTagFilter filter = new GroqStreamService.ThinkTagFilter();
+
+        String out1 = filter.filter("hi<think>sec");
+        String out2 = filter.filter("ret</think>bye");
+
+        assertEquals("hi", out1);
+        assertEquals("bye", out2);
+        assertEquals("", filter.finish());
+    }
+
+    @Test
+    void flushesPartialThinkTagAtStreamEnd() {
+        GroqStreamService.ThinkTagFilter filter = new GroqStreamService.ThinkTagFilter();
+
+        String out = filter.filter("tail<thi");
+
+        assertEquals("tail", out);
+        assertEquals("<thi", filter.finish());
+    }
+
     private String extractDelta(GroqStreamService service, String payload) throws Exception {
         Method method = GroqStreamService.class.getDeclaredMethod("extractDeltaContent", String.class);
         method.setAccessible(true);
