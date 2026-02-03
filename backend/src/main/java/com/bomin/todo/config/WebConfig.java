@@ -2,6 +2,7 @@ package com.bomin.todo.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
@@ -33,5 +34,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedMethods("GET")
                 .allowedHeaders("*")
                 .allowCredentials(false);
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/sentence-images/**")
+                .addResourceLocations("file:data/sentence-images/");
     }
 }

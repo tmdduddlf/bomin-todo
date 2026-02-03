@@ -4,6 +4,10 @@
       <div>
         <h2>Patchbook</h2>
         <p class="panel-sub">요구사항별 패치 묶음을 확인하세요.</p>
+        <div class="patchbook-admin-nav">
+          <button class="btn ghost small is-active" @click="goPatchbook">Patchbook</button>
+          <button class="btn ghost small" @click="goSentenceManager">문장 실천 관리</button>
+        </div>
       </div>
       <input
         class="patchbook-search"
@@ -91,6 +95,14 @@ const onQuery = (event: Event) => {
 
 const goDetail = (slug: string) => {
   setPath(`/patchbook/${slug}`);
+};
+
+const goPatchbook = () => {
+  setPath("/patchbook");
+};
+
+const goSentenceManager = () => {
+  setPath("/admin/sentences");
 };
 
 const debugPayload = computed(() => {

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.mapper.SentencePracticeMapper">
+
+  <select id="findBySentenceAndDate" resultType="com.bomin.todo.model.SentencePracticeRecord">
+    select sentence_id, practice_date, done, created_at, updated_at
+    from sentence_practice_records
+    where sentence_id = #{sentenceId}
+      and practice_date = #{practiceDate}
+  </select>
+
+  <select id="findBySentenceAndRange" resultType="com.bomin.todo.model.SentencePracticeRecord">
+    select sentence_id, practice_date, done, created_at, updated_at
+    from sentence_practice_records
+    where sentence_id = #{sentenceId}
+      and practice_date between #{startDate} and #{endDate}
+      and done = true
+    order by practice_date asc
+  </select>
+
+  <insert id="insert" parameterType="com.bomin.todo.model.SentencePracticeRecord">
+    insert into sentence_practice_records (sentence_id, practice_date, done, created_at, updated_at)
+    values (#{sentenceId}, #{practiceDate}, #{done}, current_timestamp, current_timestamp)
+  </insert>
+
+  <delete id="delete">
+    delete from sentence_practice_records
+    where sentence_id = #{sentenceId}
+      and practice_date = #{practiceDate}
+  </delete>
+
+  <delete id="deleteBySentenceId" parameterType="long">
+    delete from sentence_practice_records
+    where sentence_id = #{sentenceId}
+  </delete>
+
+</mapper>

@@ -14,9 +14,9 @@
         <span class="entry-desc">오늘 할 일</span>
       </button>
       <button class="entry-card entry-admin" @click="$emit('select', 'admin')">
-        <span class="entry-eyebrow">Admin</span>
-        <strong>관리자</strong>
-        <span class="entry-desc">패치북</span>
+        <span class="entry-eyebrow">Sentences</span>
+        <strong>문장 실천 관리</strong>
+        <span class="entry-desc">문장 입력 · 달력 기록 · 3컷 이미지</span>
       </button>
       <button class="entry-card entry-llm" @click="$emit('select', 'llm')">
         <span class="entry-eyebrow">LLM</span>
@@ -28,6 +28,16 @@
         <strong>Groq SSE</strong>
         <span class="entry-desc">Groq 스트리밍 테스트</span>
       </button>
+      <button class="entry-card entry-gallery" @click="$emit('select', 'gallery')">
+        <span class="entry-eyebrow">Gallery</span>
+        <strong>메탈카드봇 전시관</strong>
+        <span class="entry-desc">카드봇 캐릭터 큐레이션</span>
+      </button>
+      <button class="entry-card entry-upload" @click="$emit('select', 'uploads')">
+        <span class="entry-eyebrow">Uploads</span>
+        <strong>이미지 업로드</strong>
+        <span class="entry-desc">Downloads/temp 경로 저장</span>
+      </button>
     </div>
   </section>
 </template>
@@ -35,6 +45,9 @@
 <script setup lang="ts">
 // [PATCH:insurance-premium-period-sheet] entry selection for multi-service navigation
 const emit = defineEmits<{
-  (event: "select", value: "manual" | "todo" | "admin" | "llm" | "groq"): void;
+  (
+    event: "select",
+    value: "manual" | "todo" | "admin" | "llm" | "groq" | "gallery" | "uploads"
+  ): void;
 }>();
 </script>

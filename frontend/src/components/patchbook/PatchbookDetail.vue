@@ -406,8 +406,8 @@ const highlightItems = computed(() => {
   addItem(
     "frontend/src/api.ts",
     "API 기본 포트",
-    "프론트의 기본 API 포트를 8080으로 고정해 patchbook 호출이 즉시 동작하도록 맞췄습니다.",
-    "const defaultApiPort = \"8080\";"
+    "프론트의 기본 API 포트를 8085로 고정해 patchbook 호출이 즉시 동작하도록 맞췄습니다.",
+    "const defaultApiPort = \"8085\";"
   );
   addItem(
     "frontend/src/components/patchbook/PatchbookDetail.vue",

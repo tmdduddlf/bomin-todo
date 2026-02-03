@@ -65,8 +65,8 @@
 - Backend: `cd backend && ./mvnw spring-boot:run`
 
 ## 포트
-- Frontend: `http://localhost:5173` (Vite 기본)
-- Backend: `http://localhost:8080` (Spring Boot 기본)
+- Frontend: `http://localhost:5175` (Vite 기본)
+- Backend: `http://localhost:8085` (Spring Boot 기본)
 
 ## 리포 구조
 - `frontend/`: Vue 앱, Pinia store, 수동 주문 화면
@@ -74,5 +74,4 @@
 - `docs/`: 참고 문서
 
 ## 비고
-- 외부 네트워크 호출 없이 수동 입력 전제로 동작합니다.
 - 기능 추가/대규모 UI 변경 없이 최소 변경 리팩토링을 목표로 합니다.

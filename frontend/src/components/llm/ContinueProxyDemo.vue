@@ -130,7 +130,7 @@ const backendBase = () => {
   const origin = window.location.origin;
   const hostname = window.location.hostname;
   const protocol = window.location.protocol;
-  if (origin.includes(":5173")) {
+  if (origin.includes(":5175")) {
     // Use Vite proxy in dev to avoid CORS/host reachability issues.
     return "";
   }

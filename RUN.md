@@ -1,8 +1,8 @@
 # RUN
 
 ## 로컬 실행
-- `cd frontend && npm run dev` (Vite: 0.0.0.0:5173)
-- `cd backend && ./mvnw spring-boot:run`
+- `cd frontend && npm run dev` (Vite: 0.0.0.0:5175)
+- `cd backend && ./mvnw spring-boot:run` (8085)
 
 ## LLM 프록시 실호출 (Continue 데모)
 로컬/개발 프로파일은 기본적으로 mock 스트리밍이 켜져 있으므로, 실호출을 하려면 아래 환경변수를 설정하세요.
