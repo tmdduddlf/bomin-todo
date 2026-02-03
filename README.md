@@ -5,6 +5,7 @@
 `평단이하 매수`, `기준가+가산율 매수(체결 유도용)`, `평단 기반 익절 매도` 주문을 한눈에 보여줍니다.
 
 ## 핵심 기능
+- 초2 아동용 “페이지별 제한시간 수학 문제 풀기” 게임형 모바일 웹앱
 - 수동 입력 기반 주문 계산(외부 시세 조회 없음)
 - 주문 3종 목록과 가격/수량/유형/유효기간 표시
 - 입력 검증 및 경고 메시지 제공
@@ -42,8 +43,9 @@
 - Backend 서비스/컨트롤러: `backend/src/main/java/com/bomin/todo/service/TodoService.java`, `backend/src/main/java/com/bomin/todo/controller/TodoController.java`
 
 ## 프론트 구성
-- Pinia store: `frontend/src/stores/manualOrder.ts`
+- Pinia store: `frontend/src/stores/manualOrder.ts`, `frontend/src/stores/quest.ts`
 - 화면 구성
+  - 보민 수학 퀘스트: `frontend/src/pages/DashboardPage.vue`, `frontend/src/pages/TimerPage.vue`, `frontend/src/pages/SuccessPage.vue`
   - 입력 폼: `frontend/src/components/ManualOrderForm.vue`
   - 요약: `frontend/src/components/ManualOrderSummary.vue`
   - 주문 리스트: `frontend/src/components/ManualOrderList.vue`
@@ -58,11 +60,19 @@
 
 ## 테스트
 - Frontend: `node frontend/tests/orderCalculator.test.js`
+- Frontend(Quest): `cd frontend && yarn test:quest`
 - Backend: `cd backend && ./mvnw test`
 
 ## 로컬 실행
-- Frontend: `cd frontend && npm run dev`
+- Frontend: `cd frontend && yarn && yarn dev`
 - Backend: `cd backend && ./mvnw spring-boot:run`
+
+## 빌드/프리뷰
+- `cd frontend && yarn build`
+- `cd frontend && yarn preview`
+
+## 오프라인 환경
+- 외부 CDN/외부 폰트/외부 이미지 링크 없이 동작하도록 구성합니다.
 
 ## 포트
 - Frontend: `http://localhost:5175` (Vite 기본)
