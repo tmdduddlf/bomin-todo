@@ -6,6 +6,7 @@
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/dto/ManualOrderRequest.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/mapper/ClientErrorLogMapper.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/dto/StrategyStartRequest.java
+/mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/dto/TempImageUploadFailure.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/ManualOrderOrderFactory.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/controller/ClientErrorLogController.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/mapper/StrategyMapper.java
@@ -15,6 +16,7 @@
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/auth/SocialProvider.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/dto/SentenceUpdateRequest.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java
+/mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/dto/TempImageUploadResponse.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/TodoApplication.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/llmproxy/dto/ContinueChatRequest.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/llmproxy/LlmProxyService.java
@@ -40,6 +42,7 @@
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/auth/AuthProperties.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/RoundingRule.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/llmproxy/LlmProxyController.java
+/mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/service/TempImageUploadService.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/controller/SentenceController.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/exhibition/service/ExhibitionService.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/auth/SocialUser.java
@@ -58,6 +61,7 @@
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/model/Position.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/auth/SocialUserRepository.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/mapper/TradeOrderMapper.java
+/mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/dto/TempImageUploadItem.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/ManualOrderService.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/mapper/SentenceMapper.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/llmproxy/dto/LlmProxyStatus.java
@@ -77,6 +81,7 @@
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/dto/SentenceCreateRequest.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/groq/dto/GroqStreamReq.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/dto/TodoUpdateRequest.java
+/mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/controller/TempImageUploadController.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/dto/ManualOrderResponse.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/SellQtyMode.java
 /mnt/c/wdir/prjcts/bomin-todo/backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java
