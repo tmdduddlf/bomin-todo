@@ -143,6 +143,30 @@ body {
   color: var(--color-muted);
 }
 
+.muted {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.alert {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid rgba(16, 34, 22, 0.15);
+  background: #fff5f5;
+  color: #4a0f0f;
+  font-weight: 700;
+}
+
+.alert.error {
+  background: #ffecec;
+  border-color: rgba(160, 22, 22, 0.4);
+}
+
+.alert.warn {
+  background: #fff8e6;
+  border-color: rgba(255, 212, 77, 0.5);
+}
+
 @keyframes float {
   0%,
   100% {

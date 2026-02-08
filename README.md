@@ -5,7 +5,8 @@
 `평단이하 매수`, `기준가+가산율 매수(체결 유도용)`, `평단 기반 익절 매도` 주문을 한눈에 보여줍니다.
 
 ## 핵심 기능
-- 초2 아동용 “페이지별 제한시간 수학 문제 풀기” 게임형 모바일 웹앱
+- 초2 아동용 “숙제별 제한시간 수학 문제 풀기” 게임형 모바일 웹앱
+- 아이디/비밀번호 로그인(미가입 시 자동 가입)
 - 수동 입력 기반 주문 계산(외부 시세 조회 없음)
 - 주문 3종 목록과 가격/수량/유형/유효기간 표시
 - 입력 검증 및 경고 메시지 제공
@@ -43,9 +44,13 @@
 - Backend 서비스/컨트롤러: `backend/src/main/java/com/bomin/todo/service/TodoService.java`, `backend/src/main/java/com/bomin/todo/controller/TodoController.java`
 
 ## 프론트 구성
-- Pinia store: `frontend/src/stores/manualOrder.ts`, `frontend/src/stores/quest.ts`
+- Pinia store: `frontend/src/stores/manualOrder.ts`, `frontend/src/stores/quest.ts`, `frontend/src/stores/auth.ts`
 - 화면 구성
-  - 보민 수학 퀘스트: `frontend/src/pages/DashboardPage.vue`, `frontend/src/pages/TimerPage.vue`, `frontend/src/pages/SuccessPage.vue`
+  - 보민 숙제 퀘스트: `frontend/src/pages/LoginPage.vue`, `frontend/src/pages/DashboardPage.vue`, `frontend/src/pages/TimerPage.vue`, `frontend/src/pages/SuccessPage.vue`
+  - 관리자 회원 관리: `frontend/src/pages/AdminUsersPage.vue` (`/admin/users`)
+
+## 관리자
+- `/admin/users`는 admin/admin으로 로그인한 세션만 접근 가능
   - 입력 폼: `frontend/src/components/ManualOrderForm.vue`
   - 요약: `frontend/src/components/ManualOrderSummary.vue`
   - 주문 리스트: `frontend/src/components/ManualOrderList.vue`

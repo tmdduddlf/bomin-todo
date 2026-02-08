@@ -1,12 +1,47 @@
-<<<<<<< Updated upstream
-=======
 
 > todo-frontend@0.1.0 dev
-> vite --host 0.0.0.0 --port 5173
+> vite
 
 
-  VITE v5.1.4  ready in 186 ms
+  VITE v5.1.4  ready in 194 ms
 
-  ➜  Local:   http://localhost:5173/
-  ➜  Network: http://192.0.0.2:5173/
->>>>>>> Stashed changes
+  ➜  Local:   http://localhost:5175/
+  ➜  Network: http://192.168.45.62:5175/
+(node:3531) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+2:21:04 PM [vite] http proxy error: /api/password-auth/me
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:01:48 PM [vite] http proxy error: /api/password-auth/me
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:01:51 PM [vite] http proxy error: /api/password-auth/me
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:04:51 PM [vite] hmr update /src/pages/LoginPage.vue
+3:04:51 PM [vite] http proxy error: /api/password-auth/me
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:08:16 PM [vite] http proxy error: /api/password-auth/login
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:08:17 PM [vite] http proxy error: /api/password-auth/login
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:08:18 PM [vite] http proxy error: /api/password-auth/login
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1134:18)
+    at afterConnectMultiple (node:net:1715:7)
+3:39:07 PM [vite] hmr update /src/pages/DashboardPage.vue, /src/pages/DashboardPage.vue?vue&type=style&index=0&scoped=ec0fe1c5&lang.css
+3:43:32 PM [vite] hmr update /src/pages/DashboardPage.vue
+3:45:01 PM [vite] hmr update /src/pages/DashboardPage.vue
+11:15:50 PM [vite] hmr update /src/pages/TimerPage.vue, /src/pages/SuccessPage.vue, /src/pages/DashboardPage.vue
+11:25:39 PM [vite] hmr update /src/pages/TimerPage.vue, /src/pages/SuccessPage.vue, /src/pages/DashboardPage.vue
+11:26:16 PM [vite] hmr update /src/pages/DashboardPage.vue, /src/pages/DashboardPage.vue?vue&type=style&index=0&scoped=ec0fe1c5&lang.css
+11:26:44 PM [vite] hmr update /src/pages/SuccessPage.vue, /src/pages/SuccessPage.vue?vue&type=style&index=0&scoped=09aae3ec&lang.css
