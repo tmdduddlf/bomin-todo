@@ -6,7 +6,7 @@
       </button>
       <div class="quest-pill">
         <span>🏁</span>
-        <span>Page {{ pageId }} Quest!</span>
+        <span>{{ questLabel }}</span>
       </div>
       <button class="icon-button" type="button" @click="togglePause">
         {{ isRunning ? "⏸️" : "▶️" }}
@@ -52,22 +52,46 @@
 import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import ProgressRing from "../components/ProgressRing.vue";
+import { useAuthStore } from "../stores/auth";
 import { useQuestStore } from "../stores/quest";
 
+const auth = useAuthStore();
 const store = useQuestStore();
 const router = useRouter();
 
 onMounted(() => {
-  store.initialize();
-  if (!store.activeQuest && store.currentPage) {
-    store.startQuest(store.currentPage.id, store.currentPage.defaultDurationSec);
-  }
+  void init();
 });
 
-const pageId = computed(() => store.activeQuest?.pageId ?? store.currentPage?.id ?? 0);
+const init = async () => {
+  await auth.loadSession();
+  if (!auth.loggedIn) {
+    router.replace("/login");
+    return;
+  }
+  if (!store.activeQuest || !store.activeTask) {
+    try {
+      await store.loadTasks();
+    } catch (err) {
+      if (err instanceof Error && err.message === "unauthorized") {
+        router.replace("/login");
+        return;
+      }
+    }
+  }
+  if (!store.activeQuest || !store.activeTask) {
+    router.replace("/");
+    return;
+  }
+};
+
 const remainingSec = computed(() => store.activeQuest?.remainingSec ?? 0);
 const totalSec = computed(() => store.activeQuest?.totalSec ?? 1);
 const isRunning = computed(() => store.activeQuest?.isRunning ?? false);
+const questLabel = computed(() => {
+  if (!store.activeTask) return "Quest";
+  return `${store.activeTask.category} · ${store.activeTask.title}`;
+});
 
 const timeUp = computed(() => remainingSec.value === 0);
 
@@ -96,8 +120,9 @@ const togglePause = () => {
 };
 
 const completeChallenge = () => {
-  store.completeQuest({ success: true });
-  router.push("/success");
+  store.completeQuest().then(() => {
+    router.push("/success");
+  });
 };
 
 const goHome = () => {

@@ -2,77 +2,160 @@ import assert from "node:assert/strict";
 import { createPinia, setActivePinia } from "pinia";
 import { useQuestStore } from "../src/stores/quest";
 
-const makeLocalStorage = () => {
-  const data = new Map<string, string>();
-  return {
-    getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      data.set(key, value);
-    },
-    removeItem: (key: string) => {
-      data.delete(key);
-    },
-    clear: () => {
-      data.clear();
-    },
-  };
-};
-
-const runTests = () => {
+const runTests = async () => {
   const originalNow = Date.now;
+  const originalFetch = globalThis.fetch;
   let now = 1_700_000_000_000;
   Date.now = () => now;
 
-  // @ts-expect-error - localStorage mock for tests
-  globalThis.localStorage = makeLocalStorage();
+  let tasks = [
+    {
+      id: 1,
+      title: "연산 20문제",
+      category: "연산",
+      timeLimitSec: 300,
+      completed: false,
+      completedAt: null,
+    },
+    {
+      id: 2,
+      title: "연산 복습 1",
+      category: "연산",
+      timeLimitSec: 300,
+      completed: true,
+      completedAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: 3,
+      title: "연산 복습 2",
+      category: "연산",
+      timeLimitSec: 300,
+      completed: true,
+      completedAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: 4,
+      title: "연산 복습 3",
+      category: "연산",
+      timeLimitSec: 300,
+      completed: true,
+      completedAt: "2026-01-01T10:00:00.000Z",
+    },
+    {
+      id: 5,
+      title: "연산 복습 4",
+      category: "연산",
+      timeLimitSec: 300,
+      completed: true,
+      completedAt: "2026-01-01T10:00:00.000Z",
+    },
+  ];
+
+  // @ts-expect-error - fetch mock for tests
+  globalThis.fetch = async (input: RequestInfo, init?: RequestInit) => {
+    const url = String(input);
+    const method = init?.method ?? "GET";
+    if (url.endsWith("/api/quests") && method === "GET") {
+      const completedCount = tasks.filter((task) => task.completed).length;
+      const stars = completedCount % 5;
+      const level = Math.floor(completedCount / 5);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ summary: { stars, level }, tasks }),
+      } as Response;
+    }
+    if (url.endsWith("/api/quests") && method === "POST") {
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      const nextId = tasks.length + 1;
+      tasks = [
+        {
+          id: nextId,
+          title: body.title ?? "새 숙제",
+          category: body.category ?? "생각수학",
+          timeLimitSec: body.timeLimitSec ?? 60,
+          completed: false,
+          completedAt: null,
+        },
+        ...tasks,
+      ];
+      return { ok: true, status: 200, json: async () => tasks[0] } as Response;
+    }
+    if (url.includes("/api/quests/") && method === "PUT") {
+      const id = Number(url.split("/api/quests/")[1]);
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      tasks = tasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              ...body,
+              completed: body.completed ?? task.completed,
+              completedAt: body.completed ? new Date(now).toISOString() : task.completedAt,
+            }
+          : task
+      );
+      const updated = tasks.find((task) => task.id === id);
+      return { ok: true, status: 200, json: async () => updated } as Response;
+    }
+    if (url.includes("/api/quests/") && method === "DELETE") {
+      const id = Number(url.split("/api/quests/")[1]);
+      tasks = tasks.filter((task) => task.id !== id);
+      return { ok: true, status: 204 } as Response;
+    }
+    return { ok: false, status: 404 } as Response;
+  };
 
   setActivePinia(createPinia());
   const store = useQuestStore();
-  store.initialize();
+  await store.loadTasks();
 
-  const currentPage = store.questPages.find((page) => page.status === "current");
-  assert.ok(currentPage, "current page should exist");
+  assert.equal(store.summary.stars, 4);
+  assert.equal(store.summary.level, 0);
+  assert.equal(store.tasks.length, 5);
 
-  store.startQuest(currentPage.id, 10);
-  assert.equal(store.activeQuest?.remainingSec, 10);
+  const task = store.tasks[0];
+  store.startQuest(task);
+  assert.equal(store.activeQuest?.remainingSec, task.timeLimitSec);
   assert.equal(store.activeQuest?.isRunning, true);
 
   now += 5_000;
   store.tick();
-  assert.equal(store.activeQuest?.remainingSec, 5);
+  assert.equal(store.activeQuest?.remainingSec, 295);
 
   store.pauseQuest();
   assert.equal(store.activeQuest?.isRunning, false);
 
   now += 5_000;
   store.tick();
-  assert.equal(store.activeQuest?.remainingSec, 5);
+  assert.equal(store.activeQuest?.remainingSec, 295);
 
   store.resumeQuest();
   assert.equal(store.activeQuest?.isRunning, true);
 
   now += 6_000;
   store.tick();
-  assert.equal(store.activeQuest?.remainingSec, 0);
+  assert.equal(store.activeQuest?.remainingSec, 294);
 
-  store.completeQuest({ success: true });
-  assert.equal(store.user.gold, 50);
-  assert.equal(store.user.stars, 13);
-  assert.ok(store.badges.some((badge) => badge.name === "Speed Math"));
+  await store.completeQuest();
+  assert.equal(store.activeQuest, null);
+  assert.equal(store.summary.stars, 0);
+  assert.equal(store.summary.level, 1);
+  assert.equal(store.levelUpFxToken, 1);
+  assert.equal(store.hasPendingLevelUpEffect, true);
 
-  store.goNextPage();
-  const newCurrent = store.questPages.find((page) => page.status === "current");
-  assert.ok(newCurrent, "next current page should exist");
-  assert.notEqual(newCurrent?.id, currentPage.id);
+  store.consumeLevelUpEffect();
+  assert.equal(store.hasPendingLevelUpEffect, false);
 
   Date.now = originalNow;
+  globalThis.fetch = originalFetch;
 };
 
-try {
-  runTests();
-  console.log("questStore tests passed");
-} catch (error) {
-  console.error("questStore tests failed");
-  console.error(error);
-  process.exit(1);
-}
+runTests()
+  .then(() => {
+    console.log("questStore tests passed");
+  })
+  .catch((error) => {
+    console.error("questStore tests failed");
+    console.error(error);
+    process.exit(1);
+  });

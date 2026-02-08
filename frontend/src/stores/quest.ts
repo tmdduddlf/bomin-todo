@@ -1,111 +1,34 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
+import { API_BASE } from "../api";
 
-export type QuestStatus = "done" | "current" | "locked";
-
-export interface UserProfile {
-  name: string;
-  level: number;
-  stars: number;
-  gold: number;
-}
-
-export interface QuestPage {
+export interface QuestTask {
   id: number;
   title: string;
-  subtitle: string;
-  status: QuestStatus;
-  defaultDurationSec: number;
+  category: string;
+  timeLimitSec: number;
+  completed: boolean;
+  completedAt?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface QuestSummary {
+  stars: number;
+  level: number;
 }
 
 export interface ActiveQuest {
-  pageId: number;
+  taskId: number;
   totalSec: number;
   remainingSec: number;
   isRunning: boolean;
   startedAtEpochMs?: number;
 }
 
-export interface Badge {
-  id: string;
-  name: string;
-  isNew: boolean;
-}
-
-interface PersistedState {
-  user: UserProfile;
-  questPages: QuestPage[];
-  activeQuest: ActiveQuest | null;
-  badges: Badge[];
-  lastCompletion: CompletionRecord | null;
-}
-
-interface CompletionRecord {
-  pageId: number;
-  success: boolean;
-  completedAtEpochMs: number;
-}
-
-const STORAGE_KEY = "bomin-quest-store-v1";
-
-const defaultQuestPages: QuestPage[] = [
-  {
-    id: 12,
-    title: "Page 12",
-    subtitle: "Addition Forest",
-    status: "done",
-    defaultDurationSec: 900,
-  },
-  {
-    id: 13,
-    title: "Page 13",
-    subtitle: "Subtraction Swamp",
-    status: "done",
-    defaultDurationSec: 900,
-  },
-  {
-    id: 14,
-    title: "Page 14",
-    subtitle: "Multiplication Mountain",
-    status: "current",
-    defaultDurationSec: 900,
-  },
-  {
-    id: 15,
-    title: "Page 15",
-    subtitle: "Division Desert",
-    status: "locked",
-    defaultDurationSec: 900,
-  },
-  {
-    id: 16,
-    title: "Page 16",
-    subtitle: "Fraction Falls",
-    status: "locked",
-    defaultDurationSec: 900,
-  },
-];
-
-const isQuestStatus = (value: unknown): value is QuestStatus =>
-  value === "done" || value === "current" || value === "locked";
-
-const sanitizeQuestPages = (pages: QuestPage[]) => {
-  const sanitized = pages
-    .filter((page) => Number.isFinite(page.id))
-    .map((page) => ({
-      ...page,
-      status: isQuestStatus(page.status) ? page.status : "locked",
-      defaultDurationSec: Math.max(30, Math.floor(page.defaultDurationSec)),
-    }));
-
-  if (!sanitized.some((page) => page.status === "current")) {
-    const first = sanitized.find((page) => page.status === "locked");
-    if (first) {
-      first.status = "current";
-    }
-  }
-
-  return sanitized;
+const buildApiUrl = (path: string) => {
+  if (!API_BASE) return path;
+  return `${API_BASE}${path}`;
 };
 
 const computeRemaining = (quest: ActiveQuest, nowMs: number) => {
@@ -115,63 +38,104 @@ const computeRemaining = (quest: ActiveQuest, nowMs: number) => {
 };
 
 export const useQuestStore = defineStore("quest", () => {
-  const user = ref<UserProfile>({
-    name: "Bomin",
-    level: 4,
-    stars: 12,
-    gold: 0,
-  });
-
-  const questPages = ref<QuestPage[]>([...defaultQuestPages]);
+  const tasks = ref<QuestTask[]>([]);
+  const summary = ref<QuestSummary>({ stars: 0, level: 0 });
+  const levelUpFxToken = ref(0);
+  const levelUpFxLevel = ref<number | null>(null);
+  const levelUpFxAt = ref(0);
+  const levelUpFxConsumedToken = ref(0);
   const activeQuest = ref<ActiveQuest | null>(null);
-  const badges = ref<Badge[]>([]);
-  const lastCompletion = ref<CompletionRecord | null>(null);
-
+  const activeTaskId = ref<number | null>(null);
+  const loading = ref(false);
+  const error = ref("");
+  const hasLoadedSummary = ref(false);
   let tickTimer: number | null = null;
 
-  const currentPage = computed(() =>
-    questPages.value.find((page) => page.status === "current")
+  const activeTask = computed(
+    () => tasks.value.find((task) => task.id === activeTaskId.value) ?? null
+  );
+  const hasPendingLevelUpEffect = computed(
+    () => levelUpFxToken.value > levelUpFxConsumedToken.value
   );
 
-  const persistState = () => {
-    if (typeof window === "undefined") return;
-    const payload: PersistedState = {
-      user: user.value,
-      questPages: questPages.value,
-      activeQuest: activeQuest.value,
-      badges: badges.value,
-      lastCompletion: lastCompletion.value,
-    };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  const loadTasks = async () => {
+    loading.value = true;
+    error.value = "";
+    try {
+      const res = await fetch(buildApiUrl("/api/quests"), {
+        headers: { Accept: "application/json" },
+        credentials: "include",
+      });
+      if (res.status === 401) {
+        throw new Error("unauthorized");
+      }
+      if (!res.ok) {
+        throw new Error("failed_to_load");
+      }
+      const data = (await res.json()) as { summary: QuestSummary; tasks: QuestTask[] };
+      const previousLevel = summary.value.level;
+      summary.value = data.summary ?? { stars: 0, level: 0 };
+      if (hasLoadedSummary.value && summary.value.level > previousLevel) {
+        triggerLevelUpEffect(summary.value.level);
+      }
+      hasLoadedSummary.value = true;
+      tasks.value = data.tasks ?? [];
+      if (activeTaskId.value && !tasks.value.some((task) => task.id === activeTaskId.value)) {
+        activeTaskId.value = null;
+        activeQuest.value = null;
+        clearTickTimer();
+      }
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : "failed";
+      throw err;
+    } finally {
+      loading.value = false;
+    }
   };
 
-  const loadState = () => {
-    if (typeof window === "undefined") return;
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (parsed.user) {
-        user.value = { ...user.value, ...parsed.user };
-      }
-      if (Array.isArray(parsed.questPages)) {
-        questPages.value = sanitizeQuestPages(parsed.questPages as QuestPage[]);
-      }
-      if (parsed.activeQuest) {
-        activeQuest.value = {
-          ...parsed.activeQuest,
-          remainingSec: Math.max(0, parsed.activeQuest.remainingSec),
-        };
-      }
-      if (Array.isArray(parsed.badges)) {
-        badges.value = parsed.badges as Badge[];
-      }
-      if (parsed.lastCompletion) {
-        lastCompletion.value = parsed.lastCompletion as CompletionRecord;
-      }
-    } catch (error) {
-      console.warn("Failed to parse quest state", error);
+  const createTask = async (payload: {
+    title: string;
+    category: string;
+    timeLimitSec: number;
+  }) => {
+    const res = await fetch(buildApiUrl("/api/quests"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error("failed_to_create");
     }
+    await loadTasks();
+  };
+
+  const updateTask = async (
+    id: number,
+    payload: Partial<{ title: string; category: string; timeLimitSec: number; completed: boolean }>
+  ) => {
+    const res = await fetch(buildApiUrl(`/api/quests/${id}`), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error("failed_to_update");
+    }
+    await loadTasks();
+  };
+
+  const deleteTask = async (id: number) => {
+    const res = await fetch(buildApiUrl(`/api/quests/${id}`), {
+      method: "DELETE",
+      headers: { Accept: "application/json" },
+      credentials: "include",
+    });
+    if (!res.ok && res.status !== 404) {
+      throw new Error("failed_to_delete");
+    }
+    await loadTasks();
   };
 
   const clearTickTimer = () => {
@@ -193,53 +157,31 @@ export const useQuestStore = defineStore("quest", () => {
     }, 1000);
   };
 
-  const initialize = () => {
-    loadState();
-    if (activeQuest.value?.isRunning) {
-      const remaining = computeRemaining(activeQuest.value, Date.now());
-      activeQuest.value.remainingSec = remaining;
-      if (remaining === 0) {
-        activeQuest.value.isRunning = false;
-        activeQuest.value.startedAtEpochMs = undefined;
-      } else {
-        ensureTicking();
-      }
-    }
-  };
-
-  const startQuest = (pageId: number, durationSec?: number) => {
-    const page = questPages.value.find((item) => item.id === pageId);
-    if (!page) return;
-    const total = durationSec ?? page.defaultDurationSec;
+  const startQuest = (task: QuestTask) => {
+    activeTaskId.value = task.id;
     activeQuest.value = {
-      pageId,
-      totalSec: total,
-      remainingSec: total,
+      taskId: task.id,
+      totalSec: task.timeLimitSec,
+      remainingSec: task.timeLimitSec,
       isRunning: true,
       startedAtEpochMs: Date.now(),
     };
-    lastCompletion.value = null;
     ensureTicking();
-    persistState();
   };
 
   const pauseQuest = () => {
-    if (!activeQuest.value || !activeQuest.value.isRunning) return;
-    const remaining = computeRemaining(activeQuest.value, Date.now());
-    activeQuest.value.remainingSec = remaining;
+    if (!activeQuest.value) return;
+    activeQuest.value.remainingSec = computeRemaining(activeQuest.value, Date.now());
     activeQuest.value.isRunning = false;
     activeQuest.value.startedAtEpochMs = undefined;
     clearTickTimer();
-    persistState();
   };
 
   const resumeQuest = () => {
-    if (!activeQuest.value || activeQuest.value.isRunning) return;
-    const elapsedSec = activeQuest.value.totalSec - activeQuest.value.remainingSec;
-    activeQuest.value.startedAtEpochMs = Date.now() - elapsedSec * 1000;
+    if (!activeQuest.value) return;
     activeQuest.value.isRunning = true;
+    activeQuest.value.startedAtEpochMs = Date.now();
     ensureTicking();
-    persistState();
   };
 
   const tick = () => {
@@ -251,66 +193,47 @@ export const useQuestStore = defineStore("quest", () => {
       activeQuest.value.startedAtEpochMs = undefined;
       clearTickTimer();
     }
-    persistState();
   };
 
-  const completeQuest = ({ success }: { success: boolean }) => {
-    if (!activeQuest.value) return;
-    activeQuest.value.isRunning = false;
-    activeQuest.value.startedAtEpochMs = undefined;
-    clearTickTimer();
-
-    lastCompletion.value = {
-      pageId: activeQuest.value.pageId,
-      success,
-      completedAtEpochMs: Date.now(),
-    };
-
-    if (success) {
-      user.value.gold += 50;
-      user.value.stars += 1;
-      const existing = badges.value.find((badge) => badge.id === "speed-math");
-      if (!existing) {
-        badges.value.push({ id: "speed-math", name: "Speed Math", isNew: true });
-      } else {
-        existing.isNew = true;
-      }
-    }
-    persistState();
-  };
-
-  const goNextPage = () => {
-    const currentIndex = questPages.value.findIndex(
-      (page) => page.status === "current"
-    );
-    if (currentIndex === -1) return;
-    questPages.value[currentIndex].status = "done";
-    if (questPages.value[currentIndex + 1]) {
-      questPages.value[currentIndex + 1].status = "current";
-    }
+  const completeQuest = async () => {
+    if (!activeTask.value) return;
+    await updateTask(activeTask.value.id, { completed: true });
     activeQuest.value = null;
-    persistState();
+    activeTaskId.value = null;
+    clearTickTimer();
   };
 
-  const markBadgeSeen = () => {
-    badges.value = badges.value.map((badge) => ({ ...badge, isNew: false }));
-    persistState();
+  const triggerLevelUpEffect = (level = summary.value.level) => {
+    levelUpFxToken.value += 1;
+    levelUpFxLevel.value = level;
+    levelUpFxAt.value = Date.now();
+  };
+
+  const consumeLevelUpEffect = () => {
+    levelUpFxConsumedToken.value = levelUpFxToken.value;
   };
 
   return {
-    user,
-    questPages,
+    tasks,
+    summary,
+    levelUpFxToken,
+    levelUpFxLevel,
+    levelUpFxAt,
+    hasPendingLevelUpEffect,
     activeQuest,
-    badges,
-    lastCompletion,
-    currentPage,
-    initialize,
+    activeTask,
+    loading,
+    error,
+    loadTasks,
+    createTask,
+    updateTask,
+    deleteTask,
     startQuest,
     pauseQuest,
     resumeQuest,
     tick,
     completeQuest,
-    goNextPage,
-    markBadgeSeen,
+    triggerLevelUpEffect,
+    consumeLevelUpEffect,
   };
 });

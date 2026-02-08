@@ -1,11 +1,14 @@
 # SPEC
 
 ## 요구사항
-- 초2 아동(보민)의 “페이지별 제한시간 수학 문제 풀기”를 게임화한 모바일 웹앱을 구현한다.
-- Vue 3 + TypeScript + Vite + Vue Router + Pinia 기반 3개 화면(/, /timer, /success)을 제공한다.
+- 초2 아동(보민)의 “숙제별 제한시간 수학 문제 풀기”를 게임화한 모바일 웹앱을 구현한다.
+- Vue 3 + TypeScript + Vite + Vue Router + Pinia 기반 화면(/login, /, /timer, /success)을 제공한다.
+- 관리자 회원 관리 화면 `/admin/users`를 제공한다(관리자 로그인 필요).
 - 대시보드/타이머/성공 화면은 Stitch 산출물의 구성/톤(초록 포인트, 둥근 카드, 부드러운 그림자)을 따른다.
-- 퀘스트/맵/보상(골드·별·배지) 흐름으로 달성감을 강조하고, 긍정적인 문구를 유지한다.
-- 로컬 저장(localStorage)으로 타이머와 진행 상태를 복구한다.
+- 숙제/타이머/별·레벨 흐름으로 달성감을 강조하고, 긍정적인 문구를 유지한다.
+- 등록된 숙제 카드는 인라인 수정(제목/카테고리/제한시간) 저장/취소 흐름을 제공하며, 완료된 숙제는 수정할 수 없다.
+- 로그인 사용자별 숙제/달성 상태를 DB로 관리한다.
+- 별/레벨 히스토리는 DB에 누적 저장하고, 별 5개마다 레벨 1이 오른다.
 - 수동 무한매수 보조 화면 기능(3개 주문 표시)을 유지하면서 계산/검증/주문생성 로직을 리팩토링한다.
 - 백엔드/도메인 로직은 계산, 검증, 주문 생성 책임을 분리한다.
 - 입력은 In DTO, 출력은 Out DTO만 노출하며 내부 모델 직접 노출을 금지한다.
@@ -29,6 +32,18 @@
   - In DTO: 주문 계산 요청 입력값
   - Out DTO: 주문 요약, 경고/에러, 주문 항목 리스트
   - 계산/검증/주문생성 클래스로 분리
+- 인증/숙제
+  - `POST /api/password-auth/login` (미가입 시 자동 생성)
+  - `GET /api/password-auth/me`
+  - `POST /api/password-auth/logout`
+  - `GET /api/quests`
+  - `POST /api/quests`
+  - `PUT /api/quests/{id}`
+  - `DELETE /api/quests/{id}`
+  - `GET /api/admin/users`
+  - `POST /api/admin/users`
+  - `PUT /api/admin/users/{id}`
+  - `DELETE /api/admin/users/{id}`
 - 프론트
   - Pinia store: 입력값, 계산결과, 에러/경고 상태
   - 화면 컴포넌트: 입력 폼, 요약, 주문 리스트
@@ -93,11 +108,11 @@
 - 기준가 타입 변경 시 계산 일관성
 
 ## 완료조건 (Acceptance Criteria)
-- /, /timer, /success 라우팅이 정상 동작한다.
-- START MISSION → 타이머 시작, pause/resume, 0초 도달 시 Time’s Up 상태 표시.
-- Challenge Complete → 성공 화면, +50 gold, Speed Math 배지 NEW 처리.
-- Go to Next Page → current가 다음 페이지로 이동, 이전 current는 done 처리.
-- 새로고침 후에도 타이머/진행 상태가 복구된다.
+- /login, /, /timer, /success 라우팅이 정상 동작한다.
+- 아이디/비밀번호 로그인 시 미가입 계정은 자동 생성되고 세션이 유지된다.
+- 숙제 등록/수정/삭제/완료 토글이 정상 동작한다.
+- 타이머 시작 → pause/resume, 0초 도달 시 Time’s Up 상태 표시.
+- Challenge Complete → 성공 화면, stars는 0~4 범위에서 +1되고 5 도달 시 0으로 리셋되며 level은 +1 갱신.
 - 계산/검증/주문 생성 로직이 분리되어 테스트로 고정된다.
 - In/Out DTO만 외부에 노출되고 Builder 패턴으로 생성된다.
 - Pinia store 기반으로 입력/출력이 동기화된다.
