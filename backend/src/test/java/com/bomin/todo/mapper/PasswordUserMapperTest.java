@@ -45,6 +45,18 @@ class PasswordUserMapperTest {
         assertEquals(3, updated.getLevel());
     }
 
+    @Test
+    void normalizesLegacyStarsAboveThreshold() {
+        PasswordUser user = createUser("mapper-test-c", 11, 2);
+
+        passwordUserMapper.normalizeProgress(user.getId());
+
+        PasswordUser updated = passwordUserMapper.findById(user.getId());
+        assertNotNull(updated);
+        assertEquals(1, updated.getStars());
+        assertEquals(4, updated.getLevel());
+    }
+
     private PasswordUser createUser(String username, int stars, int level) {
         PasswordUser user = new PasswordUser();
         user.setUsername(username);

@@ -80,4 +80,23 @@ class QuestTaskServiceTest {
         assertEquals(0, summary.getStars());
         assertEquals(1, summary.getLevel());
     }
+
+    @Test
+    void normalizesLegacyStarsWhenBuildingSummary() {
+        QuestTaskMapper questTaskMapper = mock(QuestTaskMapper.class);
+        PasswordUserMapper passwordUserMapper = mock(PasswordUserMapper.class);
+        QuestTaskService service = new QuestTaskService(questTaskMapper, passwordUserMapper);
+
+        PasswordUser user = new PasswordUser();
+        user.setId(3L);
+        user.setStars(5);
+        user.setLevel(1);
+        when(passwordUserMapper.findById(3L)).thenReturn(user);
+
+        QuestSummaryResponse summary = service.buildSummary(3L);
+
+        assertEquals(0, summary.getStars());
+        assertEquals(2, summary.getLevel());
+        verify(passwordUserMapper).normalizeProgress(3L);
+    }
 }

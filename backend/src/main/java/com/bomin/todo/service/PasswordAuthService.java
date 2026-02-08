@@ -91,6 +91,11 @@ public class PasswordAuthService {
     private PasswordAuthResponse buildResponse(PasswordUser user) {
         int stars = Math.max(0, user.getStars());
         int level = Math.max(0, user.getLevel());
+        if (stars >= 5) {
+            level += stars / 5;
+            stars = stars % 5;
+            userMapper.normalizeProgress(user.getId());
+        }
         PasswordUserResponse userResponse = new PasswordUserResponse(
                 user.getId(),
                 user.getUsername(),

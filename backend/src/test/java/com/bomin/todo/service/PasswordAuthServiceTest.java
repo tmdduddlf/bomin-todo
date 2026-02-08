@@ -49,6 +49,33 @@ class PasswordAuthServiceTest {
     }
 
     @Test
+    void normalizesLegacyStarsOnLoginResponse() {
+        PasswordUserMapper userMapper = mock(PasswordUserMapper.class);
+        PasswordAuthService service = new PasswordAuthService(userMapper);
+
+        PasswordUser user = new PasswordUser();
+        user.setId(12L);
+        user.setUsername("legacy");
+        user.setPasswordHash(encoder.encode("pw1234"));
+        user.setStars(5);
+        user.setLevel(1);
+
+        when(userMapper.findByUsername("legacy")).thenReturn(user);
+
+        PasswordLoginRequest request = new PasswordLoginRequest();
+        request.setUsername("legacy");
+        request.setPassword("pw1234");
+
+        PasswordAuthResponse response = service.loginOrRegister(request, new MockHttpSession());
+
+        assertTrue(response.isLoggedIn());
+        assertNotNull(response.getUser());
+        assertEquals(0, response.getUser().getStars());
+        assertEquals(2, response.getUser().getLevel());
+        verify(userMapper).normalizeProgress(12L);
+    }
+
+    @Test
     void returnsLoggedOutWhenSessionHasNoUser() {
         PasswordUserMapper userMapper = mock(PasswordUserMapper.class);
         PasswordAuthService service = new PasswordAuthService(userMapper);

@@ -82,8 +82,16 @@ public class QuestTaskService {
 
     public QuestSummaryResponse buildSummary(Long userId) {
         PasswordUser user = passwordUserMapper.findById(userId);
-        int stars = user == null ? 0 : Math.max(0, user.getStars());
-        int level = user == null ? 0 : Math.max(0, user.getLevel());
+        if (user == null) {
+            return new QuestSummaryResponse(0, 0);
+        }
+        int stars = Math.max(0, user.getStars());
+        int level = Math.max(0, user.getLevel());
+        if (stars >= 5) {
+            level += stars / 5;
+            stars = stars % 5;
+            passwordUserMapper.normalizeProgress(userId);
+        }
         return new QuestSummaryResponse(stars, level);
     }
 }

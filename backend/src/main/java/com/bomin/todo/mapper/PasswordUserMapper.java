@@ -12,6 +12,7 @@ public interface PasswordUserMapper {
     int insert(PasswordUser user);
     int update(PasswordUser user);
     int updateProfile(PasswordUser user);
+    int normalizeProgress(@Param("id") Long id);
     int incrementStars(@Param("id") Long id);
     int delete(Long id);
 }
