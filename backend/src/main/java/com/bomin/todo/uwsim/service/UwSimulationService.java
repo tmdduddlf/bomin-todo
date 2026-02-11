@@ -119,23 +119,36 @@ public class UwSimulationService {
     public ProcessResultDto runProcess(ProcessRequestDto request,
                                        String defaultScenarioId,
                                        String defaultProcessName) {
+        // 1) 입력 안전화:
+        // 화면에서 값이 비어 와도 기본값으로 채워서 계산이 끊기지 않게 만든다.
         UwInputDto input = copyInput(request == null ? null : request.getUwInput());
         UwDataDto data = copyData(request == null ? null : request.getUwData());
 
+        // 2) 첫 보험료 계산:
+        // 특약을 건드리기 전 "원래 보험료"를 먼저 저장한다.
         int beforePremium = calculatePremium(input, data);
 
+        // 3) 첫 전산심사:
+        // 현재 입력으로 심사 메시지를 받고, 메시지 리스트를 안전하게 만든다.
         JudgeResult first = judge(input, data);
         List<String> firstMessages = new ArrayList<String>(first.messageList);
         if (firstMessages.isEmpty()) {
+            // 메시지 리스트가 없으면 대표 메시지 1개를 넣어 후속 로직이 단순하게 동작하도록 한다.
             firstMessages.add(first.messageText);
         }
 
+        // 4) 특약(treaty) 제거 + 재계산:
+        // 원본 입력은 보존하고 복사본에서만 제거/재계산을 수행한다.
         UwInputDto recalculatedInput = copyInput(input);
         List<String> removedTreaties = removeTreatiesByMessages(recalculatedInput, firstMessages);
         int afterPremium = calculatePremium(recalculatedInput, data);
 
+        // 5) 재계산 후 재심사:
+        // 특약이 조정된 입력으로 최종 심사 결과를 다시 받는다.
         JudgeResult second = judge(recalculatedInput, data);
 
+        // 6) 화면 응답 조립:
+        // 화면이 바로 표시할 수 있도록 경로/보험료/제거특약/최종심사/안내문을 한 번에 채운다.
         ProcessResultDto result = new ProcessResultDto();
         result.setScenarioId(valueOrDefault(request == null ? null : request.getScenarioId(), defaultScenarioId));
         result.setProcessName(valueOrDefault(request == null ? null : request.getProcessName(), defaultProcessName));
@@ -150,6 +163,9 @@ public class UwSimulationService {
         result.setFinalMessage(second.messageText);
         result.setTransferredInput(recalculatedInput);
         result.setCustomerGuideMessage(buildGuideMessage(result.getProcessName(), beforePremium, afterPremium, removedTreaties));
+
+        // 7) 완료:
+        // 이 결과 객체를 컨트롤러가 그대로 JSON으로 내려준다.
         return result;
     }
 
