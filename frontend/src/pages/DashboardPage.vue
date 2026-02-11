@@ -39,6 +39,9 @@
       <button class="button-ghost preview-fx-btn" type="button" @click="previewLevelUpFx">
         레벨업 이펙트 미리보기
       </button>
+      <button class="button-ghost preview-fx-btn" type="button" @click="goUwLab">
+        UW 테스트 랩
+      </button>
     </div>
 
     <div class="card neo-card form-card">
@@ -260,6 +263,10 @@ const tryPlayPendingLevelUpFx = () => {
 
 const previewLevelUpFx = () => {
   quest.triggerLevelUpEffect(quest.summary.level + 1);
+};
+
+const goUwLab = () => {
+  router.push("/uw-sim");
 };
 
 const submitTask = async () => {

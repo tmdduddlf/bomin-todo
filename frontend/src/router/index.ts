@@ -4,6 +4,8 @@ import AdminUsersPage from "../pages/AdminUsersPage.vue";
 import DashboardPage from "../pages/DashboardPage.vue";
 import TimerPage from "../pages/TimerPage.vue";
 import SuccessPage from "../pages/SuccessPage.vue";
+import UwSimulationPage from "../pages/UwSimulationPage.vue";
+import UwOtherProductPage from "../pages/UwOtherProductPage.vue";
 
 const routes = [
   { path: "/login", component: LoginPage },
@@ -11,6 +13,8 @@ const routes = [
   { path: "/", component: DashboardPage },
   { path: "/timer", component: TimerPage },
   { path: "/success", component: SuccessPage },
+  { path: "/uw-sim", component: UwSimulationPage },
+  { path: "/uw-other-product", component: UwOtherProductPage },
 ];
 
 const router = createRouter({

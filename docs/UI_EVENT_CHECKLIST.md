@@ -21,3 +21,7 @@
 | Admin create user | 회원 목록에 추가 | Not verified (no browser/runtime UI available) |
 | Admin update user | 회원 정보 갱신 | Not verified (no browser/runtime UI available) |
 | Admin delete user | 회원 삭제 | Not verified (no browser/runtime UI available) |
+| Store state events (todo/manual-order/sentence/groq/insurance) | 스토어 구현 방식 변경(Options→Composition) 후에도 기존 입력/클릭/조회 이벤트 결과가 동일해야 함 | Type/Lint/Build/Test verified; UI click-path not verified in this environment |
+| Tap "타상품페이지 전환 테스트" in `/uw-sim` | 최초 전산심사 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
+| Tap "부담보 프로세스 테스트" in `/uw-sim` | 부담보 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
+| Load `/uw-other-product` after transfer run | 절감 전/후 보험료, 제거 특약, 고객 안내 메시지 표시 | Not verified (no browser/runtime UI available) |
