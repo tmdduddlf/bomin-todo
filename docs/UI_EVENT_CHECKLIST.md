@@ -25,3 +25,8 @@
 | Tap "타상품페이지 전환 테스트" in `/uw-sim` | 최초 전산심사 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
 | Tap "부담보 프로세스 테스트" in `/uw-sim` | 부담보 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
 | Load `/uw-other-product` after transfer run | 절감 전/후 보험료, 제거 특약, 고객 안내 메시지 표시 | Not verified (no browser/runtime UI available) |
+| Route to `/premium-calculator` | 보험료 계산기 화면 진입 및 그룹별 보장항목 렌더링 | Not verified (no browser/runtime UI available) |
+| Tap coverage amount row in `/premium-calculator` | 바닥 팝업에서 선택 가능한 가입금액 목록 표시 (`0`은 `미가입` 라벨 노출) | Not verified (no browser/runtime UI available) |
+| Tap child treaty row while parent amount is 0 | 부모특약 가입 필요 알림 팝업 표시, 확인 시 부모 특약 가입금액 선택 팝업으로 이동 | Not verified (no browser/runtime UI available) |
+| Select amount for child treaty while parent amount is 0 | 자식의 `0 초과` 금액은 직접 선택 불가, 부모 가입 이후에만 허용 | Not verified (no browser/runtime UI available) |
+| Tap "보험료 계산 API 호출" in `/premium-calculator` | 특약별 가입금액 payload 전송 후 보험료/보장결과/경고 표시 | Not verified (no browser/runtime UI available) |

@@ -42,6 +42,9 @@
       <button class="button-ghost preview-fx-btn" type="button" @click="goUwLab">
         UW 테스트 랩
       </button>
+      <button class="button-ghost preview-fx-btn" type="button" @click="goPremiumCalculator">
+        보험료 계산기
+      </button>
     </div>
 
     <div class="card neo-card form-card">
@@ -267,6 +270,10 @@ const previewLevelUpFx = () => {
 
 const goUwLab = () => {
   router.push("/uw-sim");
+};
+
+const goPremiumCalculator = () => {
+  router.push("/premium-calculator");
 };
 
 const submitTask = async () => {

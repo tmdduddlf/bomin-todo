@@ -6,6 +6,7 @@ import TimerPage from "../pages/TimerPage.vue";
 import SuccessPage from "../pages/SuccessPage.vue";
 import UwSimulationPage from "../pages/UwSimulationPage.vue";
 import UwOtherProductPage from "../pages/UwOtherProductPage.vue";
+import PremiumCalculatorPage from "../pages/PremiumCalculatorPage.vue";
 
 const routes = [
   { path: "/login", component: LoginPage },
@@ -15,6 +16,7 @@ const routes = [
   { path: "/success", component: SuccessPage },
   { path: "/uw-sim", component: UwSimulationPage },
   { path: "/uw-other-product", component: UwOtherProductPage },
+  { path: "/premium-calculator", component: PremiumCalculatorPage },
 ];
 
 const router = createRouter({
