@@ -25,8 +25,14 @@
 | Tap "타상품페이지 전환 테스트" in `/uw-sim` | 최초 전산심사 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
 | Tap "부담보 프로세스 테스트" in `/uw-sim` | 부담보 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
 | Load `/uw-other-product` after transfer run | 절감 전/후 보험료, 제거 특약, 고객 안내 메시지 표시 | Not verified (no browser/runtime UI available) |
-| Route to `/premium-calculator` | 보험료 계산기 화면 진입 및 그룹별 보장항목 렌더링 | Not verified (no browser/runtime UI available) |
-| Tap coverage amount row in `/premium-calculator` | 바닥 팝업에서 선택 가능한 가입금액 목록 표시 (`0`은 `미가입` 라벨 노출) | Not verified (no browser/runtime UI available) |
-| Tap child treaty row while parent amount is 0 | 부모특약 가입 필요 알림 팝업 표시, 확인 시 부모 특약 가입금액 선택 팝업으로 이동 | Not verified (no browser/runtime UI available) |
+| Route to `/premium-calculator` | 화면 진입 시 `/api/premium-calculator/calculate` 자동 호출 후 응답 데이터 기준으로 그룹/결과 렌더링 | Not verified (no browser/runtime UI available) |
+| Tap "변경" button by treaty in `/premium-calculator` | 바닥 팝업에서 가입금액 `select` 박스가 열리고 선택 가능한 목록(`0`은 `미가입`)이 노출 | Not verified (no browser/runtime UI available) |
+| Tap "변경" on different treaties consecutively in `/premium-calculator` | 클릭한 특약 코드 기준으로 팝업 대상이 매번 갱신되고, 선택 반영도 해당 코드에만 적용 | Not verified (no browser/runtime UI available) |
+| Open amount bottom sheet in `/premium-calculator` | 현재 해당 특약의 가입금액이 `select` 기본값으로 선택됨 | Not verified (no browser/runtime UI available) |
+| Tap child treaty row while parent amount is 0 | 부모특약 가입 필요 모달 표시, 확인 시 부모 특약 가입금액 선택 팝업으로 이동 | Not verified (no browser/runtime UI available) |
 | Select amount for child treaty while parent amount is 0 | 자식의 `0 초과` 금액은 직접 선택 불가, 부모 가입 이후에만 허용 | Not verified (no browser/runtime UI available) |
-| Tap "보험료 계산 API 호출" in `/premium-calculator` | 특약별 가입금액 payload 전송 후 보험료/보장결과/경고 표시 | Not verified (no browser/runtime UI available) |
+| Change parent treaty amount to `미가입(0)` while children are joined | 자동 해제 대상 자식 특약 목록 안내 모달 표시, 확인 시 자식/손자 특약이 함께 `미가입` 처리됨 | Not verified (no browser/runtime UI available) |
+| Select amount in bottom sheet in `/premium-calculator` | 선택값 반영 후 `/api/premium-calculator/calculate` 재호출, 재계산 응답으로 화면 동기화 | Not verified (no browser/runtime UI available) |
+| Tap blocked child treaty then move to parent in `/premium-calculator` | 부모특약 선택 팝업으로 이동하고, 부모 가입금액 적용 후 재계산 요청이 수행됨 | Not verified (no browser/runtime UI available) |
+| Change parent amount quickly during in-flight recalculation in `/premium-calculator` | 오래된 응답은 무시되고 최신 가입금액 변경 요청이 우선 적용되어 최종 화면이 최신 상태와 일치 | Not verified (no browser/runtime UI available) |
+| Tap "다시 계산" in `/premium-calculator` | 현재 특약별 가입금액 payload로 재계산 API 호출 후 화면 갱신 | Not verified (no browser/runtime UI available) |

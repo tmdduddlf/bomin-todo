@@ -4,141 +4,137 @@
             <div>
                 <div class="pill">PREMIUM CALCULATOR</div>
                 <h1>보험료 계산기</h1>
-                <p class="small-text">
-                    그룹별 보장금액을 선택하고, 특약별 가입금액으로 보험료 계산 API를 호출합니다.
-                </p>
+                <p class="small-text">마운트 시 자동 계산되고, 가입금액 변경 시 즉시 재계산됩니다.</p>
             </div>
             <div class="top-actions">
-                <!-- 설명: 대시보드로 이동하는 클릭 이벤트 버튼 -->
-                <!-- 기능: goDashboard 이벤트 핸들러 호출 -->
-                <!-- 예시: 사용자가 계산기 화면을 닫고 메인 대시보드로 돌아가고 싶을 때 클릭 -->
-                <button class="button-ghost" type="button" @click="goDashboard">대시보드</button>
-                <!-- 설명: 서버에서 최신 특약 설정을 다시 불러오는 클릭 이벤트 버튼 -->
-                <!-- 기능: loadConfig 이벤트 핸들러 호출 -->
-                <!-- 예시: 운영자가 특약 선택지(가입금액 옵션)를 바꾼 뒤 화면에서 재조회할 때 클릭 -->
-                <button class="button-ghost" type="button" @click="loadConfig">데이터 새로고침</button>
+                <button class="button-ghost" type="button" @click="대시보드이동">대시보드</button>
+                <button class="button-ghost" type="button" :disabled="계산중 || 불러오는중" @click="보험료계산호출">다시 계산</button>
             </div>
         </header>
 
-        <section class="card neo-card" v-if="errorMessage">
+        <section class="card neo-card" v-if="오류메시지">
             <div class="alert error">
                 <strong>오류</strong>
-                <div>{{ errorMessage }}</div>
+                <div>{{ 오류메시지 }}</div>
             </div>
         </section>
 
-        <section class="card neo-card" v-if="loading">
-            <div class="muted">계산기 설정을 불러오는 중...</div>
+        <section class="card neo-card" v-if="불러오는중">
+            <div class="muted">보험료 계산 중...</div>
         </section>
 
         <section v-else class="group-list">
-            <article class="card neo-card group-card" v-for="group in groupedByCoverage" :key="group.groupName">
-                <div class="group-title">{{ group.groupName }}</div>
-
-        <button
-          v-for="item in group.items"
-          :key="item.cd"
-          :class="['coverage-row', { blocked: isSelectingDisabled(item) }]"
-          type="button"
-          @click="openAmountSheet(item)"
-        >
-          <!-- 설명: 보장행 클릭으로 금액 선택 바텀시트를 연다 -->
-          <!-- 기능: 부모특약 룰 검사 후 안내 팝업 또는 금액 선택 시트 오픈 -->
-          <!-- 예시: cd2(자식특약) 클릭 + cd1(부모)=0 -> 안내 팝업 확인 시 cd1 선택 시트로 이동 -->
-          <div>
-            <strong>{{ item.coverageName }}</strong>
-                        <div class="small-text">
-                            {{ item.treatyName }}
-                            <span v-if="item.parentCd" class="parent-rule">(부모: {{ item.parentCd }})</span>
-                        </div>
+            <article class="card neo-card group-card" v-for="그룹 in 그룹별보장목록" :key="그룹.groupName">
+                <div class="group-head">
+                    <div>
+                        <div class="group-title">{{ 그룹.groupName }}</div>
+                        <div class="group-hint">아래 특약별로 가입금액을 변경할 수 있어요.</div>
                     </div>
-                    <div class="coverage-amount">{{ selectedAmount(item.cd) }} 만원</div>
-                </button>
+                    <span class="group-count">{{ 그룹.items.length }}개 특약</span>
+                </div>
+
+                <ul class="treaty-list">
+                    <li
+                        class="treaty-row"
+                        v-for="항목 in 그룹.items"
+                        :key="항목.cd"
+                        :class="{ blocked: 직접선택불가여부(항목) }"
+                    >
+                        <div class="treaty-left">
+                            <strong>{{ 항목.coverageName }}</strong>
+                            <div class="small-text">
+                                {{ 항목.treatyName }}
+                                <span v-if="항목.parentCd" class="parent-rule">(부모: {{ 항목.parentCd }})</span>
+                            </div>
+                        </div>
+                        <button class="amount-button" type="button" :data-cd="항목.cd" @click.stop="가입금액버튼클릭">
+                            <span class="amount-value">{{ 선택금액조회(항목.cd) }} 만원</span>
+                            <span class="amount-change">변경</span>
+                        </button>
+                    </li>
+                </ul>
             </article>
         </section>
 
-        <section class="card neo-card result-card" v-if="calcResult">
+        <section class="card neo-card result-card" v-if="계산완료">
             <div class="list-header">
                 <h2>보험료 계산 결과</h2>
             </div>
             <div class="summary-grid">
                 <article class="summary-item">
                     <span class="label">총 가입금액</span>
-                    <strong>{{ calcResult.totalJoinAmount.toLocaleString("ko-KR") }} 만원</strong>
+                    <strong>{{ 계산결과.총가입금액.toLocaleString("ko-KR") }} 만원</strong>
                 </article>
                 <article class="summary-item">
                     <span class="label">월 보험료(가상)</span>
-                    <strong>{{ calcResult.monthlyPremium.toLocaleString("ko-KR") }} 원</strong>
+                    <strong>{{ 계산결과.월보험료.toLocaleString("ko-KR") }} 원</strong>
                 </article>
             </div>
 
-            <div v-if="calcResult.warnings.length > 0" class="alert warn">
+            <div v-if="계산결과.경고목록.length > 0" class="alert warn">
                 <strong>안내</strong>
                 <ul>
-                    <li v-for="(warn, idx) in calcResult.warnings" :key="idx">{{ warn }}</li>
+                    <li v-for="(경고, index) in 계산결과.경고목록" :key="index">{{ 경고 }}</li>
                 </ul>
             </div>
 
             <div class="result-list">
-                <article class="result-item" v-for="row in calcResult.coverageResults" :key="row.cd">
+                <article class="result-item" v-for="결과행 in 계산결과.보장결과목록" :key="결과행.cd">
                     <div>
-                        <strong>{{ row.groupName }} · {{ row.coverageName }}</strong>
-                        <div class="small-text">{{ row.treatyName }} ({{ row.cd }})</div>
+                        <strong>{{ 결과행.groupName }} · {{ 결과행.coverageName }}</strong>
+                        <div class="small-text">{{ 결과행.treatyName }} ({{ 결과행.cd }})</div>
                     </div>
-                    <div class="coverage-amount">{{ row.joinAmount }} 만원</div>
+                    <div class="coverage-amount">{{ 결과행.joinAmount }} 만원</div>
                 </article>
             </div>
         </section>
 
-        <div class="calc-actions">
-            <!-- 설명: 현재 선택된 특약별 가입금액으로 계산 API 호출 -->
-            <!-- 기능: calculatePremium 이벤트 핸들러 실행 -->
-            <!-- 예시: cd1=1000, cd2=2000, cd4=5000이면 payload로 [{cd:"cd1",joinAmount:1000}, ...] 전송 -->
-            <button class="button-primary" type="button" :disabled="calculating || loading" @click="calculatePremium">
-                {{ calculating ? "계산 중..." : "보험료 계산 API 호출" }}
-            </button>
-        </div>
-
         <teleport to="body">
-            <div v-if="sheetOpen" class="sheet-backdrop" @click.self="closeSheet">
+            <div v-if="선택팝업열림" class="sheet-backdrop" @click.self="가입금액팝업닫기">
                 <div class="sheet" role="dialog" aria-modal="true">
                     <div class="sheet-head">
-                        <strong>{{ sheetTarget?.coverageName }} 가입금액 선택</strong>
-                        <!-- 설명: 바텀시트를 닫는 이벤트 -->
-                        <!-- 기능: closeSheet 이벤트 핸들러 호출 -->
-                        <!-- 예시: 잘못 열었을 때 닫기 버튼으로 선택 과정 취소 -->
-                        <button class="button-ghost" type="button" @click="closeSheet">닫기</button>
+                        <strong>{{ 편집보장명 ? 편집보장명 + " (" + 편집코드 + ")" : "" }} 가입금액 선택</strong>
+                        <button class="button-ghost" type="button" @click="가입금액팝업닫기">닫기</button>
                     </div>
                     <div class="small-text sheet-sub">가능한 가입금액만 선택할 수 있습니다.</div>
-                    <div class="sheet-options">
-                        <button
-                            v-for="amount in sheetOptions"
-                            :key="amount"
-                            class="sheet-option"
-                            type="button"
-                            :disabled="isAmountDisabled(sheetTarget, amount)"
-                            @click="selectAmount(amount)"
-            >
-              <!-- 설명: 선택한 금액을 특약 코드에 반영 -->
-              <!-- 기능: selectAmount 이벤트 핸들러로 selectedByCd 갱신 -->
-              <!-- 예시: cd1에서 1500 선택 시 selectedByCd["cd1"]=1500 -->
-              {{ amount <= 0 ? "미가입" : `${amount} 만원` }}
-            </button>
-          </div>
-        </div>
+                    <div class="sheet-form">
+                        <select v-model.number="편집가입금액" class="amount-select">
+                            <option v-for="가입금액 in 편집선택지" :key="가입금액" :value="가입금액">
+                                {{ 가입금액 <= 0 ? "미가입" : 가입금액 + " 만원" }}
+                            </option>
+                        </select>
+                        <button class="button-primary sheet-apply" type="button" :disabled="!편집코드 || 편집가입금액 === null" @click="가입금액선택">
+                            가입금액 적용
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </teleport>
+
+        <teleport to="body">
+            <div v-if="안내모달열림" class="modal-backdrop" @click.self="안내모달취소">
+                <div class="modal-box" role="dialog" aria-modal="true">
+                    <div class="modal-title">{{ 안내모달제목 }}</div>
+                    <ul class="modal-message-list">
+                        <li v-for="(문구, index) in 안내모달메시지목록" :key="index">{{ 문구 }}</li>
+                    </ul>
+                    <div class="modal-actions">
+                        <button v-if="안내모달취소버튼표시" class="button-ghost" type="button" @click="안내모달취소">
+                            {{ 안내모달취소버튼문구 }}
+                        </button>
+                        <button class="button-primary" type="button" @click="안내모달확인">{{ 안내모달확인버튼문구 }}</button>
+                    </div>
+                </div>
             </div>
         </teleport>
     </section>
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from "vue";
-import {useRouter} from "vue-router";
+import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 
-// 설명: 화면에서 사용하는 특약 설정 데이터 타입
-// 기능: 백엔드 /config 응답 각 row 구조를 타입으로 고정
-// 예시: { cd: "cd1", groupName: "암그룹", defaultJoinAmount: 1000, parentCd: null }
-type TreatyConfig = {
+type 특약행 = {
     id: number;
     cd: string;
     groupName: string;
@@ -147,317 +143,399 @@ type TreatyConfig = {
     defaultJoinAmount: number;
     parentCd: string | null;
     selectableJoinAmounts: number[];
+    joinAmount?: number;
 };
 
-// 설명: 계산기 설정 API 응답 타입
-// 기능: 화면 초기 렌더용 특약 목록을 안전하게 파싱
-// 예시: { treaties: [cd1, cd2, cd3 ...] }
-type ConfigResponse = {
-    treaties: TreatyConfig[];
-};
-
-// 설명: 그룹별 노출용 뷰모델 타입
-// 기능: 같은 groupName 특약들을 한 카드로 묶기 위한 구조
-// 예시: { groupName: "암그룹", items: [cd1, cd2, cd3] }
-type GroupedCoverage = {
+type 계산결과행 = {
     groupName: string;
-    items: TreatyConfig[];
+    coverageName: string;
+    treatyName: string;
+    cd: string;
+    joinAmount: number;
 };
 
-// 설명: 계산 API 응답 타입
-// 기능: 총가입금액/월보험료/경고/적용금액/결과목록을 한 번에 표현
-// 예시: 월보험료 2,760,000원, 경고 ["cd2는 부모특약 가입 필요"] 형태
-type CalculateResponse = {
+type 계산응답 = {
     totalJoinAmount: number;
     monthlyPremium: number;
     warnings: string[];
-    appliedTreatyJoinAmounts: Array<{ cd: string; joinAmount: number }>;
-    coverageResults: Array<{
-        groupName: string;
-        coverageName: string;
-        treatyName: string;
-        cd: string;
-        joinAmount: number;
-    }>;
+    appliedTreatyJoinAmounts?: Array<{ cd: string; joinAmount: number }>;
+    coverageResults?: 계산결과행[];
+    treaties?: 특약행[];
 };
 
-const router = useRouter();
-
-// 설명: 초기 설정 조회 중 여부
-// 기능: 로딩 UI 제어와 중복 요청 방지
-// 예시: loadConfig 시작 시 true, 완료 시 false
-const loading = ref(false);
-// 설명: 계산 API 호출 중 여부
-// 기능: 계산 버튼 비활성화 및 "계산 중..." 문구 표시
-// 예시: calculatePremium 실행 구간에서 true
-const calculating = ref(false);
-// 설명: 사용자에게 보여줄 오류 메시지 상태
-// 기능: API 실패, 부모특약 미가입 안내 등 공통 에러 출력
-// 예시: "cd2는 부모특약(cd1) 가입 후 선택할 수 있습니다."
-const errorMessage = ref("");
-
-// 설명: 서버 설정 원본 데이터판
-// 기능: 그룹핑/선택/부모자식 검증의 기준 데이터
-// 예시: cd1~cd6 기본 설정 목록
-const treaties = ref<TreatyConfig[]>([]);
-// 설명: 화면에서 실제로 선택된 가입금액 데이터판
-// 기능: key=특약코드(cd), value=가입금액(만원)
-// 예시: { cd1: 1000, cd2: 2000, cd3: 3000 }
-const selectedByCd = ref<Record<string, number>>({});
-
-// 설명: 바텀시트 표시 여부
-// 기능: 금액 선택 UI 열림/닫힘 제어
-const sheetOpen = ref(false);
-// 설명: 현재 바텀시트 대상 특약
-// 기능: 어떤 특약의 선택지를 보여줄지 결정
-// 예시: 사용자가 cd4 행을 누르면 sheetTarget=cd4
-const sheetTarget = ref<TreatyConfig | null>(null);
-
-// 설명: 계산 API 최종 응답 데이터판
-// 기능: 계산 결과 카드 렌더링용
-// 예시: 총가입금액 23000, 월보험료 2760000
-const calcResult = ref<CalculateResponse | null>(null);
-
-// 설명: 데이터판 추적 로그 함수
-// 기능: 각 단계 입력/출력 상태를 console로 확인
-// 예시: calculateRequest(payload), calculateResponse(result) 순서 검증
-const logBoard = (label: string, payload: unknown) => {
-    console.log(`[PremiumCalc][Board] ${label}`, payload);
+type 계산상태 = {
+    특약목록: 특약행[];
+    총가입금액: number;
+    월보험료: number;
+    경고목록: string[];
+    보장결과목록: 계산결과행[];
 };
 
-// 설명: 원본 특약 목록을 그룹별 카드 구조로 변환
-// 기능: grp(=groupName) 기준 그룹핑 후 화면 표시용 데이터 생성
-// 예시: 암그룹 -> [암보장1, 암보장2, 암보장3]
-const groupedByCoverage = computed<GroupedCoverage[]>(() => {
-    const map: Record<string, TreatyConfig[]> = {}; // groupName별 임시 버킷
-    for (const treaty of treaties.value) {
-        if (!map[treaty.groupName]) {
-            map[treaty.groupName] = []; // 처음 본 그룹이면 배열 생성
-        }
-        map[treaty.groupName].push(treaty); // 해당 그룹 배열에 특약 추가
+type 그룹행 = { groupName: string; items: 특약행[] };
+
+const 라우터 = useRouter();
+
+const 불러오는중 = ref(false);
+const 계산중 = ref(false);
+const 보류요청목록 = ref<Array<{ cd: string; joinAmount: number }> | null>(null);
+const 계산완료 = ref(false);
+const 오류메시지 = ref("");
+const 선택팝업열림 = ref(false);
+const 편집코드 = ref<string | null>(null);
+const 편집보장명 = ref("");
+const 편집선택지 = ref<number[]>([]);
+const 편집가입금액 = ref<number | null>(null);
+const 안내모달열림 = ref(false);
+const 안내모달제목 = ref("안내");
+const 안내모달메시지목록 = ref<string[]>([]);
+const 안내모달확인버튼문구 = ref("확인");
+const 안내모달취소버튼표시 = ref(false);
+const 안내모달취소버튼문구 = ref("취소");
+const 계산결과 = ref<계산상태>({
+    특약목록: [],
+    총가입금액: 0,
+    월보험료: 0,
+    경고목록: [],
+    보장결과목록: [],
+});
+let 안내모달해결함수: ((값: boolean) => void) | null = null;
+
+function 안내모달열기(옵션: {
+    제목: string;
+    메시지목록: string[];
+    확인버튼문구?: string;
+    취소버튼표시?: boolean;
+    취소버튼문구?: string;
+}): Promise<boolean> {
+    안내모달제목.value = 옵션.제목;
+    안내모달메시지목록.value = 옵션.메시지목록;
+    안내모달확인버튼문구.value = 옵션.확인버튼문구 || "확인";
+    안내모달취소버튼표시.value = !!옵션.취소버튼표시;
+    안내모달취소버튼문구.value = 옵션.취소버튼문구 || "취소";
+    안내모달열림.value = true;
+    return new Promise<boolean>(function (resolve) {
+        안내모달해결함수 = resolve;
+    });
+}
+
+function 안내모달닫기(결과값: boolean): void {
+    const resolve = 안내모달해결함수;
+    안내모달해결함수 = null;
+    안내모달열림.value = false;
+    if (resolve) resolve(결과값);
+}
+
+function 안내모달확인(): void {
+    안내모달닫기(true);
+}
+
+function 안내모달취소(): void {
+    안내모달닫기(false);
+}
+
+function 특약찾기(특약코드: string | null): 특약행 | null {
+    let index: number;
+    if (!특약코드) return null;
+    for (index = 0; index < 계산결과.value.특약목록.length; index += 1) {
+        if (계산결과.value.특약목록[index].cd === 특약코드) return 계산결과.value.특약목록[index];
     }
-    return Object.keys(map).map((groupName) => ({
-        groupName, // 그룹명
-        items: map[groupName], // 그룹 소속 특약 리스트
-    }));
+    return null;
+}
+
+const 선택대상특약 = computed(function (): 특약행 | null {
+    return 특약찾기(편집코드.value);
 });
 
-// 설명: 현재 선택된 특약의 가입금액 선택지 목록
-// 기능: 바텀시트에서 보여줄 버튼 목록 계산
-// 예시: cd1 선택 시 [0, 500, 1000, 1500, 2000, 3000]
-const sheetOptions = computed(() => {
-    if (!sheetTarget.value) return []; // 타겟이 없으면 선택지 없음
-    return sheetTarget.value.selectableJoinAmounts; // 타겟 특약의 허용 선택지 반환
+function 팝업상태초기화(): void {
+    편집코드.value = null;
+    편집보장명.value = "";
+    편집선택지.value = [];
+    편집가입금액.value = null;
+}
+
+function 팝업대상특약설정(특약항목: 특약행 | null): void {
+    if (!특약항목) {
+        팝업상태초기화();
+        return;
+    }
+
+    const 현재가입금액 = 선택금액조회(특약항목.cd);
+    const 선택지목록 = 특약항목.selectableJoinAmounts || [];
+
+    편집코드.value = 특약항목.cd;
+    편집보장명.value = 특약항목.coverageName;
+    편집선택지.value = 선택지목록.slice();
+    편집가입금액.value = 선택지목록.indexOf(현재가입금액) >= 0 ? 현재가입금액 : 선택지목록.length > 0 ? 선택지목록[0] : 0;
+}
+
+function 선택금액조회(특약코드: string): number {
+    const 특약항목 = 특약찾기(특약코드);
+    if (!특약항목 || typeof 특약항목.joinAmount !== "number") return 0;
+    return 특약항목.joinAmount;
+}
+
+function 선택금액설정(특약코드: string, 가입금액: number): void {
+    const 특약항목 = 특약찾기(특약코드);
+    if (!특약항목) return;
+    특약항목.joinAmount = 가입금액;
+}
+
+const 그룹별보장목록 = computed(function (): 그룹행[] {
+    const 그룹맵: Record<string, 특약행[]> = {};
+    const 결과목록: 그룹행[] = [];
+    const 그룹이름목록: string[] = [];
+    let index: number;
+    let 항목: 특약행;
+
+    for (index = 0; index < 계산결과.value.특약목록.length; index += 1) {
+        항목 = 계산결과.value.특약목록[index];
+        if (!그룹맵[항목.groupName]) {
+            그룹맵[항목.groupName] = [];
+            그룹이름목록.push(항목.groupName);
+        }
+        그룹맵[항목.groupName].push(항목);
+    }
+
+    for (index = 0; index < 그룹이름목록.length; index += 1) {
+        결과목록.push({ groupName: 그룹이름목록[index], items: 그룹맵[그룹이름목록[index]] });
+    }
+    return 결과목록;
 });
 
-// 설명: 특정 특약의 현재 선택 금액 조회 헬퍼
-// 기능: selectedByCd 값이 없으면 0으로 안전 반환
-// 예시: selectedAmount("cd9") -> 0
-const selectedAmount = (cd: string) => selectedByCd.value[cd] ?? 0;
+function 직접선택불가여부(특약항목: 특약행): boolean {
+    const 부모특약 = 특약찾기(특약항목.parentCd);
+    if (!특약항목.parentCd || !부모특약) return false;
+    return 선택금액조회(부모특약.cd) <= 0;
+}
 
-// 설명: 코드(cd)로 특약 설정 객체 찾기
-// 기능: 부모특약 검증, 선택지 제어에 공통 사용
-// 예시: findTreaty("cd1") -> 암보장1 설정 객체
-const findTreaty = (cd: string | null) => {
-    if (!cd) return null; // cd가 없으면 조회 대상 없음
-    return treaties.value.find((item) => item.cd === cd) || null; // 코드로 특약 1건 조회
-};
+function 금액선택불가여부(특약항목: 특약행 | null, 가입금액: number): boolean {
+    const 부모특약 = 특약항목 ? 특약찾기(특약항목.parentCd) : null;
+    if (!특약항목) return true;
+    if (!특약항목.parentCd || !부모특약) return false;
+    if (선택금액조회(부모특약.cd) > 0) return false;
+    return 가입금액 > 0;
+}
 
-// 설명: 보장행 자체를 클릭 가능한지 판단
-// 기능: 부모특약 미가입이면 자식특약이 "직접 선택" 불가 상태인지 판별
-// 예시: cd2.parentCd=cd1, cd1 금액 0이면 true(팝업으로 부모선택 유도)
-const isSelectingDisabled = (item: TreatyConfig) => {
-    if (!item.parentCd) return false; // 부모가 없으면 항상 선택 가능
-    const parent = findTreaty(item.parentCd); // 부모 특약 조회
-    if (!parent) return false; // 부모 설정이 비정상적으로 없으면 차단하지 않음
-    return selectedAmount(parent.cd) <= 0; // 부모 금액이 0 이하이면 선택 차단
-};
-
-// 설명: 바텀시트의 특정 금액 옵션이 선택 가능한지 판단
-// 기능: 부모특약 미가입 상태에서는 자식특약의 0 초과 금액 선택 차단
-// 예시: parent=0, child option=1000 => disabled(true)
-const isAmountDisabled = (item: TreatyConfig | null, amount: number) => {
-    if (!item) return true; // 타겟이 없으면 아무 옵션도 선택 불가
-    if (!item.parentCd) return false; // 부모 없는 특약은 옵션 모두 가능
-    const parent = findTreaty(item.parentCd); // 부모 특약 조회
-    if (!parent) return false; // 부모 설정 누락 시 차단하지 않음
-    if (selectedAmount(parent.cd) > 0) return false; // 부모 가입됨 -> 자식 옵션 허용
-    return amount > 0; // 부모 미가입 -> 0 제외한 옵션만 차단
-};
-
-// 설명: 부모특약을 0으로 내렸을 때 하위 자식특약들을 연쇄 초기화
-// 기능: 부모-자식 가입규칙 정합성 유지
-// 예시: cd4=0 선택 시 cd5, cd6도 자동 0
-const resetChildrenAmounts = (parentCd: string) => {
-    const childList = treaties.value.filter((item) => item.parentCd === parentCd); // 직계 자식들 조회
-    for (const child of childList) {
-        selectedByCd.value[child.cd] = 0; // 자식 금액을 0으로 리셋
-        resetChildrenAmounts(child.cd); // 손자 이하도 재귀 리셋
-    }
-};
-
-// 설명: 보장행 클릭 이벤트 핸들러
-// 기능: 부모특약 검증 후 바텀시트 열기 또는 오류 안내
-// 예시: cd2 클릭 + cd1=0 -> 오류 메시지 출력 후 시트 미오픈
-const openAmountSheet = (item: TreatyConfig) => {
-  if (isSelectingDisabled(item)) {
-    const parent = findTreaty(item.parentCd); // 선택이 필요한 부모 특약 조회
-    if (!parent) {
-      errorMessage.value = `${item.cd}는 부모특약(${item.parentCd}) 가입 후 선택할 수 있습니다.`; // 부모정보가 없을 때 메시지 안내
-      return; // 부모가 없으면 추가 진행 불가
-    }
-    const moveToParent = window.confirm(
-      `${item.coverageName}을(를) 선택하려면 부모특약(${parent.coverageName}) 가입이 필요합니다.\n확인을 누르면 부모 가입금액 선택으로 이동합니다.`
-    ); // 자식 단독 선택 시 부모 선택 유도 팝업
-    logBoard("selectionBlockedByParentRule", {
-      cd: item.cd, // 클릭한 자식 코드
-      parentCd: item.parentCd, // 부모 코드
-      parentAmount: item.parentCd ? selectedAmount(item.parentCd) : 0, // 현재 부모 금액
-      confirmed: moveToParent, // 팝업에서 확인/취소 결과
-    });
-    if (moveToParent) {
-      errorMessage.value = ""; // 확인 시 기존 오류 문구 제거
-      sheetTarget.value = parent; // 부모 특약 선택 시트로 타겟 전환
-      sheetOpen.value = true; // 부모 가입금액 선택 시트 오픈
-      logBoard("sheetOpened(parentForChildRule)", {
-        fromChildCd: item.cd, // 자식에서 유입된 코드
-        parentCd: parent.cd, // 실제 열린 부모 코드
-        selectableJoinAmounts: parent.selectableJoinAmounts, // 부모 선택지
-      });
-      return; // 부모 시트 오픈 후 종료
-    }
-    errorMessage.value = `${item.coverageName} 선택을 위해 부모특약(${parent.coverageName}) 가입이 필요합니다.`; // 취소 시 안내 문구 유지
-    return; // 취소 시 종료
-  }
-  errorMessage.value = ""; // 이전 오류 메시지 초기화
-    sheetTarget.value = item; // 현재 시트 대상 특약 설정
-    sheetOpen.value = true; // 바텀시트 열기
-    logBoard("sheetOpened", {
-        cd: item.cd, // 대상 코드
-        coverageName: item.coverageName, // 보장명
-        selectableJoinAmounts: item.selectableJoinAmounts, // 가능한 옵션 리스트
-        currentSelectedAmount: selectedAmount(item.cd), // 현재 선택값
-    });
-};
-
-// 설명: 바텀시트 닫기 이벤트 핸들러
-// 기능: 시트 상태 및 타겟 초기화
-const closeSheet = () => {
-    sheetOpen.value = false; // 시트 닫기
-    sheetTarget.value = null; // 대상 초기화
-};
-
-// 설명: 바텀시트 금액 선택 이벤트 핸들러
-// 기능: 선택 금액 반영 + 부모 0 선택 시 자식 연쇄 0 처리
-// 예시: cd1을 0으로 선택하면 cd2/cd3도 0으로 동기화
-const selectAmount = (amount: number) => {
-    if (!sheetTarget.value) return; // 타겟 없으면 처리 중단
-    if (isAmountDisabled(sheetTarget.value, amount)) return; // 룰 위반 옵션이면 처리 중단
-
-    const targetCd = sheetTarget.value.cd; // 현재 선택 대상 코드
-    selectedByCd.value[targetCd] = amount; // 선택 금액 반영
-
-    if (amount <= 0) {
-        resetChildrenAmounts(targetCd); // 부모를 0으로 내렸다면 하위도 0으로 동기화
-    }
-    logBoard("selectedByCd(afterSelect)", selectedByCd.value); // 선택 후 데이터판 로그
-    closeSheet(); // 선택 완료 후 시트 닫기
-};
-
-// 설명: 초기 설정 조회 함수
-// 기능: /config API 호출 후 원본 데이터판과 선택 데이터판 초기화
-// 예시: 서버 기본값 cd1=1000, cd2=2000을 selectedByCd에 세팅
-const loadConfig = async () => {
-    loading.value = true; // 로딩 시작
-    errorMessage.value = ""; // 오류 초기화
-    try {
-        const res = await fetch("/api/premium-calculator/config"); // 설정 API 호출
-        if (!res.ok) {
-            throw new Error("계산기 설정 조회 실패"); // http 오류면 예외 발생
+function 하위특약초기화(부모코드: string): void {
+    let index: number;
+    let 자식특약: 특약행;
+    for (index = 0; index < 계산결과.value.특약목록.length; index += 1) {
+        자식특약 = 계산결과.value.특약목록[index];
+        if (자식특약.parentCd === 부모코드) {
+            자식특약.joinAmount = 0;
+            하위특약초기화(자식특약.cd);
         }
-        const data = (await res.json()) as ConfigResponse; // 응답 파싱
-        treaties.value = data.treaties; // 원본 데이터판 반영
-        logBoard("baseTreaties(config)", data.treaties);
-
-        const nextMap: Record<string, number> = {}; // selectedByCd 초기화용 맵
-        for (const treaty of data.treaties) {
-            nextMap[treaty.cd] = treaty.defaultJoinAmount; // 각 코드의 기본 가입금액 세팅
-        }
-        selectedByCd.value = nextMap; // 선택 데이터판 초기 반영
-        logBoard("selectedByCd(initialized)", nextMap);
-    } catch (err) {
-        errorMessage.value = err instanceof Error ? err.message : "알 수 없는 오류"; // 사용자 메시지 세팅
-    } finally {
-        loading.value = false; // 로딩 종료
     }
-};
+}
 
-// 설명: 계산 실행 함수
-// 기능: 현재 선택값으로 /calculate API 호출 후 결과/경고/동기화 반영
-// 예시: 자식만 선택해도 백엔드가 부모룰 적용 후 0으로 조정하여 반환
-const calculatePremium = async () => {
-    calculating.value = true; // 계산 시작
-    errorMessage.value = ""; // 이전 오류 제거
-    try {
-        const treatyJoinAmounts = treaties.value.map((item) => ({
-            cd: item.cd, // 특약 코드
-            joinAmount: selectedAmount(item.cd), // 현재 선택 금액
-        }));
-        logBoard("calculateRequest(payload)", treatyJoinAmounts);
+function 하위특약영향목록조회(부모코드: string): 특약행[] {
+    const 영향목록: 특약행[] = [];
+    let index: number;
+    for (index = 0; index < 계산결과.value.특약목록.length; index += 1) {
+        const 후보특약 = 계산결과.value.특약목록[index];
+        if (후보특약.parentCd === 부모코드) {
+            if (선택금액조회(후보특약.cd) > 0) 영향목록.push(후보특약);
+            영향목록.push(...하위특약영향목록조회(후보특약.cd));
+        }
+    }
+    return 영향목록;
+}
 
-        debugger
-        const res = await fetch("/api/premium-calculator/calculate", {
-            method: "POST", // 계산은 POST
-            headers: {"Content-Type": "application/json"}, // JSON 요청 헤더
-            body: JSON.stringify({treatyJoinAmounts}), // 특약별 가입금액 payload
+function 가입금액버튼클릭(이벤트: MouseEvent): void {
+    const 버튼 = 이벤트.currentTarget as HTMLElement | null;
+    const 특약코드 = 버튼 ? 버튼.getAttribute("data-cd") : null;
+    if (!특약코드) return;
+    void 가입금액팝업열기(특약코드);
+}
+
+async function 가입금액팝업열기(특약코드: string): Promise<void> {
+    const 특약항목 = 특약찾기(특약코드);
+    if (!특약항목) return;
+    팝업대상특약설정(특약항목);
+    선택팝업열림.value = true;
+}
+
+function 가입금액팝업닫기(): void {
+    선택팝업열림.value = false;
+    팝업대상특약설정(null);
+}
+
+async function 부모특약이동처리(특약항목: 특약행, 가입금액: number): Promise<boolean> {
+    if (!금액선택불가여부(특약항목, 가입금액)) return false;
+    const 부모특약 = 특약찾기(특약항목.parentCd);
+    if (!부모특약) return true;
+
+    const 이동여부 = await 안내모달열기({
+        제목: "부모특약 가입 필요",
+        메시지목록: [
+            특약항목.coverageName + "은(는) 부모특약(" + 부모특약.coverageName + ") 가입 후 선택 가능합니다.",
+            "부모특약 가입금액 선택으로 이동할까요?",
+        ],
+        확인버튼문구: "이동",
+        취소버튼표시: true,
+        취소버튼문구: "닫기",
+    });
+
+    if (이동여부) {
+        팝업대상특약설정(부모특약);
+        선택팝업열림.value = true;
+    }
+    return true;
+}
+
+async function 하위특약해제확인(선택코드: string, 가입금액: number): Promise<boolean> {
+    if (가입금액 > 0) return true;
+    const 영향목록 = 하위특약영향목록조회(선택코드);
+    if (영향목록.length === 0) return true;
+
+    return 안내모달열기({
+        제목: "자식특약 자동 해제 안내",
+        메시지목록: [
+            "부모특약을 미가입으로 변경하면 아래 특약도 미가입으로 변경됩니다.",
+            ...영향목록.map(function (특약) {
+                return "- " + 특약.coverageName + " (" + 특약.cd + ")";
+            }),
+        ],
+        확인버튼문구: "계속",
+        취소버튼표시: true,
+        취소버튼문구: "취소",
+    });
+}
+
+function 가입금액반영(선택코드: string, 가입금액: number): void {
+    선택금액설정(선택코드, 가입금액);
+    if (가입금액 <= 0) 하위특약초기화(선택코드);
+}
+
+async function 가입금액선택(): Promise<void> {
+    const 현재선택대상 = 선택대상특약.value;
+    const 가입금액 = Number(편집가입금액.value);
+    if (!현재선택대상 || !Number.isFinite(가입금액)) return;
+    if ((현재선택대상.selectableJoinAmounts || []).indexOf(가입금액) < 0) return;
+
+    if (await 부모특약이동처리(현재선택대상, 가입금액)) return;
+    if (!(await 하위특약해제확인(현재선택대상.cd, 가입금액))) return;
+
+    가입금액반영(현재선택대상.cd, 가입금액);
+    가입금액팝업닫기();
+    await 보험료계산호출();
+}
+
+function 응답특약목록반영(원본특약목록: 특약행[]): void {
+    let index: number;
+    const 다음특약목록: 특약행[] = [];
+
+    for (index = 0; index < 원본특약목록.length; index += 1) {
+        const 원본특약 = 원본특약목록[index];
+        const 기본가입금액 = Number(원본특약.defaultJoinAmount);
+        const 현재가입금액 = Number(원본특약.joinAmount);
+        const 선택지목록 = (원본특약.selectableJoinAmounts || [])
+            .map(function (금액) {
+                return Number(금액);
+            })
+            .filter(function (금액) {
+                return Number.isFinite(금액);
+            });
+        다음특약목록.push({
+            id: 원본특약.id,
+            cd: 원본특약.cd,
+            groupName: 원본특약.groupName,
+            coverageName: 원본특약.coverageName,
+            treatyName: 원본특약.treatyName,
+            defaultJoinAmount: Number.isFinite(기본가입금액) ? 기본가입금액 : 0,
+            parentCd: 원본특약.parentCd,
+            selectableJoinAmounts: 선택지목록,
+            joinAmount: Number.isFinite(현재가입금액) ? 현재가입금액 : Number.isFinite(기본가입금액) ? 기본가입금액 : 0,
         });
-        if (!res.ok) {
-            throw new Error("보험료 계산 API 호출 실패"); // http 오류 처리
-        }
-        debugger
-        calcResult.value = (await res.json()) as CalculateResponse; // 결과 데이터판 반영
-        logBoard("calculateResponse(result)", calcResult.value);
-        debugger
-        const syncedMap: Record<string, number> = {}; // 서버 확정값 동기화 맵
-        for (const row of calcResult.value.appliedTreatyJoinAmounts) {
-            syncedMap[row.cd] = row.joinAmount; // 서버가 확정한 값 저장
-        }
-        selectedByCd.value = {...selectedByCd.value, ...syncedMap}; // 화면 상태와 서버 상태 동기화
-        logBoard("selectedByCd(syncedFromApi)", selectedByCd.value);
-    } catch (err) {
-        errorMessage.value = err instanceof Error ? err.message : "알 수 없는 오류"; // 오류 메시지 표시
-    } finally {
-        calculating.value = false; // 계산 종료
     }
-};
 
-// 설명: 상단 대시보드 이동 이벤트
-// 기능: 라우터로 메인("/") 이동
-const goDashboard = () => {
-    router.push("/"); // 메인 페이지로 라우팅
-};
+    계산결과.value.특약목록 = 다음특약목록;
+}
 
-// 설명: 페이지 진입 시 자동 초기 로드
-// 기능: 사용자 클릭 없이 설정값 즉시 조회
-onMounted(() => {
-    void loadConfig(); // 진입 즉시 설정 조회 실행
+function 계산요청목록생성(): Array<{ cd: string; joinAmount: number }> {
+    let index: number;
+    const 요청목록: Array<{ cd: string; joinAmount: number }> = [];
+    for (index = 0; index < 계산결과.value.특약목록.length; index += 1) {
+        const 현재선택금액 = 선택금액조회(계산결과.value.특약목록[index].cd);
+        요청목록.push({
+            cd: 계산결과.value.특약목록[index].cd,
+            joinAmount: Number.isFinite(현재선택금액) ? 현재선택금액 : 0,
+        });
+    }
+    return 요청목록;
+}
+
+async function 보험료계산호출(강제요청목록?: Array<{ cd: string; joinAmount: number }> | MouseEvent): Promise<void> {
+    let rowIndex: number;
+    const 요청목록 = Array.isArray(강제요청목록) ? 강제요청목록 : 계산요청목록생성();
+
+    if (계산중.value) {
+        보류요청목록.value = 요청목록;
+        return;
+    }
+
+    계산중.value = true;
+    오류메시지.value = "";
+
+    try {
+        const 응답 = await fetch("/api/premium-calculator/calculate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ treatyJoinAmounts: 요청목록 }),
+        });
+
+        if (!응답.ok) throw new Error("보험료 계산 API 호출 실패");
+
+        const 응답데이터 = (await 응답.json()) as 계산응답;
+        const 적용결과목록 = 응답데이터.appliedTreatyJoinAmounts || [];
+        const 응답특약목록 = 응답데이터.treaties || [];
+        const 최신변경대기중 = 보류요청목록.value !== null;
+
+        if (!최신변경대기중) {
+            계산결과.value.총가입금액 = 응답데이터.totalJoinAmount || 0;
+            계산결과.value.월보험료 = 응답데이터.monthlyPremium || 0;
+            계산결과.value.경고목록 = 응답데이터.warnings || [];
+            계산결과.value.보장결과목록 = 응답데이터.coverageResults || [];
+
+            if (응답특약목록.length > 0) {
+                응답특약목록반영(응답특약목록);
+            } else {
+                for (rowIndex = 0; rowIndex < 적용결과목록.length; rowIndex += 1) {
+                    선택금액설정(적용결과목록[rowIndex].cd, 적용결과목록[rowIndex].joinAmount);
+                }
+            }
+            계산완료.value = true;
+        }
+    } catch (오류: unknown) {
+        const 오류객체 = 오류 as { message?: string };
+        오류메시지.value = 오류객체 && 오류객체.message ? 오류객체.message : "알 수 없는 오류";
+    } finally {
+        계산중.value = false;
+        if (보류요청목록.value) {
+            const 다음요청 = 보류요청목록.value;
+            보류요청목록.value = null;
+            await 보험료계산호출(다음요청);
+        }
+    }
+}
+
+function 대시보드이동(): void {
+    라우터.push("/");
+}
+
+onMounted(async function () {
+    불러오는중.value = true;
+    try {
+        await 보험료계산호출();
+    } finally {
+        불러오는중.value = false;
+    }
 });
-
-// 설명: 그룹핑 결과 뷰모델 변경 감시
-// 기능: 데이터판이 어떻게 바뀌는지 디버깅 로그 남김
-// 예시: loadConfig 후 groupedByCoverage가 암그룹/사망그룹으로 갱신됨
-watch(
-    groupedByCoverage,
-    (value) => {
-        logBoard("groupedByCoverage(viewModel)", value); // 그룹 뷰모델 변화 추적
-    },
-    {deep: true} // 배열/객체 내부 변경도 감지
-);
 </script>
 
 <style scoped>
 .premium-calc-page {
-    padding-bottom: 110px;
+    padding-bottom: 80px;
 }
 
 .topbar {
@@ -485,33 +563,92 @@ watch(
     gap: 10px;
 }
 
-.group-title {
-    font-weight: 900;
-    font-size: 18px;
+.group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
 }
 
-.coverage-row {
-    width: 100%;
+.group-title {
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.group-hint {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.group-count {
+    border: 2px solid #102216;
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.treaty-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.treaty-row {
+    position: relative;
     border: 2px solid rgba(16, 34, 22, 0.2);
     border-radius: 12px;
     background: #fff;
-    padding: 10px 12px;
-    text-align: left;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    padding: 12px 10px 12px 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: 10px;
+}
+
+.treaty-row::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 999px;
+    background: #102216;
+}
+
+.treaty-row.blocked {
+    border-color: rgba(180, 73, 0, 0.55);
+    background: #fff8f1;
+}
+
+.treaty-left {
+    min-width: 0;
+}
+
+.amount-button {
+    border: 2px solid #102216;
+    border-radius: 10px;
+    background: #fffef2;
+    min-width: 104px;
+    padding: 8px 10px;
+    display: grid;
+    justify-items: end;
     cursor: pointer;
 }
 
-.coverage-row.blocked {
-  border-color: rgba(180, 73, 0, 0.55);
-  background: #fff8f1;
-}
-
-.coverage-amount {
+.amount-value {
     font-weight: 900;
     white-space: nowrap;
+}
+
+.amount-change {
+    font-size: 12px;
+    color: var(--color-muted);
 }
 
 .parent-rule {
@@ -557,16 +694,9 @@ watch(
     gap: 8px;
 }
 
-.calc-actions {
-    position: sticky;
-    bottom: 14px;
-    z-index: 10;
-}
-
-.calc-actions .button-primary {
-    width: 100%;
-    font-size: 16px;
-    box-shadow: 0 8px 0 rgba(16, 34, 22, 0.2);
+.coverage-amount {
+    font-weight: 900;
+    white-space: nowrap;
 }
 
 .sheet-backdrop {
@@ -601,32 +731,72 @@ watch(
     margin-top: 6px;
 }
 
-.sheet-options {
+.sheet-form {
     margin-top: 12px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
 }
 
-.sheet-option {
+.amount-select {
+    width: 100%;
     border: 2px solid #102216;
     border-radius: 10px;
     background: #fff;
-    padding: 10px 8px;
+    padding: 12px 10px;
     font-weight: 700;
+    font-size: 16px;
 }
 
-.sheet-option:disabled {
-    opacity: 0.45;
+.sheet-apply {
+    width: 100%;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 420px;
+    border: 3px solid #102216;
+    border-radius: 16px;
+    background: #fffef2;
+    box-shadow: 0 12px 0 rgba(16, 34, 22, 0.2);
+    padding: 14px;
+    display: grid;
+    gap: 10px;
+}
+
+.modal-title {
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.modal-message-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
 }
 
 @media (max-width: 720px) {
-    .sheet-options {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .summary-grid {
         grid-template-columns: 1fr;
     }
+
 }
 </style>
