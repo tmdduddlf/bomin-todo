@@ -188,6 +188,8 @@ public class PremiumCalculatorService {
         if (request != null) {
             rawCalculationMode = request.getCalculationMode();
         }
+
+        // 설명: 화면에서 넘어온 모드값 우선 사용
         CalculationMode requestedMode = parseCalculationMode(rawCalculationMode);
         if (requestedMode != null) {
             return requestedMode;
