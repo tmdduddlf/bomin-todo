@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.premiumcalc.mapper.PremiumCalcInputSnapshotMapper">
+    <resultMap id="PremiumCalcInputSnapshotMap" type="com.bomin.todo.premiumcalc.model.PremiumCalcInputSnapshot">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="designInputKey" column="design_input_key"/>
+        <result property="inputTimestamp" column="input_timestamp"/>
+        <result property="recommendationIndex" column="recommendation_index"/>
+        <result property="payloadJson" column="payload_json"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into premium_calc_input_snapshots (
+            user_id,
+            design_input_key,
+            input_timestamp,
+            recommendation_index,
+            payload_json,
+            created_at
+        )
+        values (
+            #{userId},
+            #{designInputKey},
+            #{inputTimestamp},
+            #{recommendationIndex},
+            #{payloadJson},
+            current_timestamp
+        )
+    </insert>
+
+    <select id="findByTimestamp" resultMap="PremiumCalcInputSnapshotMap">
+        select id,
+               user_id,
+               design_input_key,
+               input_timestamp,
+               recommendation_index,
+               payload_json,
+               created_at
+        from premium_calc_input_snapshots
+        where input_timestamp = #{inputTimestamp}
+        order by id desc
+        fetch first 1 rows only
+    </select>
+</mapper>

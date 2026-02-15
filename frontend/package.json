@@ -11,12 +11,14 @@
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
+    "lodash": "^4.17.23",
     "pinia": "2.1.7",
     "vue": "3.4.19",
     "vue-router": "4.3.2"
   },
   "devDependencies": {
     "@rollup/rollup-darwin-arm64": "^4.57.1",
+    "@types/lodash": "^4.17.23",
     "@vitejs/plugin-vue": "5.1.4",
     "tsx": "4.15.7",
     "typescript": "5.2.2",

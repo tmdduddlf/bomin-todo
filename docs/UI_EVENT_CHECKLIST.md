@@ -25,14 +25,23 @@
 | Tap "타상품페이지 전환 테스트" in `/uw-sim` | 최초 전산심사 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
 | Tap "부담보 프로세스 테스트" in `/uw-sim` | 부담보 메시지 리스트 기준 특약 제거 + 재계산 후 `/uw-other-product`로 이동 | Not verified (no browser/runtime UI available) |
 | Load `/uw-other-product` after transfer run | 절감 전/후 보험료, 제거 특약, 고객 안내 메시지 표시 | Not verified (no browser/runtime UI available) |
-| Route to `/premium-calculator` | 화면 진입 시 `/api/premium-calculator/calculate` 자동 호출 후 응답 데이터 기준으로 그룹/결과 렌더링 | Not verified (no browser/runtime UI available) |
-| Tap "변경" button by treaty in `/premium-calculator` | 바닥 팝업에서 가입금액 `select` 박스가 열리고 선택 가능한 목록(`0`은 `미가입`)이 노출 | Not verified (no browser/runtime UI available) |
+| Route to `/premium-calculator` | 화면 진입 시 `/api/premium-calculator/calculate` 자동 호출, 세션 이전값과 무관하게 기본 3팩으로 재계산 후 결과 + 계산입력(`inputTreatyJoinAmounts`)을 렌더링 | Not verified (no browser/runtime UI available) |
+| Route to `/premium-calculator?timestamp={ts}` | `POST /api/premium-calculator/calculate`에 `restoreByTimestamp=true,timestamp`를 보내 스냅샷 복원 계산 후 3팩 결과를 렌더링 | Not verified (no browser/runtime UI available) |
+| Change query on same `/premium-calculator` route (`timestamp` only) | 컴포넌트 재마운트 없이도 복원/기본 계산 로직이 다시 실행되어 화면이 최신 링크 기준으로 갱신 | Not verified (no browser/runtime UI available) |
+| Tap 추천설계 버튼(라이트/스탠다드/프리미엄) | 서버 재계산 없이 응답에 포함된 3팩 데이터 중 선택 인덱스 화면만 즉시 전환 | Not verified (no browser/runtime UI available) |
+| Tap "변경" button by treaty in `/premium-calculator` | 바닥 팝업에서 선택 가능한 가입금액 버튼 목록이 즉시 노출(`0`은 `미가입`) | Not verified (no browser/runtime UI available) |
 | Tap "변경" on different treaties consecutively in `/premium-calculator` | 클릭한 특약 코드 기준으로 팝업 대상이 매번 갱신되고, 선택 반영도 해당 코드에만 적용 | Not verified (no browser/runtime UI available) |
-| Open amount bottom sheet in `/premium-calculator` | 현재 해당 특약의 가입금액이 `select` 기본값으로 선택됨 | Not verified (no browser/runtime UI available) |
+| Open amount bottom sheet in `/premium-calculator` | 현재 해당 특약의 가입금액 버튼이 선택 상태로 강조 표시됨 | Not verified (no browser/runtime UI available) |
 | Tap child treaty row while parent amount is 0 | 부모특약 가입 필요 모달 표시, 확인 시 부모 특약 가입금액 선택 팝업으로 이동 | Not verified (no browser/runtime UI available) |
 | Select amount for child treaty while parent amount is 0 | 자식의 `0 초과` 금액은 직접 선택 불가, 부모 가입 이후에만 허용 | Not verified (no browser/runtime UI available) |
 | Change parent treaty amount to `미가입(0)` while children are joined | 자동 해제 대상 자식 특약 목록 안내 모달 표시, 확인 시 자식/손자 특약이 함께 `미가입` 처리됨 | Not verified (no browser/runtime UI available) |
-| Select amount in bottom sheet in `/premium-calculator` | 선택값 반영 후 `/api/premium-calculator/calculate` 재호출, 재계산 응답으로 화면 동기화 | Not verified (no browser/runtime UI available) |
+| Select amount in bottom sheet in `/premium-calculator` | 현재 선택 추천설계 인덱스 + 특약 가입금액 payload로 `/api/premium-calculator/calculate` 재호출, 선택 설계만 교체 | Not verified (no browser/runtime UI available) |
 | Tap blocked child treaty then move to parent in `/premium-calculator` | 부모특약 선택 팝업으로 이동하고, 부모 가입금액 적용 후 재계산 요청이 수행됨 | Not verified (no browser/runtime UI available) |
 | Change parent amount quickly during in-flight recalculation in `/premium-calculator` | 오래된 응답은 무시되고 최신 가입금액 변경 요청이 우선 적용되어 최종 화면이 최신 상태와 일치 | Not verified (no browser/runtime UI available) |
-| Tap "다시 계산" in `/premium-calculator` | 현재 특약별 가입금액 payload로 재계산 API 호출 후 화면 갱신 | Not verified (no browser/runtime UI available) |
+| Tap "다시 계산" in `/premium-calculator` | 현재 선택 추천설계의 특약 가입금액 payload로 재계산 API 호출 후 3팩 상태를 유지한 채 선택 설계만 갱신 | Not verified (no browser/runtime UI available) |
+| Initial route `/premium-calculator` (no timestamp) | `calculationMode=TEMPLATE`로 기본 3팩(1000/3000/5000) 재계산 후 렌더링 | Not verified (no browser/runtime UI available) |
+| Change treaty amount and recalculate | `calculationMode=SINGLE`로 선택 추천설계 1건만 재계산/교체 | Not verified (no browser/runtime UI available) |
+| Route `/premium-calculator?timestamp={ts}` | `calculationMode=COMPOUND` + `timestamp`로 timestamp 입력 1팩 + 기본 2팩 구성 | Not verified (no browser/runtime UI available) |
+| Open treaty amount popup after lodash refactor in `/premium-calculator` | 클릭한 특약 코드 기준으로 팝업 타이틀/선택지/현재 선택금액이 정확히 동기화되어야 함 | Not verified (no browser/runtime UI available) |
+| Apply amount from bottom sheet option buttons after lodash refactor | 선택 옵션 금액이 해당 특약에 반영되고 즉시 재계산 호출되어 결과 카드가 갱신되어야 함 | Not verified (no browser/runtime UI available) |
+| Open popup when existing joinAmount is missing from selectable options | 잘못된 값 유지 없이 "첫 선택지 또는 0"으로 자동 보정되어 팝업 상태가 깨지지 않아야 함 | Not verified (no browser/runtime UI available) |

@@ -17,7 +17,13 @@
 - 타상품 전환/부담보 프로세스는 공통 파이프라인(특약제거 → 재계산 → UW 인풋 재구성 → 재심사 → 보험료 변동 안내)으로 동작한다.
 - `/uw-other-product` 화면은 절감 전/후 보험료와 제거 특약, 고객 안내 메시지를 표시한다.
 - 보험료 계산기 화면(`/premium-calculator`)은 그룹별 보장항목을 표시하고 바닥 팝업으로 가입금액 선택을 지원한다.
-- 보험료 계산 API 호출 시 특약별 가입금액을 전송하고, 결과로 보장항목/보장금액 및 월 보험료(가상)를 표시한다.
+- 보험료 계산기 화면은 라이트팩/스탠다드팩/프리미엄팩 3개 추천설계를 동시에 표시하고, 선택 인덱스를 유지한다.
+- 보험료 계산기 화면은 마운트 시 보험료 계산 API를 즉시 호출하고, 세션 과거값과 무관하게 기본 3팩(1000/3000/5000)으로 계산한 응답 데이터로 화면 전체를 구성한다.
+- 가입금액 변경 시 선택된 추천설계 인덱스에 대해서만 보험료 계산 API를 재호출해 교체한다.
+- 보험료 계산 API 호출 시 `calculationMode(TEMPLATE|SINGLE|COMPOUND)` + 특약별 가입금액 + 추천설계 인덱스 + designInputKey를 전송하고, 결과로 3개 추천설계(각 결과의 timestamp/index 포함)를 표시한다.
+- 공유 링크(timestamp) 진입 시에는 `calculationMode=COMPOUND` + `timestamp`로 동일한 `POST /api/premium-calculator/calculate`를 호출한다.
+- 각 추천설계 계산 결과에는 실제 계산에 사용한 입력 특약별 가입금액(`inputTreatyJoinAmounts`)이 포함되어야 한다.
+- timestamp 쿼리스트링으로 특정 입력 스냅샷을 복원 계산할 수 있어야 하며, 결과는 항상 추천설계 3개를 반환한다.
 - 특약은 부모-자식 관계를 가질 수 있으며, 부모 미가입 상태에서는 자식 특약 가입금액을 0으로 제한한다.
 - 수동 무한매수 보조 화면 기능(3개 주문 표시)을 유지하면서 계산/검증/주문생성 로직을 리팩토링한다.
 - 백엔드/도메인 로직은 계산, 검증, 주문 생성 책임을 분리한다.
@@ -58,8 +64,8 @@
   - `POST /api/uw-sim/run-all`
   - `POST /api/uw-sim/run-transfer`
   - `POST /api/uw-sim/run-burden`
-  - `GET /api/premium-calculator/config`
   - `POST /api/premium-calculator/calculate`
+  - `GET /api/premium-calculator/calculate/by-input?timestamp={ts}`
 - 프론트
   - Pinia store: 입력값, 계산결과, 에러/경고 상태
   - 화면 컴포넌트: 입력 폼, 요약, 주문 리스트
@@ -133,6 +139,8 @@
 - `/uw-sim`의 타상품 전환 테스트 실행 후 `/uw-other-product`에서 보험료 인하 안내(절감액 포함)를 확인할 수 있다.
 - `/uw-sim`의 부담보 프로세스 테스트 실행 후 `/uw-other-product`에서 보험료 인하 안내(절감액 포함)를 확인할 수 있다.
 - `/premium-calculator`에서 그룹별 보장금액 선택 팝업이 정상 동작하고, 계산 결과에 보장항목/보장금액이 표시된다.
+- `/premium-calculator`에서 추천설계 3팩이 표시되고, 선택한 추천설계만 재계산되어 세션 상태가 유지된다.
+- `/premium-calculator?timestamp={ts}` 진입 시 DB 입력 스냅샷 기반으로 추천설계 3팩이 복원 계산된다.
 - 계산/검증/주문 생성 로직이 분리되어 테스트로 고정된다.
 - In/Out DTO만 외부에 노출되고 Builder 패턴으로 생성된다.
 - Pinia store 기반으로 입력/출력이 동기화된다.
