@@ -8,7 +8,7 @@
             </div>
             <div class="top-actions">
                 <button class="button-ghost" type="button" @click="대시보드이동">대시보드</button>
-                <button class="button-ghost" type="button" :disabled="계산중 || 불러오는중" @click="보험료계산호출()">다시 계산</button>
+                <button class="button-ghost" type="button" :disabled="계산중 || 불러오는중" @click="다시계산실행()">다시 계산</button>
             </div>
         </header>
 
@@ -563,7 +563,8 @@ async function 가입금액선택(): Promise<void> {
 
     가입금액반영(현재선택대상.cd, 가입금액);
     가입금액팝업닫기();
-    await 보험료계산호출();
+    // 설명: 사용자가 화면에서 금액을 직접 바꾼 경우는 항상 SINGLE 재계산이다.
+    await 보험료계산호출(undefined, undefined, null, "SINGLE");
 }
 
 async function 가입금액빠른적용(선택옵션금액: number): Promise<void> {
@@ -732,6 +733,11 @@ async function 보험료계산호출(
             await 보험료계산호출(다음요청.목록, 다음요청.선택인덱스, 다음요청.입력스냅샷타임스탬프, 다음요청.계산모드);
         }
     }
+}
+
+async function 다시계산실행(): Promise<void> {
+    // 설명: 다시 계산 버튼은 현재 선택 추천설계 1건만 갱신해야 하므로 SINGLE 고정.
+    await 보험료계산호출(undefined, undefined, null, "SINGLE");
 }
 
 function 대시보드이동(): void {
