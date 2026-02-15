@@ -1,5 +1,7 @@
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/groq/GroqStreamService.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/dto/StrategyStatusResponse.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/uwsim/controller/UwSimulationController.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/premiumcalc/service/PremiumCalculatorService.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/dto/ClientErrorLogRequest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/mapper/SentenceMapper.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/auth/AuthException.java
@@ -42,6 +44,7 @@
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/insurance/MockInsuranceController.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/TodoApplication.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/dto/ManualOrderItem.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/uwsim/service/UwSimulationService.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/model/Todo.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/dto/PasswordLoginRequest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/model/TradeLog.java
@@ -60,8 +63,11 @@
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/dto/SentencePracticeToggleRequest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/controller/AutoBuyController.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/llmproxy/LlmProxyProperties.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/premiumcalc/mapper/PremiumCalcInputSnapshotMapper.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/patchbook/PatchbookService.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/ManualOrderCalculator.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/uwsim/dto/UwSimulationDto.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/premiumcalc/model/PremiumCalcInputSnapshot.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/mapper/OrderFillMapper.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/controller/SentenceController.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/patchbook/dto/PatchbookListItem.java
@@ -79,6 +85,7 @@
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/dto/SentencePracticeRecordResponse.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/ManualOrderOrderFactory.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/mapper/TradeLogMapper.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/premiumcalc/dto/PremiumCalculatorDto.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/dto/StrategyRunRequest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/manualorder/SellQtyMode.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/autobuy/mapper/StrategyMapper.java
@@ -109,4 +116,5 @@
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/dto/AdminUserUpdateRequest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/model/Sentence.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/patchbook/PatchbookController.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/premiumcalc/controller/PremiumCalculatorController.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/main/java/com/bomin/todo/auth/AuthProperties.java

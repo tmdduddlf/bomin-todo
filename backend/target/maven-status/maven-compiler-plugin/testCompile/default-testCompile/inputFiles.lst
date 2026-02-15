@@ -4,3 +4,4 @@
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/test/java/com/bomin/todo/sentence/SentenceControllerTest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/test/java/com/bomin/todo/mapper/PasswordUserMapperTest.java
 /Users/tmdduddlf/wdir/bomin-todo/backend/src/test/java/com/bomin/todo/service/PasswordAuthServiceTest.java
+/Users/tmdduddlf/wdir/bomin-todo/backend/src/test/java/com/bomin/todo/premiumcalc/PremiumCalculatorControllerTest.java
