@@ -45,6 +45,9 @@
       <button class="button-ghost preview-fx-btn" type="button" @click="goPremiumCalculator">
         보험료 계산기
       </button>
+      <button class="button-ghost preview-fx-btn" type="button" @click="goInstaLab">
+        인스타 프론트 랩
+      </button>
     </div>
 
     <div class="card neo-card form-card">
@@ -274,6 +277,10 @@ const goUwLab = () => {
 
 const goPremiumCalculator = () => {
   router.push("/premium-calculator");
+};
+
+const goInstaLab = () => {
+  router.push("/insta-lab");
 };
 
 const submitTask = async () => {
