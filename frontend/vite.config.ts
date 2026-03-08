@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 
+const devPort = Number(process.env.VITE_PORT || "5175");
+const apiTarget = process.env.VITE_API_TARGET || "http://localhost:8085";
+
 export default defineConfig({
   plugins: [vue()],
   define: {
@@ -8,23 +11,23 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 5175,
+    port: devPort,
     strictPort: true,
     proxy: {
       "/api": {
-        target: "http://localhost:8085",
+        target: apiTarget,
         changeOrigin: true
       },
       "/sentence-images": {
-        target: "http://localhost:8085",
+        target: apiTarget,
         changeOrigin: true
       },
       "/v1": {
-        target: "http://localhost:8085",
+        target: apiTarget,
         changeOrigin: true
       },
       "/__patchbook": {
-        target: "http://localhost:8085",
+        target: apiTarget,
         changeOrigin: true
       }
     }

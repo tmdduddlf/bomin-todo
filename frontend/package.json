@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:quest": "tsx tests/questStore.test.ts"
+    "test:quest": "tsx tests/questStore.test.ts",
+    "qa": "playwright test",
+    "qa:dashboard": "playwright test tests/qa/dashboard.spec.ts",
+    "qa:premium": "playwright test tests/qa/premium-calculator.spec.ts"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
@@ -17,6 +20,7 @@
     "vue-router": "4.3.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "@rollup/rollup-darwin-arm64": "^4.57.1",
     "@types/lodash": "^4.17.23",
     "@vitejs/plugin-vue": "5.1.4",
