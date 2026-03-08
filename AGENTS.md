@@ -2,6 +2,7 @@
 
 ## Verification commands (detected)
 - `./scripts/verify.sh`
+- `./scripts/e2e.sh`
 - `node frontend/tests/orderCalculator.test.js`
 - `cd frontend && npm run build`
 - `cd backend && ./mvnw test`

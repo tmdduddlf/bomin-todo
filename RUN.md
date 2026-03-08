@@ -26,11 +26,13 @@ tools/setup-tailscale-portproxy.sh
 - `./scripts/verify.sh`
 - `./scripts/verify.sh dashboard`
 - `./scripts/verify.sh premium-calculator`
+- `./scripts/verify.sh insta-lab`
 - `node frontend/tests/orderCalculator.test.js`
 - `cd backend && ./mvnw test`
 
 ## QA
 - `scripts/verify.sh`는 타입체크, 빌드, 백엔드 테스트 뒤에 Playwright 기반 실제 브라우저 QA까지 수행합니다.
+- 실제 브라우저 기동과 Playwright 시나리오 실행은 `scripts/e2e.sh`가 담당합니다.
 - QA 서버는 기본 개발 서버와 충돌하지 않도록 별도 포트(`18085`, `15175`)와 별도 H2 파일(`backend/target/verify/qa-db`)을 사용합니다.
 - 기본 시나리오는 `frontend/tests/qa` 아래에 있으며, 체크 포인트는 `QA_CHECKLIST.md`에 정리합니다.
 
