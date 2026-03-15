@@ -314,9 +314,9 @@ public class PremiumCcsfService {
             return presets;
         }
 
-        presets.add(createFallbackPreset("cc-0", "암 든든형", 1000, 500, 1000));
-        presets.add(createFallbackPreset("cc-1", "표준 균형형", 1500, 1000, 1500));
-        presets.add(createFallbackPreset("cc-2", "집중 보장형", 2000, 1500, 2000));
+        presets.add(createFallbackPreset("cc-0", "암 든든형", 500, 500, 1000));
+        presets.add(createFallbackPreset("cc-1", "표준 균형형", 1000, 1000, 1500));
+        presets.add(createFallbackPreset("cc-2", "집중 보장형", 1500, 1500, 2000));
         return presets;
     }
 
@@ -327,7 +327,8 @@ public class PremiumCcsfService {
         preset.setBadge("추천");
         Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
         inputObj.put("treatyCd1", cancerAmount);
-        inputObj.put("treatyCd2", assistAmount);
+        inputObj.put("treatyCd2", cancerAmount);
+        inputObj.put("treatyCd3", cancerAmount);
         inputObj.put("treatyCd4", brainAmount);
         inputObj.put("treatyCd6", assistAmount);
         preset.setInputObj(inputObj);

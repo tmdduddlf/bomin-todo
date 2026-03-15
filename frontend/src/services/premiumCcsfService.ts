@@ -64,8 +64,8 @@ function buildCcPresetList() {
       ccName: "암 든든형",
       badge: "CC 01",
       inputObj: {
-        treatyCd1: 1500,
-        treatyCd2: 1000,
+        treatyCd1: 500,
+        treatyCd2: 500,
         treatyCd3: 500,
         treatyCd4: 1000,
         treatyCd6: 1000,
@@ -76,8 +76,9 @@ function buildCcPresetList() {
       ccName: "표준 균형형",
       badge: "CC 02",
       inputObj: {
-        treatyCd1: 1500,
+        treatyCd1: 1000,
         treatyCd2: 1000,
+        treatyCd3: 1000,
         treatyCd4: 1500,
         treatyCd5: 1000,
         treatyCd6: 1000,
@@ -89,8 +90,9 @@ function buildCcPresetList() {
       ccName: "집중 보장형",
       badge: "CC 03",
       inputObj: {
-        treatyCd1: 2000,
+        treatyCd1: 1500,
         treatyCd2: 1500,
+        treatyCd3: 1500,
         treatyCd4: 2000,
         treatyCd5: 1500,
         treatyCd6: 1500,
