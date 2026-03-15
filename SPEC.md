@@ -25,6 +25,11 @@
 - 각 추천설계 계산 결과에는 실제 계산에 사용한 입력 특약별 가입금액(`inputTreatyJoinAmounts`)이 포함되어야 한다.
 - timestamp 쿼리스트링으로 특정 입력 스냅샷을 복원 계산할 수 있어야 하며, 결과는 항상 추천설계 3개를 반환한다.
 - 특약은 부모-자식 관계를 가질 수 있으며, 부모 미가입 상태에서는 자식 특약 가입금액을 0으로 제한한다.
+- 신규 CC/SF 보험료 패키지 화면(`/premium-calculator-packages`)은 기존 premiumcalc와 완전히 분리된 신규 API와 신규 계산 로직만 사용한다.
+- 신규 CC/SF 화면은 추천 탭(`cc`)과 셀프 탭(`sf`)을 제공하고, `ccPlanTabList`와 `sfPlan`을 분리 보관해 서로 덮어쓰지 않는다.
+- 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일하고, 공통 가입금액 선택지는 `0/500/1000/1500/2000`만 허용한다.
+- 신규 CC/SF 백엔드는 `POST /api/premium-ccsf/boot`, `POST /api/premium-ccsf/cc/select`, `POST /api/premium-ccsf/sf/recalculate` 3개 엔드포인트를 제공한다.
+- 신규 CC/SF 화면은 세션 복원과 timestamp 복원을 신규 snapshot 저장 구조만으로 처리한다.
 - 수동 무한매수 보조 화면 기능(3개 주문 표시)을 유지하면서 계산/검증/주문생성 로직을 리팩토링한다.
 - 백엔드/도메인 로직은 계산, 검증, 주문 생성 책임을 분리한다.
 - 입력은 In DTO, 출력은 Out DTO만 노출하며 내부 모델 직접 노출을 금지한다.
@@ -66,6 +71,9 @@
   - `POST /api/uw-sim/run-burden`
   - `POST /api/premium-calculator/calculate`
   - `GET /api/premium-calculator/calculate/by-input?timestamp={ts}`
+  - `POST /api/premium-ccsf/boot`
+  - `POST /api/premium-ccsf/cc/select`
+  - `POST /api/premium-ccsf/sf/recalculate`
 - 프론트
   - Pinia store: 입력값, 계산결과, 에러/경고 상태
   - 화면 컴포넌트: 입력 폼, 요약, 주문 리스트
@@ -141,6 +149,8 @@
 - `/premium-calculator`에서 그룹별 보장금액 선택 팝업이 정상 동작하고, 계산 결과에 보장항목/보장금액이 표시된다.
 - `/premium-calculator`에서 추천설계 3팩이 표시되고, 선택한 추천설계만 재계산되어 세션 상태가 유지된다.
 - `/premium-calculator?timestamp={ts}` 진입 시 DB 입력 스냅샷 기반으로 추천설계 3팩이 복원 계산된다.
+- `/premium-calculator-packages`에서 CC 추천 카드 선택, SF 자동 전환, CC/SF 복원이 정상 동작한다.
+- `/premium-calculator-packages?timestamp={ts}` 진입 시 신규 CC/SF snapshot 기준으로 화면 상태가 복원된다.
 - 계산/검증/주문 생성 로직이 분리되어 테스트로 고정된다.
 - In/Out DTO만 외부에 노출되고 Builder 패턴으로 생성된다.
 - Pinia store 기반으로 입력/출력이 동기화된다.

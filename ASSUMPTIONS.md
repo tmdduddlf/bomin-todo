@@ -63,5 +63,11 @@
 - 추천설계 기본 계산금액은 전체 특약 공통 금액(라이트 1000, 스탠다드 3000, 프리미엄 5000)으로 가정한다.
 - 보험료 계산 분기 표식은 `TEMPLATE`(기본3팩), `SINGLE`(선택1팩만 교체), `COMPOUND`(특정입력1팩+기본2팩)으로 고정한다고 가정한다.
 - 보험료 계산 입력 스냅샷 조회는 `inputTimestamp` 단일 키 기준으로 수행하고, `designInputKey/recommendationIndex`는 스냅샷 레코드 내부값을 사용한다고 가정한다.
+- 신규 CC/SF 보험료 패키지 화면은 기존 premiumcalc 백엔드와 완전히 분리된 신규 controller/service/mapper/snapshot만 사용한다고 가정한다.
+- 신규 CC/SF 화면의 내부 용어는 `cc`=추천, `sf`=셀프로 고정한다고 가정한다.
+- 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일한다고 가정한다.
+- 신규 CC/SF 화면의 허용 가입금액 선택지는 `0/500/1000/1500/2000`으로 고정한다고 가정한다.
+- 신규 CC/SF preset(`ccPresetList`)은 프론트 서비스 상수에서 관리하고, 백엔드는 전달받은 preset 입력만 계산한다고 가정한다.
+- 신규 CC/SF timestamp 복원은 `premium_ccsf_snapshots.payload_json` 단일 상태판 복원으로 충분하다고 가정한다.
 - 타이머 0초 도달 시 자동 성공 처리 없이 Time’s Up 상태만 표시한다고 가정한다.
 - 오프라인 환경을 전제로 외부 폰트/CDN/이미지는 사용하지 않는다고 가정한다.

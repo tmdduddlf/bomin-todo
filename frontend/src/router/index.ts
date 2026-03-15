@@ -7,6 +7,7 @@ import SuccessPage from "../pages/SuccessPage.vue";
 import UwSimulationPage from "../pages/UwSimulationPage.vue";
 import UwOtherProductPage from "../pages/UwOtherProductPage.vue";
 import PremiumCalculatorPage from "../pages/PremiumCalculatorPage.vue";
+import PremiumCalculatorPackagesPage from "../pages/PremiumCalculatorPackagesPage.vue";
 import InstaLabPage from "../pages/InstaLabPage.vue";
 
 const routes = [
@@ -18,6 +19,7 @@ const routes = [
   { path: "/uw-sim", component: UwSimulationPage },
   { path: "/uw-other-product", component: UwOtherProductPage },
   { path: "/premium-calculator", component: PremiumCalculatorPage },
+  { path: "/premium-calculator-packages", component: PremiumCalculatorPackagesPage },
   { path: "/insta-lab", component: InstaLabPage },
 ];
 

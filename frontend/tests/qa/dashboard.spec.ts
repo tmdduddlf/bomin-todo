@@ -34,6 +34,6 @@ test("login to dashboard and exercise task flow", async ({ page }) => {
   await expect(taskCard).toHaveCount(0);
 
   await page.getByRole("button", { name: "보험료 계산기" }).click();
-  await expect(page).toHaveURL(/\/premium-calculator$/);
-  await expect(page.getByRole("heading", { name: "보험료 계산기" })).toBeVisible();
+  await expect(page).toHaveURL(/\/premium-calculator-packages$/);
+  await expect(page.getByRole("heading", { name: "보험료 계산 결과" })).toBeVisible();
 });

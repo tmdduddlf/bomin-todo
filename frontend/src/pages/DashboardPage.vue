@@ -276,7 +276,7 @@ const goUwLab = () => {
 };
 
 const goPremiumCalculator = () => {
-  router.push("/premium-calculator");
+  router.push("/premium-calculator-packages");
 };
 
 const goInstaLab = () => {

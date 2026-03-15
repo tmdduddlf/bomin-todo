@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.premiumccsf.mapper.PremiumCcsfSnapshotMapper">
+    <resultMap id="PremiumCcsfSnapshotMap" type="com.bomin.todo.premiumccsf.dto.PremiumCcsfDto$SnapshotRowDto">
+        <id property="id" column="id"/>
+        <result property="timestamp" column="snapshot_timestamp"/>
+        <result property="payloadJson" column="payload_json"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into premium_ccsf_snapshots (
+            snapshot_timestamp,
+            payload_json,
+            created_at
+        )
+        values (
+            #{timestamp},
+            #{payloadJson},
+            current_timestamp
+        )
+    </insert>
+
+    <select id="findByTimestamp" resultMap="PremiumCcsfSnapshotMap">
+        select id,
+               snapshot_timestamp,
+               payload_json,
+               created_at
+        from premium_ccsf_snapshots
+        where snapshot_timestamp = #{timestamp}
+        order by id desc
+        fetch first 1 rows only
+    </select>
+</mapper>
