@@ -1,11 +1,11 @@
 <template>
   <section class="insta-feed">
     <article class="story-note-card">
-      <div class="story-note-title">{{ store.view.selectedStory?.name }}</div>
-      <div class="story-note-body">{{ store.view.selectedStory?.note }}</div>
+      <div class="story-note-title">{{ svc.view.selectedStory?.name }}</div>
+      <div class="story-note-body">{{ svc.view.selectedStory?.note }}</div>
     </article>
 
-    <article v-for="item in store.board.feed" :key="item.id" class="feed-card">
+    <article v-for="item in svc.board.feed" :key="item.id" class="feed-card">
       <header class="feed-header">
         <div class="feed-avatar">{{ item.userName.slice(0, 2).toUpperCase() }}</div>
         <div>
@@ -23,7 +23,7 @@
           class="feed-action"
           type="button"
           :aria-label="`좋아요-${item.id}`"
-          @click="store.tools.toggleLike(item.id)"
+          @click="svc.tools.toggleLike(item.id)"
         >
           {{ item.liked ? "♥" : "♡" }}
         </button>
@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { useInstaLabStore } from "../../stores/instaLab";
+import { instaLabSvc } from "../../services/instaLabService";
 
-const store = useInstaLabStore();
+const svc = instaLabSvc.getData();
 </script>

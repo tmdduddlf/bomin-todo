@@ -4,14 +4,14 @@
       <InstaLabTopBar />
       <InstaLabStoryRail />
       <article class="profile-card">
-        <div class="profile-avatar" :style="{ background: store.board.profile.accent }"></div>
+        <div class="profile-avatar" :style="{ background: svc.board.profile.accent }"></div>
         <div class="profile-copy">
-          <div class="profile-handle">{{ store.board.profile.handle }}</div>
-          <div class="profile-role">{{ store.board.profile.role }}</div>
+          <div class="profile-handle">{{ svc.board.profile.handle }}</div>
+          <div class="profile-role">{{ svc.board.profile.role }}</div>
           <div class="profile-metrics">
-            <span>팔로워 {{ store.board.profile.followers }}</span>
-            <span>팔로잉 {{ store.board.profile.following }}</span>
-            <span>현재탭 {{ store.view.activeNav?.label }}</span>
+            <span>팔로워 {{ svc.board.profile.followers }}</span>
+            <span>팔로잉 {{ svc.board.profile.following }}</span>
+            <span>현재탭 {{ svc.view.activeNav?.label }}</span>
           </div>
         </div>
       </article>
@@ -29,12 +29,12 @@ import InstaLabComposer from "../components/insta/InstaLabComposer.vue";
 import InstaLabFeed from "../components/insta/InstaLabFeed.vue";
 import InstaLabStoryRail from "../components/insta/InstaLabStoryRail.vue";
 import InstaLabTopBar from "../components/insta/InstaLabTopBar.vue";
-import { useInstaLabStore } from "../stores/instaLab";
+import { instaLabSvc } from "../services/instaLabService";
 
-const store = useInstaLabStore();
+const svc = instaLabSvc.getData();
 
 onMounted(() => {
-  store.tools.hydrate();
+  svc.tools.hydrate();
 });
 </script>
 

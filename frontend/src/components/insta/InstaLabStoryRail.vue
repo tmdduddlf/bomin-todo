@@ -1,13 +1,13 @@
 <template>
   <section class="insta-stories">
     <button
-      v-for="story in store.board.stories"
+      v-for="story in svc.board.stories"
       :key="story.id"
       class="story-button"
-      :class="{ 'is-active': story.id === store.board.shell.selectedStoryId }"
+      :class="{ 'is-active': story.id === svc.board.shell.selectedStoryId }"
       type="button"
       :aria-label="story.name"
-      @click="store.tools.selectStory(story.id)"
+      @click="svc.tools.selectStory(story.id)"
     >
       <span class="story-ring">
         <span>{{ story.emoji }}</span>
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { useInstaLabStore } from "../../stores/instaLab";
+import { instaLabSvc } from "../../services/instaLabService";
 
-const store = useInstaLabStore();
+const svc = instaLabSvc.getData();
 </script>
