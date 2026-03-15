@@ -63,7 +63,7 @@ const syncReason = ref("");
 // synchronize가 파라미터 없이 동작하도록 최근 동기화 부가정보를 저장한다.
 const syncExtra = ref<Record<string, any>>({});
 
-// synchronize가 첫 진입 때 CC 결과를 SF 캐시에도 심을지 여부를 저장한다.
+// synchronize가 첫 계산 응답을 CC/SF 양쪽 캐시에 모두 심을지 여부를 저장한다.
 const syncSeedBoth = ref(false);
 
 // 드롭다운에서 공통으로 쓸 허용 가입금액 선택지다.
@@ -512,7 +512,7 @@ function setSyncContext(reason: string, extra?: Record<string, any>, seedBoth = 
   syncReason.value = reason;
   // 부가 메타를 깊은 복사해서 저장한다.
   syncExtra.value = _.cloneDeep(extra || {});
-  // 첫 진입시 CC 결과를 SF에도 심을지 여부를 저장한다.
+  // 첫 계산 응답을 양쪽 캐시에 모두 심을지 여부를 저장한다.
   syncSeedBoth.value = seedBoth;
 }
 
@@ -734,10 +734,14 @@ function synchronize() {
   // 해당 bucket에 현재 plan을 저장한다.
   setBucketPlan(bucketKey, currentPlan, reason, extra);
 
-  // 첫 진입처럼 seedBoth가 켜져 있고 현재가 CC면 SF 캐시도 같은 값으로 심어둔다.
-  if (seedBoth && packageTab === "cc" && _.isEmpty(sfd.value)) {
-    // SF 탭 표식을 단 같은 plan을 만든다.
+  // 첫 계산처럼 seedBoth가 켜져 있으면 CC/SF 양쪽 캐시에 모두 같은 계산 원천을 심어둔다.
+  if (seedBoth) {
+    // CC 탭 표식을 단 plan을 만든다.
+    const seededCcPlan = decoratePlan(currentPlan, "cc", ccIndex);
+    // SF 탭 표식을 단 plan을 만든다.
     const seededSfPlan = decoratePlan(currentPlan, "sf", ccIndex);
+    // CC 캐시에 저장한다.
+    setBucketPlan("ccd", seededCcPlan, `${reason}:seed-cc`, extra);
     // SF 캐시에 저장한다.
     setBucketPlan("sfd", seededSfPlan, `${reason}:seed-sf`, extra);
   }
@@ -783,16 +787,21 @@ const tools = {
       // 유효한 timestamp인지 여부를 계산한다.
       const hasTimestamp = Number.isFinite(timestamp) && timestamp > 0;
 
+      // 첫 진입 기본 탭은 CC로 잡아둔다.
+      selectedPackageTab.value = "cc";
+      // 첫 진입 기본 추천 인덱스는 없다.
+      selectedCcIndex.value = null;
+
       // basInpt를 먼저 세팅한 뒤 그 payload로 계산 API를 호출한다.
       const response = await postJson("/api/premium-ccsf/calculate", setBasInpt({
         // timestamp가 있으면 compound다.
         planType: hasTimestamp ? "compound" : "template",
         // timestamp가 없으면 null을 보낸다.
         timestamp: hasTimestamp ? timestamp : null,
-        // 첫 진입 기본 탭은 cc로 요청한다.
-        selectedPackageTab: "cc",
-        // 첫 진입 기본 추천 인덱스는 null이다.
-        selectedCcIndex: null,
+        // 현재 선택 탭 상태를 payload에 같이 싣는다.
+        selectedPackageTab: selectedPackageTab.value,
+        // 현재 추천 인덱스도 payload에 같이 싣는다.
+        selectedCcIndex: selectedCcIndex.value,
         // template/compound 첫 진입에서는 treatyRequestList를 비워 보낸다.
         treatyRequestList: [],
       }));
@@ -808,7 +817,7 @@ const tools = {
           // 서버가 내려준 planType도 extra에 남긴다.
           planType: _.get(response, ["planTabList", 0, "planType"]),
         },
-        // 첫 진입이므로 CC 결과를 SF 캐시에도 심는다.
+        // 첫 계산 응답이므로 CC/SF 양쪽 캐시에 모두 심는다.
         true,
       );
     } catch (error) {
@@ -841,14 +850,19 @@ const tools = {
         return;
       }
 
+      // 추천팩을 누른 시점의 현재 선택 탭은 CC다.
+      selectedPackageTab.value = "cc";
+      // 현재 선택 추천 인덱스를 먼저 상태에 반영한다.
+      selectedCcIndex.value = ccIndex;
+
       // basInpt를 세팅한 뒤 single 계산을 호출한다.
       const response = await postJson("/api/premium-ccsf/calculate", setBasInpt({
         // 추천팩 선택도 결국 single 계산이다.
         planType: "single",
-        // 선택 탭은 cc다.
-        selectedPackageTab: "cc",
-        // 선택한 추천 인덱스를 같이 보낸다.
-        selectedCcIndex: ccIndex,
+        // 현재 선택 탭 상태를 payload에 같이 싣는다.
+        selectedPackageTab: selectedPackageTab.value,
+        // 현재 선택 추천 인덱스를 payload에 같이 싣는다.
+        selectedCcIndex: selectedCcIndex.value,
         // preset input을 treatyRequestList로 바꿔 보낸다.
         treatyRequestList: buildTreatyRequestListFromInputObj(_.get(preset, "inputObj", {})),
       }));
@@ -875,19 +889,14 @@ const tools = {
   async selectPackageTab(tabKey: string) {
     // 클릭한 값을 cc/sf 중 하나로 정규화한다.
     const packageTab = normalizePackageTab(tabKey);
+    // 현재 선택 탭 상태를 먼저 바꾼다.
+    selectedPackageTab.value = packageTab;
     // 먼저 해당 bucket에 캐시가 있으면 복원만 시도한다.
     const restored = restoreFromBucket(packageTab === "sf" ? "sfd" : "ccd", `${packageTab}:restore-cache`);
 
     // 복원이 됐으면 더 할 일이 없다.
     if (restored) {
       return;
-    }
-
-    // 복원할 캐시가 없으면 선택 탭만 먼저 바꾼다.
-    selectedPackageTab.value = packageTab;
-    // CC 탭인데 selectedCcIndex가 있으면 그 추천팩을 다시 계산해 복원한다.
-    if (packageTab === "cc" && _.isNumber(selectedCcIndex.value)) {
-      await tools.selectCcPlan(Number(selectedCcIndex.value));
     }
   },
 
@@ -902,10 +911,12 @@ const tools = {
 
     // 원본 훼손을 막기 위해 복제본으로 작업한다.
     const nextPlan = _.cloneDeep(plan);
+    // 셀프 수정이므로 현재 선택 탭 상태를 먼저 SF로 바꾼다.
+    selectedPackageTab.value = "sf";
     // 선택한 특약 금액을 새 값으로 바꾼다.
     _.set(nextPlan, ["inputObj", treatyCd], Number(nextAmount));
-    // 현재는 셀프 변경이므로 selectedPackageTab을 sf로 만든다.
-    _.set(nextPlan, "inputObj.selectedPackageTab", "sf");
+    // 현재 선택 탭 상태를 inputObj에도 같은 값으로 새긴다.
+    _.set(nextPlan, "inputObj.selectedPackageTab", selectedPackageTab.value);
     // 마지막 추천 인덱스는 같이 보존한다.
     _.set(nextPlan, "inputObj.selectedCcIndex", selectedCcIndex.value);
 
@@ -964,8 +975,10 @@ const tools = {
       });
     }
 
-    // 셀프 변경이므로 sf 탭 표식을 새긴다.
-    _.set(nextPlan, "inputObj.selectedPackageTab", "sf");
+    // 셀프 변경이므로 현재 선택 탭 상태를 먼저 SF로 바꾼다.
+    selectedPackageTab.value = "sf";
+    // 현재 선택 탭 상태를 inputObj에도 같은 값으로 새긴다.
+    _.set(nextPlan, "inputObj.selectedPackageTab", selectedPackageTab.value);
     // 마지막 추천 인덱스도 같이 유지한다.
     _.set(nextPlan, "inputObj.selectedCcIndex", selectedCcIndex.value);
 
@@ -1006,14 +1019,18 @@ const tools = {
     ui.value.errorMessage = "";
 
     try {
+      // 현재 화면 plan의 inputObj에도 최신 선택 탭/추천 인덱스를 새겨둔다.
+      _.set(plan, "inputObj.selectedPackageTab", selectedPackageTab.value);
+      _.set(plan, "inputObj.selectedCcIndex", selectedCcIndex.value);
+
       // basInpt를 세팅한 뒤 single 계산을 호출한다.
       const response = await postJson("/api/premium-ccsf/calculate", setBasInpt({
         // 재계산은 항상 single이다.
         planType: "single",
-        // 현재 plan의 selectedPackageTab을 보낸다.
-        selectedPackageTab: _.get(plan, "inputObj.selectedPackageTab", selectedPackageTab.value),
-        // 현재 plan의 selectedCcIndex를 보낸다.
-        selectedCcIndex: _.get(plan, "inputObj.selectedCcIndex", selectedCcIndex.value),
+        // 현재 선택 탭 상태를 payload에 그대로 싣는다.
+        selectedPackageTab: selectedPackageTab.value,
+        // 현재 선택 추천 인덱스를 payload에 그대로 싣는다.
+        selectedCcIndex: selectedCcIndex.value,
         // 현재 plan의 inputObj를 treatyRequestList로 바꿔 보낸다.
         treatyRequestList: buildTreatyRequestListFromPlan(plan),
       }));

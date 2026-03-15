@@ -73,7 +73,8 @@
 - 신규 CC/SF 화면의 `tabCustomInfo`는 `planTabList[0]`를 기반으로 만든 화면 전용 가공 데이터라고 가정한다.
 - 신규 CC/SF 일반 진입/새로고침은 `planType=template`, `timestamp` 복원은 `planType=compound`, 화면 수정 재계산은 `planType=single`으로 같은 계산 API를 호출한다고 가정한다.
 - 신규 CC/SF `single` 계산 입력의 `treatyRequestList[].joinAmount`는 원 단위(예: `5000000`)로 전달하고, 내부 계산 시 만원 단위(`500`)로 정규화한다고 가정한다.
-- 신규 CC/SF 화면은 계산 응답 1건이 오면 `synchronize` 함수에서 `selectedPackageTab`, `selectedCcIndex`, `planTabList[0]`, `ccd[0]`, `sfd[0]`, `tabCustomInfo`를 함께 동기화한다고 가정한다.
+- 신규 CC/SF 화면은 최초 `template/compound` 계산 응답 1건으로 `ccd[0]`, `sfd[0]`를 모두 시드하고, 이후 계산 응답은 `synchronize` 함수에서 `selectedPackageTab`, `selectedCcIndex`, `planTabList[0]`, `ccd[0]` 또는 `sfd[0]`, `tabCustomInfo`를 함께 동기화한다고 가정한다.
+- 신규 CC/SF 화면의 패키지 탭 클릭은 캐시 복원만 수행하고, 추천 카드 클릭 또는 셀프 조건 변경 때만 `single` 재계산을 호출한다고 가정한다.
 - 로컬 개발 서버는 `scripts/local-dev.sh`로 5175/8085 포트를 관리하고, 백엔드 소스 변경 시 자동 재기동된다고 가정한다.
 - 타이머 0초 도달 시 자동 성공 처리 없이 Time’s Up 상태만 표시한다고 가정한다.
 - 오프라인 환경을 전제로 외부 폰트/CDN/이미지는 사용하지 않는다고 가정한다.
