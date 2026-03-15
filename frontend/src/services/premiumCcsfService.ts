@@ -80,6 +80,47 @@ function replaceBoard(nextBoard: Record<string, any>) {
   Object.assign(board, fresh, _.cloneDeep(nextBoard || {}));
 }
 
+function buildBucketLogRow(bucketKey: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
+  return {
+    bucket: bucketKey.toUpperCase(),
+    reason,
+    activeTab: _.get(board, "ui.activeTab"),
+    selectedCcIndex: _.get(board, "ui.selectedCcIndex"),
+    planKey: _.get(planLike, "planKey", "-"),
+    planName: _.get(planLike, "planName", "-"),
+    monthlyPremium: Number(_.get(planLike, "premiumSummary.monthlyPremium", 0)),
+    totalJoinAmount: Number(_.get(planLike, "premiumSummary.totalJoinAmount", 0)),
+    treatyCount: _.size(_.get(planLike, "treatyList", [])),
+    ..._.pick(extra || {}, ["timestamp", "sectionKey", "treatyCd", "nextAmount", "enabled"]),
+  };
+}
+
+function logBucketSet(bucketKey: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
+  if (typeof console === "undefined") {
+    return;
+  }
+  const treatyRows = _.map(_.get(planLike, "treatyList", []), (treaty: Record<string, any>) => ({
+    treatyCd: _.get(treaty, "treatyCd"),
+    joinAmount: Number(_.get(treaty, "joinAmount", 0)),
+    groupName: _.get(treaty, "groupName"),
+  }));
+
+  console.groupCollapsed(`[premium-ccsf] ${bucketKey.toUpperCase()} set :: ${reason}`);
+  console.table([buildBucketLogRow(bucketKey, reason, planLike, extra)]);
+  console.log("inputObj", _.get(planLike, "inputObj", {}));
+  console.table(treatyRows);
+  if (!_.isEmpty(extra)) {
+    console.log("extra", extra);
+  }
+  console.groupEnd();
+}
+
+function setBucketPlan(bucketKey: "ccd" | "sfd", planLike: Record<string, any> | null, reason: string, extra?: Record<string, any>) {
+  const nextList = planLike ? [_.cloneDeep(planLike)] : [];
+  _.set(board, bucketKey, nextList);
+  logBucketSet(bucketKey, reason, _.get(nextList, "[0]", null), extra);
+}
+
 async function postJson(path: string, body: Record<string, any>) {
   const response = await fetch(buildApiUrl(path), {
     method: "POST",
@@ -252,6 +293,12 @@ const tools = {
           lastSavedTimestamp: null,
         },
       });
+      logBucketSet("ccd", timestamp ? "boot:timestamp-restore" : "boot:default-calc", _.get(board, ["ccd", 0], null), {
+        timestamp: timestamp || null,
+      });
+      logBucketSet("sfd", timestamp ? "boot:timestamp-restore" : "boot:default-calc", _.get(board, ["sfd", 0], null), {
+        timestamp: timestamp || null,
+      });
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC/SF 화면을 불러오지 못했습니다.");
     } finally {
@@ -272,7 +319,9 @@ const tools = {
       });
       _.set(board, "ui.activeTab", _.get(response, "activeTab", "cc"));
       _.set(board, "ui.selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : null);
-      _.set(board, "ccd", _.get(response, "ccd", []));
+      setBucketPlan("ccd", _.get(response, ["ccd", 0], null), "cc:select-recalculate", {
+        selectedCcIndex: ccIndex,
+      });
       _.set(board, "sfd", _.get(response, "sfd", _.get(board, "sfd", [])));
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC 선택 계산에 실패했습니다.");
@@ -291,7 +340,11 @@ const tools = {
     const nextPlan = _.cloneDeep(plan);
     _.set(nextPlan, ["inputObj", treatyCd], Number(nextAmount));
     _.set(board, "ui.activeTab", "sf");
-    _.set(board, "sfd", [normalizePlanLocally(nextPlan)]);
+    setBucketPlan("sfd", normalizePlanLocally(nextPlan), "sf:local-change", {
+      sectionKey,
+      treatyCd,
+      nextAmount: Number(nextAmount),
+    });
     await tools.recalculateSf();
   },
   async toggleSection(sectionKey: string, enabled: boolean) {
@@ -315,7 +368,10 @@ const tools = {
       });
     }
     _.set(board, "ui.activeTab", "sf");
-    _.set(board, "sfd", [normalizePlanLocally(nextPlan)]);
+    setBucketPlan("sfd", normalizePlanLocally(nextPlan), "sf:local-toggle", {
+      sectionKey,
+      enabled,
+    });
     await tools.recalculateSf();
   },
   async recalculateSf() {
@@ -334,7 +390,9 @@ const tools = {
       _.set(board, "ui.activeTab", "sf");
       _.set(board, "ui.selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : _.get(board, "ui.selectedCcIndex", null));
       _.set(board, "ui.lastSavedTimestamp", Number(_.get(response, "savedTimestamp", 0)));
-      _.set(board, "sfd", _.get(response, "sfd", []));
+      setBucketPlan("sfd", _.get(response, ["sfd", 0], null), "sf:server-recalculate", {
+        timestamp: Number(_.get(response, "savedTimestamp", 0)),
+      });
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "SF 재계산에 실패했습니다.");
     } finally {
