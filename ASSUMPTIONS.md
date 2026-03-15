@@ -68,7 +68,9 @@
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일한다고 가정한다.
 - 신규 CC/SF 화면의 허용 가입금액 선택지는 `0/500/1000/1500/2000`으로 고정한다고 가정한다.
 - 신규 CC/SF preset(`ccPresetList`)은 프론트 서비스 상수에서 관리하고, 백엔드는 전달받은 preset 입력만 계산한다고 가정한다.
-- 신규 CC/SF 화면은 추천탭 결과를 `ccd[0]`, 셀프탭 결과를 `sfd[0]`에 각각 보관하고, 활성 탭에 따라 해당 `planTabList[0]`만 렌더링한다고 가정한다.
+- 신규 CC/SF 화면은 현재 화면 원천 계산결과를 `planTabList[0]`에 보관하고, 추천탭 복원용 `ccd[0]`, 셀프탭 복원용 `sfd[0]`를 별도로 유지한다고 가정한다.
+- 신규 CC/SF 화면의 `selectedPackageTab`, `selectedCcIndex`, `tabCustomInfo`는 프론트 서비스 반응형 상태로 관리한다고 가정한다.
+- 신규 CC/SF 화면의 `tabCustomInfo`는 `planTabList[0]`를 기반으로 만든 화면 전용 가공 데이터라고 가정한다.
 - 신규 CC/SF 일반 진입/새로고침은 서버 기본 설계 1건으로 다시 계산하고, 그 입력이 preset과 일치할 때만 `selectedCcIndex`를 세팅한다고 가정한다.
 - 신규 CC/SF 셀프 재계산은 `sfd[0]`만 갱신하고 마지막 추천 선택 상태(`selectedCcIndex`, `ccd[0]`)는 유지한다고 가정한다.
 - 로컬 개발 서버는 `scripts/local-dev.sh`로 5175/8085 포트를 관리하고, 백엔드 소스 변경 시 자동 재기동된다고 가정한다.

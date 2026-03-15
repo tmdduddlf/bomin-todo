@@ -21,17 +21,17 @@
     <template v-else>
       <section class="premium-hero">
         <div class="premium-hero-copy">
-          <span class="premium-hero-label">{{ _.get(svc.view.activeTabCustomInfo, "summary.planName", "보험료 계산") }}</span>
+          <span class="premium-hero-label">{{ _.get(svc.board.tabCustomInfo, "summary.planName", "보험료 계산") }}</span>
           <strong class="premium-hero-amount">
-            {{ Number(_.get(svc.view.activeTabCustomInfo, "summary.monthlyPremium", 0)).toLocaleString("ko-KR") }}원
+            {{ Number(_.get(svc.board.tabCustomInfo, "summary.monthlyPremium", 0)).toLocaleString("ko-KR") }}원
           </strong>
           <span class="premium-hero-sub">
-            총 가입금액 {{ Number(_.get(svc.view.activeTabCustomInfo, "summary.totalJoinAmount", 0)).toLocaleString("ko-KR") }}만원
+            총 가입금액 {{ Number(_.get(svc.board.tabCustomInfo, "summary.totalJoinAmount", 0)).toLocaleString("ko-KR") }}만원
           </span>
         </div>
         <div class="premium-hero-aside">
-          <span>할인 반영 {{ Number(_.get(svc.view.activeTabCustomInfo, "summary.discountedPremium", 0)).toLocaleString("ko-KR") }}원</span>
-          <span>{{ _.get(svc.view.activeTabCustomInfo, "summary.assistText", "") }}</span>
+          <span>할인 반영 {{ Number(_.get(svc.board.tabCustomInfo, "summary.discountedPremium", 0)).toLocaleString("ko-KR") }}원</span>
+          <span>{{ _.get(svc.board.tabCustomInfo, "summary.assistText", "") }}</span>
         </div>
       </section>
 
@@ -39,7 +39,7 @@
         <button
           type="button"
           class="package-tab"
-          :class="{ 'is-active': svc.board.ui.activeTab === 'cc' }"
+          :class="{ 'is-active': svc.board.selectedPackageTab === 'cc' }"
           @click="svc.tools.selectPackageTab('cc')"
         >
           추천 패키지탭
@@ -47,7 +47,7 @@
         <button
           type="button"
           class="package-tab"
-          :class="{ 'is-active': svc.board.ui.activeTab === 'sf' }"
+          :class="{ 'is-active': svc.board.selectedPackageTab === 'sf' }"
           @click="svc.tools.selectPackageTab('sf')"
         >
           셀프 패키지탭
@@ -60,7 +60,7 @@
           :key="ccCard.ccIndex"
           type="button"
           class="cc-card"
-          :class="{ 'is-selected': svc.board.ui.selectedCcIndex === ccCard.ccIndex }"
+          :class="{ 'is-selected': svc.board.selectedCcIndex === ccCard.ccIndex }"
           @click="svc.tools.selectCcPlan(ccCard.ccIndex)"
         >
           <span class="cc-card-badge">{{ ccCard.badge }}</span>
@@ -71,12 +71,12 @@
         </button>
       </section>
 
-      <PremiumCcsfTreatySectionList :tab-custom-info="svc.view.activeTabCustomInfo" />
+      <PremiumCcsfTreatySectionList :tab-custom-info="svc.board.tabCustomInfo" />
 
       <section class="premium-footer-note">
         <strong>현재 상태</strong>
         <span>
-          {{ svc.board.ui.activeTab === "cc" ? "CC 추천 패키지를 보고 있습니다." : "SF 직접 수정 결과를 보고 있습니다." }}
+          {{ svc.board.selectedPackageTab === "cc" ? "CC 추천 패키지를 보고 있습니다." : "SF 직접 수정 결과를 보고 있습니다." }}
         </span>
       </section>
     </template>

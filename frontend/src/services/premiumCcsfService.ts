@@ -4,19 +4,30 @@ import { API_BASE } from "../api";
 
 const buildApiUrl = (path: string) => (API_BASE ? `${API_BASE}${path}` : path);
 
+function createEmptyTabCustomInfo() {
+  return {
+    summary: {},
+    packages: [],
+    packageInfo: {},
+    sections: [],
+  };
+}
+
 function createBoard(): Record<string, any> {
   return {
     ui: {
-      activeTab: "cc",
-      selectedCcIndex: null,
       loading: false,
       recalculating: false,
       errorMessage: "",
       lastSavedTimestamp: null,
     },
+    selectedPackageTab: "cc",
+    selectedCcIndex: null,
     ccPresetList: [],
+    planTabList: [],
     ccd: [],
     sfd: [],
+    tabCustomInfo: createEmptyTabCustomInfo(),
     meta: {
       amountOptions: [0, 500, 1000, 1500, 2000],
       sectionMemory: {},
@@ -80,12 +91,41 @@ function replaceBoard(nextBoard: Record<string, any>) {
   Object.assign(board, fresh, _.cloneDeep(nextBoard || {}));
 }
 
+async function postJson(path: string, body: Record<string, any>) {
+  const response = await fetch(buildApiUrl(path), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body || {}),
+  });
+  if (!response.ok) {
+    throw new Error(`CC/SF API 호출 실패: ${path}`);
+  }
+  return await response.json();
+}
+
+function getPresetSummaryText(preset: Record<string, any>) {
+  const generalCancer = Number(_.get(preset, "inputObj.treatyCd1", 0));
+  const majorCancer = Number(_.get(preset, "inputObj.treatyCd2", 0));
+  return `일반암 ${generalCancer} / 고액암 ${majorCancer}`;
+}
+
+function buildPackageCards() {
+  return _.map(_.get(board, "ccPresetList", []), (preset: Record<string, any>, index: number) => ({
+    ccIndex: index,
+    planName: _.get(preset, "ccName", `추천 패키지 ${index + 1}`),
+    badge: _.get(preset, "badge", "추천"),
+    summaryText: getPresetSummaryText(preset),
+  }));
+}
+
 function buildBucketLogRow(bucketKey: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
   return {
     bucket: bucketKey.toUpperCase(),
     reason,
-    activeTab: _.get(board, "ui.activeTab"),
-    selectedCcIndex: _.get(board, "ui.selectedCcIndex"),
+    selectedPackageTab: _.get(board, "selectedPackageTab"),
+    selectedCcIndex: _.get(board, "selectedCcIndex"),
     planKey: _.get(planLike, "planKey", "-"),
     planName: _.get(planLike, "planName", "-"),
     monthlyPremium: Number(_.get(planLike, "premiumSummary.monthlyPremium", 0)),
@@ -115,48 +155,58 @@ function logBucketSet(bucketKey: string, reason: string, planLike: Record<string
   console.groupEnd();
 }
 
-function setBucketPlan(bucketKey: "ccd" | "sfd", planLike: Record<string, any> | null, reason: string, extra?: Record<string, any>) {
-  const nextList = planLike ? [_.cloneDeep(planLike)] : [];
-  _.set(board, bucketKey, nextList);
-  logBucketSet(bucketKey, reason, _.get(nextList, "[0]", null), extra);
+function buildTabCustomInfo(planLike: Record<string, any> | null) {
+  const tabCustomInfo = _.cloneDeep(_.get(planLike, "tabCustomInfo", createEmptyTabCustomInfo()));
+  _.set(tabCustomInfo, "packages", buildPackageCards());
+  _.set(tabCustomInfo, "packageInfo.selectedPackageTab", _.get(planLike, "inputObj.selectedPackageTab", _.get(board, "selectedPackageTab", "cc")));
+  _.set(tabCustomInfo, "packageInfo.selectedCcIndex", _.get(planLike, "inputObj.selectedCcIndex", _.get(board, "selectedCcIndex", null)));
+  _.set(tabCustomInfo, "packageInfo.packageCards", buildPackageCards());
+  _.set(tabCustomInfo, "summary.planName", _.get(planLike, "planName", ""));
+  _.set(tabCustomInfo, "summary.selectedPackageTab", _.get(planLike, "inputObj.selectedPackageTab", _.get(board, "selectedPackageTab", "cc")));
+  _.set(tabCustomInfo, "summary.selectedCcIndex", _.get(planLike, "inputObj.selectedCcIndex", _.get(board, "selectedCcIndex", null)));
+  return tabCustomInfo;
 }
 
-async function postJson(path: string, body: Record<string, any>) {
-  const response = await fetch(buildApiUrl(path), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body || {}),
-  });
-  if (!response.ok) {
-    throw new Error(`CC/SF API 호출 실패: ${path}`);
-  }
-  return await response.json();
-}
-
-function getTabKeyByMode(tabKey?: string) {
-  return tabKey === "sf" ? "sfd" : "ccd";
-}
-
-function getPlanByTab(tabKey?: string) {
-  return _.get(board, [getTabKeyByMode(tabKey || _.get(board, "ui.activeTab", "cc")), 0], null);
-}
-
-function decoratePlan(planLike: Record<string, any> | null, tabKey?: string) {
+function tagPlan(planLike: Record<string, any> | null, selectedPackageTab: string, selectedCcIndex: number | null) {
   if (!planLike) {
-    return {
-      summary: {},
-      packages: view.packageCards,
-      sections: [],
-    };
+    return null;
   }
-  const activeTab = tabKey || _.get(board, "ui.activeTab", "cc");
   const plan = _.cloneDeep(planLike);
-  _.set(plan, "tabCustomInfo.packages", view.packageCards);
-  _.set(plan, "tabCustomInfo.summary.activeTab", activeTab);
-  _.set(plan, "tabCustomInfo.summary.planName", _.get(plan, "planName", ""));
+  _.set(plan, "inputObj.selectedPackageTab", selectedPackageTab === "sf" ? "sf" : "cc");
+  _.set(plan, "inputObj.selectedCcIndex", selectedCcIndex == null ? null : selectedCcIndex);
+  _.set(plan, "tabCustomInfo", buildTabCustomInfo(plan));
   return plan;
+}
+
+function getBucketKeyByPackageTab(selectedPackageTab?: string) {
+  return selectedPackageTab === "sf" ? "sfd" : "ccd";
+}
+
+function getBucketPlan(bucketKey: "ccd" | "sfd") {
+  return _.get(board, [bucketKey, 0], null);
+}
+
+function setBucketPlan(bucketKey: "ccd" | "sfd", planLike: Record<string, any> | null, reason: string, extra?: Record<string, any>) {
+  const taggedPlan = tagPlan(planLike, bucketKey === "sfd" ? "sf" : "cc", _.get(board, "selectedCcIndex", null));
+  _.set(board, bucketKey, taggedPlan ? [taggedPlan] : []);
+  logBucketSet(bucketKey, reason, taggedPlan, extra);
+  return taggedPlan;
+}
+
+function setCurrentPlan(planLike: Record<string, any> | null) {
+  const taggedPlan = tagPlan(planLike, _.get(board, "selectedPackageTab", "cc"), _.get(board, "selectedCcIndex", null));
+  _.set(board, "planTabList", taggedPlan ? [taggedPlan] : []);
+  _.set(board, "tabCustomInfo", buildTabCustomInfo(taggedPlan));
+  return taggedPlan;
+}
+
+function syncCurrentPlanFromSelectedPackageTab() {
+  const bucketKey = getBucketKeyByPackageTab(_.get(board, "selectedPackageTab", "cc")) as "ccd" | "sfd";
+  return setCurrentPlan(getBucketPlan(bucketKey));
+}
+
+function getCurrentPlan() {
+  return _.get(board, ["planTabList", 0], null);
 }
 
 function normalizePlanLocally(planLike: Record<string, any>) {
@@ -218,7 +268,7 @@ function getSourceSectionValues(sectionKey: string) {
   if (!_.isEmpty(memory)) {
     return memory;
   }
-  const sourceSection = _.find(_.get(decoratePlan(_.get(board, ["ccd", 0], null), "cc"), "tabCustomInfo.sections", []), (section) => _.get(section, "sectionKey") === sectionKey);
+  const sourceSection = _.find(_.get(buildTabCustomInfo(getBucketPlan("ccd")), "sections", []), (section) => _.get(section, "sectionKey") === sectionKey);
   return _.reduce(
     _.get(sourceSection, "items", []),
     (result, item) => {
@@ -232,41 +282,26 @@ function getSourceSectionValues(sectionKey: string) {
   );
 }
 
-function getPresetSummaryText(preset: Record<string, any>) {
-  const generalCancer = Number(_.get(preset, "inputObj.treatyCd1", 0));
-  const majorCancer = Number(_.get(preset, "inputObj.treatyCd2", 0));
-  return `일반암 ${generalCancer} / 고액암 ${majorCancer}`;
-}
-
 const view = reactive({
   get isCcTab() {
-    return _.get(board, "ui.activeTab") === "cc";
+    return _.get(board, "selectedPackageTab") === "cc";
   },
-  get activePlan() {
-    return decoratePlan(getPlanByTab(), _.get(board, "ui.activeTab", "cc"));
-  },
-  get activeTabCustomInfo() {
-    return _.get(view.activePlan, "tabCustomInfo", { summary: {}, packages: [], sections: [] });
+  get currentPlan() {
+    return _.get(board, ["planTabList", 0], null);
   },
   get packageCards() {
-    return _.map(_.get(board, "ccPresetList", []), (preset: Record<string, any>, index: number) => ({
-      ccIndex: index,
-      planName: _.get(preset, "ccName", `추천 패키지 ${index + 1}`),
-      badge: _.get(preset, "badge", "추천"),
-      summaryText: getPresetSummaryText(preset),
-    }));
+    return buildPackageCards();
   },
 });
 
 const tools = {
-  getCurrentPlan() {
-    return getPlanByTab();
-  },
+  getCurrentPlan,
   async boot(routeQuery?: Record<string, any>) {
     _.set(board, "ui.loading", true);
     _.set(board, "ui.errorMessage", "");
     _.set(board, "ccPresetList", buildCcPresetList());
     _.set(board, "meta.sectionMemory", {});
+
     try {
       const rawTimestamp = _.get(routeQuery, "timestamp");
       const timestamp = _.isArray(rawTimestamp) ? Number(_.first(rawTimestamp)) : Number(rawTimestamp);
@@ -278,27 +313,23 @@ const tools = {
       replaceBoard({
         ...createBoard(),
         ccPresetList: _.get(board, "ccPresetList", []),
-        ccd: _.get(response, "ccd", []),
-        sfd: _.get(response, "sfd", []),
         meta: {
           amountOptions: _.get(response, "amountOptions", [0, 500, 1000, 1500, 2000]),
           sectionMemory: {},
         },
-        ui: {
-          activeTab: _.get(response, "activeTab", "cc"),
-          selectedCcIndex: _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : null,
-          loading: false,
-          recalculating: false,
-          errorMessage: "",
-          lastSavedTimestamp: null,
-        },
       });
-      logBucketSet("ccd", timestamp ? "boot:timestamp-restore" : "boot:default-calc", _.get(board, ["ccd", 0], null), {
+
+      _.set(board, "selectedPackageTab", _.get(response, "activeTab", "cc"));
+      _.set(board, "selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : null);
+      _.set(board, "ui.loading", false);
+
+      setBucketPlan("ccd", _.get(response, ["ccd", 0], null), timestamp ? "boot:timestamp-restore" : "boot:default-calc", {
         timestamp: timestamp || null,
       });
-      logBucketSet("sfd", timestamp ? "boot:timestamp-restore" : "boot:default-calc", _.get(board, ["sfd", 0], null), {
+      setBucketPlan("sfd", _.get(response, ["sfd", 0], null), timestamp ? "boot:timestamp-restore" : "boot:default-calc", {
         timestamp: timestamp || null,
       });
+      syncCurrentPlanFromSelectedPackageTab();
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC/SF 화면을 불러오지 못했습니다.");
     } finally {
@@ -306,23 +337,33 @@ const tools = {
     }
   },
   async selectCcPlan(ccIndex: number) {
-    if (_.get(board, "ui.selectedCcIndex") === ccIndex && _.get(board, "ui.activeTab") === "cc") {
-      _.set(board, "ui.activeTab", "cc");
+    if (_.get(board, "selectedCcIndex") === ccIndex && _.get(board, ["ccd", 0], null)) {
+      _.set(board, "selectedPackageTab", "cc");
+      syncCurrentPlanFromSelectedPackageTab();
       return;
     }
+
     _.set(board, "ui.recalculating", true);
     _.set(board, "ui.errorMessage", "");
+
     try {
+      _.set(board, "selectedPackageTab", "cc");
+      _.set(board, "selectedCcIndex", ccIndex);
+
       const response = await postJson("/api/premium-ccsf/cc/select", {
         selectedCcIndex: ccIndex,
         ccPresetList: _.get(board, "ccPresetList", []),
       });
-      _.set(board, "ui.activeTab", _.get(response, "activeTab", "cc"));
-      _.set(board, "ui.selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : null);
+
+      _.set(board, "selectedPackageTab", "cc");
+      _.set(board, "selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : ccIndex);
       setBucketPlan("ccd", _.get(response, ["ccd", 0], null), "cc:select-recalculate", {
         selectedCcIndex: ccIndex,
       });
-      _.set(board, "sfd", _.get(response, "sfd", _.get(board, "sfd", [])));
+      if (_.has(response, "sfd[0]")) {
+        setBucketPlan("sfd", _.get(response, ["sfd", 0], null), "cc:select-keep-sf");
+      }
+      syncCurrentPlanFromSelectedPackageTab();
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC 선택 계산에 실패했습니다.");
     } finally {
@@ -330,7 +371,8 @@ const tools = {
     }
   },
   selectPackageTab(tabKey: string) {
-    _.set(board, "ui.activeTab", tabKey === "sf" ? "sf" : "cc");
+    _.set(board, "selectedPackageTab", tabKey === "sf" ? "sf" : "cc");
+    syncCurrentPlanFromSelectedPackageTab();
   },
   async changeTreatyAmount(sectionKey: string, treatyCd: string, nextAmount: number) {
     const plan = tools.getCurrentPlan();
@@ -339,12 +381,13 @@ const tools = {
     }
     const nextPlan = _.cloneDeep(plan);
     _.set(nextPlan, ["inputObj", treatyCd], Number(nextAmount));
-    _.set(board, "ui.activeTab", "sf");
+    _.set(board, "selectedPackageTab", "sf");
     setBucketPlan("sfd", normalizePlanLocally(nextPlan), "sf:local-change", {
       sectionKey,
       treatyCd,
       nextAmount: Number(nextAmount),
     });
+    syncCurrentPlanFromSelectedPackageTab();
     await tools.recalculateSf();
   },
   async toggleSection(sectionKey: string, enabled: boolean) {
@@ -367,32 +410,37 @@ const tools = {
         _.set(nextPlan, ["inputObj", cd], Number(_.get(sourceValues, cd, 0)));
       });
     }
-    _.set(board, "ui.activeTab", "sf");
+    _.set(board, "selectedPackageTab", "sf");
     setBucketPlan("sfd", normalizePlanLocally(nextPlan), "sf:local-toggle", {
       sectionKey,
       enabled,
     });
+    syncCurrentPlanFromSelectedPackageTab();
     await tools.recalculateSf();
   },
   async recalculateSf() {
-    const currentPlan = _.get(board, ["sfd", 0], null) || tools.getCurrentPlan();
+    const currentPlan = getBucketPlan("sfd") || tools.getCurrentPlan();
     if (!currentPlan) {
       return;
     }
+
     _.set(board, "ui.recalculating", true);
     _.set(board, "ui.errorMessage", "");
+
     try {
       const response = await postJson("/api/premium-ccsf/sf/recalculate", {
-        sourceCcIndex: _.get(board, "ui.selectedCcIndex"),
+        sourceCcIndex: _.get(board, "selectedCcIndex"),
         inputObj: _.get(currentPlan, "inputObj", {}),
         ccPresetList: _.get(board, "ccPresetList", []),
       });
-      _.set(board, "ui.activeTab", "sf");
-      _.set(board, "ui.selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : _.get(board, "ui.selectedCcIndex", null));
+
+      _.set(board, "selectedPackageTab", "sf");
+      _.set(board, "selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : _.get(board, "selectedCcIndex", null));
       _.set(board, "ui.lastSavedTimestamp", Number(_.get(response, "savedTimestamp", 0)));
       setBucketPlan("sfd", _.get(response, ["sfd", 0], null), "sf:server-recalculate", {
         timestamp: Number(_.get(response, "savedTimestamp", 0)),
       });
+      syncCurrentPlanFromSelectedPackageTab();
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "SF 재계산에 실패했습니다.");
     } finally {
