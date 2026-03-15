@@ -157,6 +157,7 @@ function logBucketSet(bucketKey: string, reason: string, planLike: Record<string
   if (typeof console === "undefined") {
     return;
   }
+  const stack = typeof Error === "function" ? new Error(`[premium-ccsf] ${bucketKey.toUpperCase()} set :: ${reason}`).stack : "";
   const treatyRows = _.map(_.get(planLike, "treatyList", []), (treaty: Record<string, any>) => ({
     treatyCd: _.get(treaty, "treatyCd"),
     joinAmount: Number(_.get(treaty, "joinAmount", 0)),
@@ -167,6 +168,9 @@ function logBucketSet(bucketKey: string, reason: string, planLike: Record<string
   console.table([buildBucketLogRow(bucketKey, reason, planLike, extra)]);
   console.log("inputObj", _.get(planLike, "inputObj", {}));
   console.table(treatyRows);
+  if (stack) {
+    console.log("callStack\n" + stack);
+  }
   if (!_.isEmpty(extra)) {
     console.log("extra", extra);
   }
