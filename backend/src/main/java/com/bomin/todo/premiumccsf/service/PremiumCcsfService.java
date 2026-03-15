@@ -21,7 +21,11 @@ import java.util.Map;
 
 @Service
 public class PremiumCcsfService {
+    // 화면과 계산 로직이 공통으로 사용하는 허용 가입금액 목록이다.
     private static final List<Integer> AMOUNT_OPTIONS = Arrays.asList(0, 500, 1000, 1500, 2000);
+
+    // 특약의 기본 메타데이터다.
+    // 화면/계산 모두 여기서 시작하므로 코드, 이름, 그룹, 기본금액, 부모특약을 한 곳에 모아둔다.
     private static final List<TreatySeed> TREATY_SEEDS = Arrays.asList(
             new TreatySeed("treatyCd1", "generalCancer", "암", "일반암 진단", 1500, null),
             new TreatySeed("treatyCd2", "majorCancer", "암", "고액암 진단", 1000, "treatyCd1"),
@@ -41,14 +45,23 @@ public class PremiumCcsfService {
         this.objectMapper = objectMapper;
     }
 
+    // CC/SF 화면은 이 단일 calculate 엔드포인트만 호출한다.
+    // planType에 따라 template, compound, single 계산을 분기하지만
+    // 최종적으로는 항상 planTabList 1건을 응답하는 같은 형태를 유지한다.
     public CalculateResponseDto calculate(CalculateRequestDto request) {
         CalculateRequestDto safeRequest = request == null ? new CalculateRequestDto() : request;
         String calculationPlanType = normalizePlanType(safeRequest.getPlanType());
+
+        // planType에 따라 실제 계산 입력을 만든다.
+        // template는 서버 기본값, compound는 timestamp 복원, single은 화면에서 보낸 treatyRequestList를 사용한다.
         Map<String, Object> requestInput = switch (calculationPlanType) {
             case "compound" -> resolveCompoundInput(safeRequest);
             case "single" -> toRequestInputMap(safeRequest.getTreatyRequestList());
             default -> buildDefaultInputObj();
         };
+
+        // selectedPackageTab, selectedCcIndex는 화면이 어떤 가설을 보고 있는지 나타내는 표식이다.
+        // 요청에 명시된 값이 없으면 snapshot inputObj에 있던 값을 계속 사용한다.
         String selectedPackageTab = normalizeSelectedPackageTab(
                 safeRequest.getSelectedPackageTab() == null ? requestInput.get("selectedPackageTab") : safeRequest.getSelectedPackageTab()
         );
@@ -60,6 +73,7 @@ public class PremiumCcsfService {
         taggedInput.put("selectedPackageTab", selectedPackageTab);
         taggedInput.put("selectedCcIndex", selectedCcIndex);
 
+        // 화면에서 바로 렌더링할 수 있는 1건짜리 plan을 만든다.
         PlanDto plan = buildPlan(
                 calculationPlanType,
                 buildPlanKey(selectedPackageTab, selectedCcIndex),
@@ -71,6 +85,7 @@ public class PremiumCcsfService {
         response.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
         response.setPlanTabList(singletonPlanList(plan));
 
+        // single 재계산은 공유/복원을 위해 snapshot을 저장한다.
         if ("single".equals(calculationPlanType)) {
             long savedTimestamp = System.currentTimeMillis();
             saveSnapshotPlan(plan, savedTimestamp);
@@ -80,6 +95,8 @@ public class PremiumCcsfService {
         return response;
     }
 
+    // compound는 timestamp snapshot을 우선 복원하고,
+    // timestamp가 없으면 treatyRequestList 또는 기본 입력으로 보정한다.
     private Map<String, Object> resolveCompoundInput(CalculateRequestDto request) {
         Long timestamp = request == null ? null : request.getTimestamp();
         if (timestamp != null && timestamp > 0) {
@@ -89,6 +106,8 @@ public class PremiumCcsfService {
         return requestInput.isEmpty() ? buildDefaultInputObj() : requestInput;
     }
 
+    // 실제 보험료 계산 결과 1건을 만드는 함수다.
+    // 입력 정규화 -> treatyList 생성 -> 요약값 계산 -> tabCustomInfo 생성 순서로 구성한다.
     private PlanDto buildPlan(String calculationPlanType, String planKey, String planName, Map<String, Object> rawInputObj) {
         String selectedPackageTab = normalizeSelectedPackageTab(rawInputObj == null ? null : rawInputObj.get("selectedPackageTab"));
         Integer selectedCcIndex = normalizeSelectedCcIndex(rawInputObj == null ? null : rawInputObj.get("selectedCcIndex"));
@@ -135,6 +154,8 @@ public class PremiumCcsfService {
         return plan;
     }
 
+    // inputObj에는 화면이 다시 읽어야 할 값만 담는다.
+    // 특약 금액과 현재 탭/추천 인덱스가 모두 여기에 기록된다.
     private Map<String, Object> buildInputObj(Map<String, Integer> normalizedInput, String selectedPackageTab, Integer selectedCcIndex) {
         Map<String, Object> inputObj = toObjectMap(normalizedInput);
         inputObj.put("selectedPackageTab", selectedPackageTab);
@@ -142,6 +163,8 @@ public class PremiumCcsfService {
         return inputObj;
     }
 
+    // tabCustomInfo는 화면 전용 가공 데이터다.
+    // 보험료 요약, 패키지 정보, 그룹별 섹션과 드롭다운 정보를 한 번에 묶어서 내려준다.
     private Map<String, Object> buildTabCustomInfo(PlanDto plan,
                                                    Map<String, Boolean> groupEnabledMap,
                                                    String selectedPackageTab,
@@ -203,6 +226,7 @@ public class PremiumCcsfService {
         return tabCustomInfo;
     }
 
+    // 모든 특약 드롭다운에서 공통으로 사용하는 선택지 목록이다.
     private List<Map<String, Object>> buildOptions() {
         List<Map<String, Object>> options = new ArrayList<Map<String, Object>>();
         for (Integer amount : AMOUNT_OPTIONS) {
@@ -214,6 +238,8 @@ public class PremiumCcsfService {
         return options;
     }
 
+    // 정규화된 입력값을 기반으로 treatyList를 만든다.
+    // 각 특약에는 코드, 이름, 그룹, 부모특약, 기본금액, 현재 가입금액이 함께 들어간다.
     private List<TreatyDto> buildTreatyList(Map<String, Integer> normalizedInput) {
         List<TreatyDto> treatyList = new ArrayList<TreatyDto>();
         for (TreatySeed seed : TREATY_SEEDS) {
@@ -231,6 +257,8 @@ public class PremiumCcsfService {
         return treatyList;
     }
 
+    // raw input을 허용 가입금액 규칙에 맞게 보정한다.
+    // 또한 부모특약이 0이면 자식특약은 무조건 0으로 떨어뜨린다.
     private Map<String, Integer> normalizeInputObj(Map<String, Object> rawInputObj) {
         Map<String, Integer> normalized = new LinkedHashMap<String, Integer>();
         for (TreatySeed seed : TREATY_SEEDS) {
@@ -259,6 +287,7 @@ public class PremiumCcsfService {
         return normalized;
     }
 
+    // template 계산 시 사용할 기본 입력값이다.
     private Map<String, Object> buildDefaultInputObj() {
         Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
         for (TreatySeed seed : TREATY_SEEDS) {
@@ -267,6 +296,7 @@ public class PremiumCcsfService {
         return inputObj;
     }
 
+    // 화면에서 보낸 treatyRequestList를 내부 inputObj 형태로 바꾼다.
     private Map<String, Object> toRequestInputMap(List<TreatyRequestDto> treatyRequestList) {
         Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
         if (treatyRequestList == null) {
@@ -281,12 +311,15 @@ public class PremiumCcsfService {
         return inputObj;
     }
 
+    // 화면 입력은 원 단위 예시를 사용하므로,
+    // 내부 계산 전에 만원 단위로 내려서 허용 가입금액 옵션에 맞춘다.
     private int normalizeRequestJoinAmount(Long joinAmount) {
         long rawAmount = joinAmount == null ? 0L : Math.max(0L, joinAmount);
         long normalizedUnit = rawAmount >= 10000L ? rawAmount / 10000L : rawAmount;
         return normalizeAmount((int) normalizedUnit);
     }
 
+    // 허용 옵션 이하의 가장 가까운 값을 선택한다.
     private int normalizeAmount(int requestedAmount) {
         int normalized = AMOUNT_OPTIONS.get(0);
         for (Integer option : AMOUNT_OPTIONS) {
@@ -297,6 +330,7 @@ public class PremiumCcsfService {
         return normalized;
     }
 
+    // 다양한 타입으로 들어올 수 있는 값을 int로 안전하게 바꾼다.
     private int parseAmount(Object value) {
         if (value instanceof Number number) {
             return Math.max(0, number.intValue());
@@ -311,6 +345,7 @@ public class PremiumCcsfService {
         return 0;
     }
 
+    // planType은 template / compound / single 세 값만 허용한다.
     private String normalizePlanType(String planType) {
         if ("compound".equalsIgnoreCase(planType)) {
             return "compound";
@@ -321,10 +356,12 @@ public class PremiumCcsfService {
         return "template";
     }
 
+    // selectedPackageTab은 cc / sf만 허용한다.
     private String normalizeSelectedPackageTab(Object selectedPackageTab) {
         return "sf".equalsIgnoreCase(String.valueOf(selectedPackageTab)) ? "sf" : "cc";
     }
 
+    // selectedCcIndex는 숫자만 허용하고 음수는 null로 보정한다.
     private Integer normalizeSelectedCcIndex(Object selectedCcIndex) {
         if (!(selectedCcIndex instanceof Number number)) {
             if (selectedCcIndex instanceof String raw) {
@@ -339,6 +376,7 @@ public class PremiumCcsfService {
         return number.intValue() < 0 ? null : number.intValue();
     }
 
+    // 탭/인덱스 상태에 맞는 planKey를 만든다.
     private String buildPlanKey(String selectedPackageTab, Integer selectedCcIndex) {
         if ("sf".equals(selectedPackageTab)) {
             return "sf-custom";
@@ -346,6 +384,7 @@ public class PremiumCcsfService {
         return selectedCcIndex == null ? "cc-template" : "cc-" + selectedCcIndex;
     }
 
+    // 탭/인덱스 상태에 맞는 화면용 planName을 만든다.
     private String buildPlanName(String selectedPackageTab, Integer selectedCcIndex) {
         if ("sf".equals(selectedPackageTab)) {
             return "셀프 패키지";
@@ -353,6 +392,7 @@ public class PremiumCcsfService {
         return selectedCcIndex == null ? "추천 패키지" : "추천 패키지 CC " + String.format("%02d", selectedCcIndex + 1);
     }
 
+    // 현재 설계는 항상 1건만 내려주기 때문에 singleton list로 감싼다.
     private List<PlanDto> singletonPlanList(PlanDto plan) {
         List<PlanDto> planTabList = new ArrayList<PlanDto>();
         if (plan != null) {
@@ -361,6 +401,7 @@ public class PremiumCcsfService {
         return planTabList;
     }
 
+    // single 계산 결과를 snapshot 테이블에 저장한다.
     private void saveSnapshotPlan(PlanDto plan, long timestamp) {
         try {
             SnapshotRowDto snapshot = new SnapshotRowDto();
@@ -372,6 +413,8 @@ public class PremiumCcsfService {
         }
     }
 
+    // compound 복원 시에는 snapshot payload에서 inputObj만 꺼내와 다시 계산한다.
+    // 즉 저장된 결과를 그대로 내려주지 않고, 저장된 입력으로 다시 계산한다.
     private Map<String, Object> loadSnapshotInputObj(long timestamp) {
         SnapshotRowDto snapshot = snapshotMapper.findByTimestamp(timestamp);
         if (snapshot == null || snapshot.getPayloadJson() == null || snapshot.getPayloadJson().trim().isEmpty()) {
@@ -392,6 +435,8 @@ public class PremiumCcsfService {
         }
     }
 
+    // snapshot payload 구조가 바뀌어도 inputObj만 찾으면 복원 가능하도록
+    // 여러 위치를 순서대로 허용한다.
     private JsonNode findInputNode(JsonNode root) {
         if (root == null || root.isMissingNode()) {
             return null;
@@ -414,6 +459,7 @@ public class PremiumCcsfService {
         return null;
     }
 
+    // int map을 화면/JSON용 object map으로 바꿀 때는 key 순서를 고정한다.
     private Map<String, Object> toObjectMap(Map<String, Integer> source) {
         Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
         List<String> keys = new ArrayList<String>(source.keySet());
