@@ -64,9 +64,10 @@
           @click="svc.tools.selectCcPlan(ccCard.ccIndex)"
         >
           <span class="cc-card-badge">{{ ccCard.badge }}</span>
-          <strong>{{ ccCard.planName }}</strong>
-          <span>{{ ccCard.monthlyPremium.toLocaleString("ko-KR") }}원</span>
-          <span>{{ ccCard.totalJoinAmount.toLocaleString("ko-KR") }}만원</span>
+          <strong class="cc-card-code">{{ ccCard.badge }}</strong>
+          <span class="cc-card-name">{{ ccCard.planName }}</span>
+          <span class="cc-card-premium">{{ ccCard.monthlyPremium.toLocaleString("ko-KR") }}원</span>
+          <span class="cc-card-amount">{{ ccCard.totalJoinAmount.toLocaleString("ko-KR") }}만원</span>
         </button>
       </section>
 
@@ -224,20 +225,38 @@ const goDashboard = () => {
 
 .cc-card-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(128px, 148px);
   gap: 12px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cc-card-grid::-webkit-scrollbar {
+  height: 8px;
+}
+
+.cc-card-grid::-webkit-scrollbar-thumb {
+  background: rgba(16, 34, 22, 0.28);
+  border-radius: 999px;
 }
 
 .cc-card {
   display: grid;
-  gap: 8px;
-  padding: 18px;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 6px;
+  min-height: 148px;
+  aspect-ratio: 1 / 1;
+  padding: 16px 14px;
   text-align: left;
   border: 3px solid #102216;
   border-radius: 26px;
   background: #fffef6;
   box-shadow: 8px 8px 0 rgba(16, 34, 22, 0.14);
   cursor: pointer;
+  scroll-snap-align: start;
 }
 
 .cc-card.is-selected {
@@ -246,19 +265,36 @@ const goDashboard = () => {
 }
 
 .cc-card-badge {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.cc-card-code {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.cc-card-name {
+  font-size: 12px;
+  color: var(--color-muted);
+  align-self: end;
+}
+
+.cc-card-premium {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.cc-card-amount {
+  font-size: 11px;
   color: var(--color-muted);
 }
 
 @media (max-width: 900px) {
   .premium-shell-header,
   .premium-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .cc-card-grid {
     grid-template-columns: 1fr;
   }
 }
