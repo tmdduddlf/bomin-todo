@@ -39,9 +39,9 @@ class PremiumCcsfControllerTest {
     void bootsSelectsAndRestoresCcsfBoard() throws Exception {
         Map<String, Object> bootRequest = Map.of(
                 "ccPresetList", List.of(
-                        ccPreset("cc-0", "암 든든형", Map.of("treatyCd1", 1000, "treatyCd2", 500, "treatyCd4", 1000)),
-                        ccPreset("cc-1", "표준 균형형", Map.of("treatyCd1", 1500, "treatyCd2", 1000, "treatyCd4", 1500)),
-                        ccPreset("cc-2", "집중 보장형", Map.of("treatyCd1", 2000, "treatyCd2", 1500, "treatyCd4", 2000))
+                        ccPreset("cc-0", "암 든든형", Map.of("treatyCd1", 500, "treatyCd2", 500, "treatyCd3", 500, "treatyCd4", 1000)),
+                        ccPreset("cc-1", "표준 균형형", Map.of("treatyCd1", 1000, "treatyCd2", 1000, "treatyCd3", 1000, "treatyCd4", 1500)),
+                        ccPreset("cc-2", "집중 보장형", Map.of("treatyCd1", 1500, "treatyCd2", 1500, "treatyCd3", 1500, "treatyCd4", 2000))
                 )
         );
 
@@ -50,26 +50,34 @@ class PremiumCcsfControllerTest {
                         .content(objectMapper.writeValueAsString(bootRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeTab").value("cc"))
-                .andExpect(jsonPath("$.selectedCcIndex").value(0))
                 .andExpect(jsonPath("$.amountOptions[0]").value(0))
                 .andExpect(jsonPath("$.amountOptions[4]").value(2000))
-                .andExpect(jsonPath("$.ccPlanTabList.length()").value(3))
-                .andExpect(jsonPath("$.ccPlanTabList[0].planType").value("cc"))
-                .andExpect(jsonPath("$.ccPlanTabList[0].treatyList").isArray())
-                .andExpect(jsonPath("$.sfPlan.planType").value("sf"))
+                .andExpect(jsonPath("$.ccd.length()").value(1))
+                .andExpect(jsonPath("$.sfd.length()").value(1))
+                .andExpect(jsonPath("$.ccd[0].planType").value("cc"))
+                .andExpect(jsonPath("$.sfd[0].planType").value("sf"))
+                .andExpect(jsonPath("$.ccd[0].treatyList").isArray())
+                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1500))
+                .andExpect(jsonPath("$.selectedCcIndex").isEmpty())
                 .andReturn();
         MockHttpSession session = (MockHttpSession) bootResult.getRequest().getSession(false);
-
-        JsonNode bootNode = objectMapper.readTree(bootResult.getResponse().getContentAsString());
-        JsonNode ccPlan = bootNode.path("ccPlanTabList").get(1);
-        int originalCcPremium = ccPlan.path("premiumSummary").path("monthlyPremium").asInt();
 
         mockMvc.perform(post("/api/premium-ccsf/cc/select")
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of("selectedCcIndex", 1))))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "selectedCcIndex", 1,
+                                "ccPresetList", bootRequest.get("ccPresetList")
+                        ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.selectedCcIndex").value(1));
+                .andExpect(jsonPath("$.activeTab").value("cc"))
+                .andExpect(jsonPath("$.selectedCcIndex").value(1))
+                .andExpect(jsonPath("$.ccd.length()").value(1))
+                .andExpect(jsonPath("$.ccd[0].planName").value("표준 균형형"))
+                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1000))
+                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd2").value(1000))
+                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd3").value(1000))
+                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd1").value(1500));
 
         MvcResult sfResult = mockMvc.perform(post("/api/premium-ccsf/sf/recalculate")
                         .session(session)
@@ -82,8 +90,10 @@ class PremiumCcsfControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeTab").value("sf"))
                 .andExpect(jsonPath("$.selectedCcIndex").value(1))
-                .andExpect(jsonPath("$.sfPlan.planType").value("sf"))
-                .andExpect(jsonPath("$.sfPlan.inputObj.treatyCd4").value(2000))
+                .andExpect(jsonPath("$.sfd.length()").value(1))
+                .andExpect(jsonPath("$.sfd[0].planType").value("sf"))
+                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd1").value(500))
+                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd4").value(2000))
                 .andExpect(jsonPath("$.savedTimestamp").isNumber())
                 .andReturn();
 
@@ -100,8 +110,10 @@ class PremiumCcsfControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeTab").value("sf"))
                 .andExpect(jsonPath("$.selectedCcIndex").value(1))
-                .andExpect(jsonPath("$.sfPlan.inputObj.treatyCd4").value(2000))
-                .andExpect(jsonPath("$.ccPlanTabList[1].premiumSummary.monthlyPremium").value(originalCcPremium));
+                .andExpect(jsonPath("$.amountOptions[0]").value(0))
+                .andExpect(jsonPath("$.amountOptions[4]").value(2000))
+                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd4").value(2000))
+                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1000));
 
         mockMvc.perform(post("/api/premium-ccsf/boot")
                         .session(session)
@@ -109,10 +121,9 @@ class PremiumCcsfControllerTest {
                         .content(objectMapper.writeValueAsString(bootRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeTab").value("cc"))
-                .andExpect(jsonPath("$.selectedCcIndex").value(0))
-                .andExpect(jsonPath("$.ccPlanTabList[0].inputObj.treatyCd1").value(1000))
-                .andExpect(jsonPath("$.ccPlanTabList[0].inputObj.treatyCd2").value(500))
-                .andExpect(jsonPath("$.sfPlan.planType").value("sf"));
+                .andExpect(jsonPath("$.selectedCcIndex").isEmpty())
+                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1500))
+                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd1").value(1500));
     }
 
     private Map<String, Object> ccPreset(String ccCode, String ccName, Map<String, Object> inputObj) {

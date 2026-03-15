@@ -72,6 +72,7 @@ public final class PremiumCcsfDto {
 
     public static class SelectCcRequestDto {
         private Integer selectedCcIndex;
+        private List<CcPresetDto> ccPresetList = new ArrayList<CcPresetDto>();
 
         public Integer getSelectedCcIndex() {
             return selectedCcIndex;
@@ -80,17 +81,13 @@ public final class PremiumCcsfDto {
         public void setSelectedCcIndex(Integer selectedCcIndex) {
             this.selectedCcIndex = selectedCcIndex;
         }
-    }
 
-    public static class SelectCcResponseDto {
-        private int selectedCcIndex;
-
-        public int getSelectedCcIndex() {
-            return selectedCcIndex;
+        public List<CcPresetDto> getCcPresetList() {
+            return ccPresetList;
         }
 
-        public void setSelectedCcIndex(int selectedCcIndex) {
-            this.selectedCcIndex = selectedCcIndex;
+        public void setCcPresetList(List<CcPresetDto> ccPresetList) {
+            this.ccPresetList = ccPresetList == null ? new ArrayList<CcPresetDto>() : ccPresetList;
         }
     }
 
@@ -126,8 +123,8 @@ public final class PremiumCcsfDto {
 
     public static class SfRecalculateResponseDto {
         private String activeTab;
-        private int selectedCcIndex;
-        private PlanDto sfPlan;
+        private Integer selectedCcIndex;
+        private List<PlanDto> sfd = new ArrayList<PlanDto>();
         private long savedTimestamp;
 
         public String getActiveTab() {
@@ -138,20 +135,20 @@ public final class PremiumCcsfDto {
             this.activeTab = activeTab;
         }
 
-        public int getSelectedCcIndex() {
+        public Integer getSelectedCcIndex() {
             return selectedCcIndex;
         }
 
-        public void setSelectedCcIndex(int selectedCcIndex) {
+        public void setSelectedCcIndex(Integer selectedCcIndex) {
             this.selectedCcIndex = selectedCcIndex;
         }
 
-        public PlanDto getSfPlan() {
-            return sfPlan;
+        public List<PlanDto> getSfd() {
+            return sfd;
         }
 
-        public void setSfPlan(PlanDto sfPlan) {
-            this.sfPlan = sfPlan;
+        public void setSfd(List<PlanDto> sfd) {
+            this.sfd = sfd == null ? new ArrayList<PlanDto>() : sfd;
         }
 
         public long getSavedTimestamp() {
@@ -165,10 +162,10 @@ public final class PremiumCcsfDto {
 
     public static class BoardStateDto {
         private String activeTab;
-        private int selectedCcIndex;
+        private Integer selectedCcIndex;
         private List<Integer> amountOptions = new ArrayList<Integer>();
-        private List<PlanDto> ccPlanTabList = new ArrayList<PlanDto>();
-        private PlanDto sfPlan;
+        private List<PlanDto> ccd = new ArrayList<PlanDto>();
+        private List<PlanDto> sfd = new ArrayList<PlanDto>();
 
         public String getActiveTab() {
             return activeTab;
@@ -178,11 +175,11 @@ public final class PremiumCcsfDto {
             this.activeTab = activeTab;
         }
 
-        public int getSelectedCcIndex() {
+        public Integer getSelectedCcIndex() {
             return selectedCcIndex;
         }
 
-        public void setSelectedCcIndex(int selectedCcIndex) {
+        public void setSelectedCcIndex(Integer selectedCcIndex) {
             this.selectedCcIndex = selectedCcIndex;
         }
 
@@ -194,20 +191,20 @@ public final class PremiumCcsfDto {
             this.amountOptions = amountOptions == null ? new ArrayList<Integer>() : amountOptions;
         }
 
-        public List<PlanDto> getCcPlanTabList() {
-            return ccPlanTabList;
+        public List<PlanDto> getCcd() {
+            return ccd;
         }
 
-        public void setCcPlanTabList(List<PlanDto> ccPlanTabList) {
-            this.ccPlanTabList = ccPlanTabList == null ? new ArrayList<PlanDto>() : ccPlanTabList;
+        public void setCcd(List<PlanDto> ccd) {
+            this.ccd = ccd == null ? new ArrayList<PlanDto>() : ccd;
         }
 
-        public PlanDto getSfPlan() {
-            return sfPlan;
+        public List<PlanDto> getSfd() {
+            return sfd;
         }
 
-        public void setSfPlan(PlanDto sfPlan) {
-            this.sfPlan = sfPlan;
+        public void setSfd(List<PlanDto> sfd) {
+            this.sfd = sfd == null ? new ArrayList<PlanDto>() : sfd;
         }
     }
 

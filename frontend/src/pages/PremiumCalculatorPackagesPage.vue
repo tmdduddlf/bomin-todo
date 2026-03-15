@@ -21,17 +21,17 @@
     <template v-else>
       <section class="premium-hero">
         <div class="premium-hero-copy">
-          <span class="premium-hero-label">{{ _.get(svc.board.current.tabCustomInfo, "summary.planName", "보험료 계산") }}</span>
+          <span class="premium-hero-label">{{ _.get(svc.view.activeTabCustomInfo, "summary.planName", "보험료 계산") }}</span>
           <strong class="premium-hero-amount">
-            {{ Number(_.get(svc.board.current.tabCustomInfo, "summary.monthlyPremium", 0)).toLocaleString("ko-KR") }}원
+            {{ Number(_.get(svc.view.activeTabCustomInfo, "summary.monthlyPremium", 0)).toLocaleString("ko-KR") }}원
           </strong>
           <span class="premium-hero-sub">
-            총 가입금액 {{ Number(_.get(svc.board.current.tabCustomInfo, "summary.totalJoinAmount", 0)).toLocaleString("ko-KR") }}만원
+            총 가입금액 {{ Number(_.get(svc.view.activeTabCustomInfo, "summary.totalJoinAmount", 0)).toLocaleString("ko-KR") }}만원
           </span>
         </div>
         <div class="premium-hero-aside">
-          <span>할인 반영 {{ Number(_.get(svc.board.current.tabCustomInfo, "summary.discountedPremium", 0)).toLocaleString("ko-KR") }}원</span>
-          <span>{{ _.get(svc.board.current.tabCustomInfo, "summary.assistText", "") }}</span>
+          <span>할인 반영 {{ Number(_.get(svc.view.activeTabCustomInfo, "summary.discountedPremium", 0)).toLocaleString("ko-KR") }}원</span>
+          <span>{{ _.get(svc.view.activeTabCustomInfo, "summary.assistText", "") }}</span>
         </div>
       </section>
 
@@ -66,12 +66,12 @@
           <span class="cc-card-badge">{{ ccCard.badge }}</span>
           <strong class="cc-card-code">{{ ccCard.badge }}</strong>
           <span class="cc-card-name">{{ ccCard.planName }}</span>
-          <span class="cc-card-premium">{{ ccCard.monthlyPremium.toLocaleString("ko-KR") }}원</span>
-          <span class="cc-card-amount">{{ ccCard.totalJoinAmount.toLocaleString("ko-KR") }}만원</span>
+          <span class="cc-card-premium">{{ ccCard.summaryText }}</span>
+          <span class="cc-card-amount">탭 복귀 시 해당 설계를 복원합니다.</span>
         </button>
       </section>
 
-      <PremiumCcsfTreatySectionList :tab-custom-info="svc.board.current.tabCustomInfo" />
+      <PremiumCcsfTreatySectionList :tab-custom-info="svc.view.activeTabCustomInfo" />
 
       <section class="premium-footer-note">
         <strong>현재 상태</strong>

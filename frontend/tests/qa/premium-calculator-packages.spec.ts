@@ -9,9 +9,11 @@ test("premium ccsf packages flow", async ({ page }) => {
 
   await page.getByRole("button", { name: /표준 균형형/ }).click();
   await expect(page.locator(".cc-card.is-selected")).toContainText("표준 균형형");
+  await expect(page.locator("select.treaty-select").first()).toHaveValue("1000");
 
   const firstSelect = page.locator("select.treaty-select").first();
   await firstSelect.selectOption("500");
+  await expect(firstSelect).toHaveValue("500");
 
   await expect(page.locator(".package-tab.is-active")).toContainText("셀프 패키지탭");
   await expect(page.locator(".cc-card")).toHaveCount(0);
@@ -19,6 +21,11 @@ test("premium ccsf packages flow", async ({ page }) => {
   await page.getByRole("button", { name: "추천 패키지탭" }).click();
   await expect(page.locator(".package-tab.is-active")).toContainText("추천 패키지탭");
   await expect(page.locator(".cc-card.is-selected")).toContainText("표준 균형형");
+  await expect(page.locator("select.treaty-select").first()).toHaveValue("1000");
+
+  await page.getByRole("button", { name: "셀프 패키지탭" }).click();
+  await expect(page.locator(".package-tab.is-active")).toContainText("셀프 패키지탭");
+  await expect(page.locator("select.treaty-select").first()).toHaveValue("500");
 
   const premiumText = await page.locator(".premium-hero-amount").textContent();
   const premiumNumber = Number((premiumText || "").replace(/[^\d]/g, ""));

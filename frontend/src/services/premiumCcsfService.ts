@@ -8,23 +8,15 @@ function createBoard(): Record<string, any> {
   return {
     ui: {
       activeTab: "cc",
-      selectedCcIndex: 0,
+      selectedCcIndex: null,
       loading: false,
       recalculating: false,
       errorMessage: "",
       lastSavedTimestamp: null,
     },
     ccPresetList: [],
-    ccPlanTabList: [],
-    sfPlan: null,
-    current: {
-      plan: null,
-      tabCustomInfo: {
-        summary: {},
-        packages: [],
-        sections: [],
-      },
-    },
+    ccd: [],
+    sfd: [],
     meta: {
       amountOptions: [0, 500, 1000, 1500, 2000],
       sectionMemory: {},
@@ -33,29 +25,6 @@ function createBoard(): Record<string, any> {
 }
 
 const board = reactive<Record<string, any>>(createBoard());
-
-const view = reactive({
-  get isCcTab() {
-    return _.get(board, "ui.activeTab") === "cc";
-  },
-  get packageCards() {
-    return _.map(_.get(board, "ccPlanTabList", []), (plan: Record<string, any>, index: number) => ({
-      ccIndex: index,
-      planName: _.get(plan, "planName", `추천 패키지 ${index + 1}`),
-      monthlyPremium: Number(_.get(plan, "premiumSummary.monthlyPremium", 0)),
-      totalJoinAmount: Number(_.get(plan, "premiumSummary.totalJoinAmount", 0)),
-      badge: _.get(board, ["ccPresetList", index, "badge"], "추천"),
-    }));
-  },
-});
-
-function replaceBoard(nextBoard: Record<string, any>) {
-  const fresh = createBoard();
-  Object.keys(board).forEach((key) => {
-    delete board[key];
-  });
-  Object.assign(board, fresh, _.cloneDeep(nextBoard || {}));
-}
 
 function buildCcPresetList() {
   return [
@@ -103,6 +72,14 @@ function buildCcPresetList() {
   ];
 }
 
+function replaceBoard(nextBoard: Record<string, any>) {
+  const fresh = createBoard();
+  Object.keys(board).forEach((key) => {
+    delete board[key];
+  });
+  Object.assign(board, fresh, _.cloneDeep(nextBoard || {}));
+}
+
 async function postJson(path: string, body: Record<string, any>) {
   const response = await fetch(buildApiUrl(path), {
     method: "POST",
@@ -117,16 +94,15 @@ async function postJson(path: string, body: Record<string, any>) {
   return await response.json();
 }
 
-function getPlanByActiveTab(tabKey?: string) {
-  const activeTab = tabKey || _.get(board, "ui.activeTab", "cc");
-  if (activeTab === "sf") {
-    return _.get(board, "sfPlan", null);
-  }
-  const index = Number(_.get(board, "ui.selectedCcIndex", 0));
-  return _.get(board, ["ccPlanTabList", index], null);
+function getTabKeyByMode(tabKey?: string) {
+  return tabKey === "sf" ? "sfd" : "ccd";
 }
 
-function decoratePlan(planLike: Record<string, any> | null) {
+function getPlanByTab(tabKey?: string) {
+  return _.get(board, [getTabKeyByMode(tabKey || _.get(board, "ui.activeTab", "cc")), 0], null);
+}
+
+function decoratePlan(planLike: Record<string, any> | null, tabKey?: string) {
   if (!planLike) {
     return {
       summary: {},
@@ -134,17 +110,12 @@ function decoratePlan(planLike: Record<string, any> | null) {
       sections: [],
     };
   }
+  const activeTab = tabKey || _.get(board, "ui.activeTab", "cc");
   const plan = _.cloneDeep(planLike);
   _.set(plan, "tabCustomInfo.packages", view.packageCards);
-  _.set(plan, "tabCustomInfo.summary.activeTab", _.get(board, "ui.activeTab"));
+  _.set(plan, "tabCustomInfo.summary.activeTab", activeTab);
   _.set(plan, "tabCustomInfo.summary.planName", _.get(plan, "planName", ""));
   return plan;
-}
-
-function syncCurrentPlan(planLike: Record<string, any> | null) {
-  const decorated = decoratePlan(planLike);
-  _.set(board, "current.plan", decorated);
-  _.set(board, "current.tabCustomInfo", _.get(decorated, "tabCustomInfo", { summary: {}, packages: [], sections: [] }));
 }
 
 function normalizePlanLocally(planLike: Record<string, any>) {
@@ -170,12 +141,10 @@ function normalizePlanLocally(planLike: Record<string, any>) {
 
   _.set(plan, "inputObj", inputObj);
 
-  const sections = _.get(plan, "tabCustomInfo.sections", []);
-  _.forEach(sections, (section: Record<string, any>) => {
+  _.forEach(_.get(plan, "tabCustomInfo.sections", []), (section: Record<string, any>) => {
     let hasPositive = false;
     _.forEach(_.get(section, "items", []), (item: Record<string, any>) => {
-      const cd = _.get(item, "cd");
-      const value = Number(_.get(inputObj, cd, 0));
+      const value = Number(_.get(inputObj, _.get(item, "cd"), 0));
       _.set(item, "value", value);
       if (value > 0) {
         hasPositive = true;
@@ -208,9 +177,7 @@ function getSourceSectionValues(sectionKey: string) {
   if (!_.isEmpty(memory)) {
     return memory;
   }
-  const selectedCcIndex = Number(_.get(board, "ui.selectedCcIndex", 0));
-  const sourcePlan = _.get(board, ["ccPlanTabList", selectedCcIndex], {});
-  const sourceSection = _.find(_.get(sourcePlan, "tabCustomInfo.sections", []), (section) => _.get(section, "sectionKey") === sectionKey);
+  const sourceSection = _.find(_.get(decoratePlan(_.get(board, ["ccd", 0], null), "cc"), "tabCustomInfo.sections", []), (section) => _.get(section, "sectionKey") === sectionKey);
   return _.reduce(
     _.get(sourceSection, "items", []),
     (result, item) => {
@@ -224,11 +191,36 @@ function getSourceSectionValues(sectionKey: string) {
   );
 }
 
+function getPresetSummaryText(preset: Record<string, any>) {
+  const generalCancer = Number(_.get(preset, "inputObj.treatyCd1", 0));
+  const majorCancer = Number(_.get(preset, "inputObj.treatyCd2", 0));
+  return `일반암 ${generalCancer} / 고액암 ${majorCancer}`;
+}
+
+const view = reactive({
+  get isCcTab() {
+    return _.get(board, "ui.activeTab") === "cc";
+  },
+  get activePlan() {
+    return decoratePlan(getPlanByTab(), _.get(board, "ui.activeTab", "cc"));
+  },
+  get activeTabCustomInfo() {
+    return _.get(view.activePlan, "tabCustomInfo", { summary: {}, packages: [], sections: [] });
+  },
+  get packageCards() {
+    return _.map(_.get(board, "ccPresetList", []), (preset: Record<string, any>, index: number) => ({
+      ccIndex: index,
+      planName: _.get(preset, "ccName", `추천 패키지 ${index + 1}`),
+      badge: _.get(preset, "badge", "추천"),
+      summaryText: getPresetSummaryText(preset),
+    }));
+  },
+});
+
 const tools = {
   getCurrentPlan() {
-    return _.get(board, "current.plan", null);
+    return getPlanByTab();
   },
-  syncCurrentPlan,
   async boot(routeQuery?: Record<string, any>) {
     _.set(board, "ui.loading", true);
     _.set(board, "ui.errorMessage", "");
@@ -245,26 +237,21 @@ const tools = {
       replaceBoard({
         ...createBoard(),
         ccPresetList: _.get(board, "ccPresetList", []),
-        ccPlanTabList: _.get(response, "ccPlanTabList", []),
-        sfPlan: _.get(response, "sfPlan", null),
+        ccd: _.get(response, "ccd", []),
+        sfd: _.get(response, "sfd", []),
         meta: {
           amountOptions: _.get(response, "amountOptions", [0, 500, 1000, 1500, 2000]),
           sectionMemory: {},
         },
         ui: {
           activeTab: _.get(response, "activeTab", "cc"),
-          selectedCcIndex: Number(_.get(response, "selectedCcIndex", 0)),
+          selectedCcIndex: _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : null,
           loading: false,
           recalculating: false,
           errorMessage: "",
           lastSavedTimestamp: null,
         },
-        current: {
-          plan: null,
-          tabCustomInfo: {},
-        },
       });
-      tools.syncCurrentPlan(getPlanByActiveTab());
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC/SF 화면을 불러오지 못했습니다.");
     } finally {
@@ -272,20 +259,29 @@ const tools = {
     }
   },
   async selectCcPlan(ccIndex: number) {
-    _.set(board, "ui.selectedCcIndex", ccIndex);
-    _.set(board, "ui.activeTab", "cc");
-    tools.syncCurrentPlan(_.get(board, ["ccPlanTabList", ccIndex], null));
+    if (_.get(board, "ui.selectedCcIndex") === ccIndex && _.get(board, "ui.activeTab") === "cc") {
+      _.set(board, "ui.activeTab", "cc");
+      return;
+    }
+    _.set(board, "ui.recalculating", true);
+    _.set(board, "ui.errorMessage", "");
     try {
-      await postJson("/api/premium-ccsf/cc/select", {
+      const response = await postJson("/api/premium-ccsf/cc/select", {
         selectedCcIndex: ccIndex,
+        ccPresetList: _.get(board, "ccPresetList", []),
       });
+      _.set(board, "ui.activeTab", _.get(response, "activeTab", "cc"));
+      _.set(board, "ui.selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : null);
+      _.set(board, "ccd", _.get(response, "ccd", []));
+      _.set(board, "sfd", _.get(response, "sfd", _.get(board, "sfd", [])));
     } catch (error) {
-      _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC 선택 저장에 실패했습니다.");
+      _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "CC 선택 계산에 실패했습니다.");
+    } finally {
+      _.set(board, "ui.recalculating", false);
     }
   },
   selectPackageTab(tabKey: string) {
     _.set(board, "ui.activeTab", tabKey === "sf" ? "sf" : "cc");
-    tools.syncCurrentPlan(getPlanByActiveTab(tabKey));
   },
   async changeTreatyAmount(sectionKey: string, treatyCd: string, nextAmount: number) {
     const plan = tools.getCurrentPlan();
@@ -295,7 +291,7 @@ const tools = {
     const nextPlan = _.cloneDeep(plan);
     _.set(nextPlan, ["inputObj", treatyCd], Number(nextAmount));
     _.set(board, "ui.activeTab", "sf");
-    tools.syncCurrentPlan(normalizePlanLocally(nextPlan));
+    _.set(board, "sfd", [normalizePlanLocally(nextPlan)]);
     await tools.recalculateSf();
   },
   async toggleSection(sectionKey: string, enabled: boolean) {
@@ -319,11 +315,11 @@ const tools = {
       });
     }
     _.set(board, "ui.activeTab", "sf");
-    tools.syncCurrentPlan(normalizePlanLocally(nextPlan));
+    _.set(board, "sfd", [normalizePlanLocally(nextPlan)]);
     await tools.recalculateSf();
   },
   async recalculateSf() {
-    const currentPlan = tools.getCurrentPlan();
+    const currentPlan = _.get(board, ["sfd", 0], null) || tools.getCurrentPlan();
     if (!currentPlan) {
       return;
     }
@@ -331,15 +327,14 @@ const tools = {
     _.set(board, "ui.errorMessage", "");
     try {
       const response = await postJson("/api/premium-ccsf/sf/recalculate", {
-        sourceCcIndex: Number(_.get(board, "ui.selectedCcIndex", 0)),
+        sourceCcIndex: _.get(board, "ui.selectedCcIndex"),
         inputObj: _.get(currentPlan, "inputObj", {}),
         ccPresetList: _.get(board, "ccPresetList", []),
       });
       _.set(board, "ui.activeTab", "sf");
-      _.set(board, "ui.selectedCcIndex", Number(_.get(response, "selectedCcIndex", 0)));
+      _.set(board, "ui.selectedCcIndex", _.isNumber(_.get(response, "selectedCcIndex")) ? Number(_.get(response, "selectedCcIndex")) : _.get(board, "ui.selectedCcIndex", null));
       _.set(board, "ui.lastSavedTimestamp", Number(_.get(response, "savedTimestamp", 0)));
-      _.set(board, "sfPlan", _.get(response, "sfPlan", null));
-      tools.syncCurrentPlan(_.get(board, "sfPlan", null));
+      _.set(board, "sfd", _.get(response, "sfd", []));
     } catch (error) {
       _.set(board, "ui.errorMessage", error instanceof Error ? error.message : "SF 재계산에 실패했습니다.");
     } finally {

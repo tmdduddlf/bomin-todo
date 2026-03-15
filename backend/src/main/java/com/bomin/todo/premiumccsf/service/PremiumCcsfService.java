@@ -6,7 +6,6 @@ import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.BootRequestDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.CcPresetDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.PlanDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SelectCcRequestDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SelectCcResponseDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SfRecalculateRequestDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SfRecalculateResponseDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SnapshotRowDto;
@@ -49,7 +48,7 @@ public class PremiumCcsfService {
     public BoardStateDto boot(BootRequestDto request, HttpSession session) {
         Long timestamp = request == null ? null : request.getTimestamp();
         if (timestamp != null && timestamp > 0) {
-            BoardStateDto restored = loadSnapshotBoard(timestamp);
+            BoardStateDto restored = sanitizeBoard(loadSnapshotBoard(timestamp));
             saveSessionBoard(session, restored);
             return restored;
         }
@@ -60,33 +59,39 @@ public class PremiumCcsfService {
         return freshBoard;
     }
 
-    public SelectCcResponseDto selectCc(SelectCcRequestDto request, HttpSession session) {
-        BoardStateDto board = loadSessionBoard(session);
-        int ccPlanSize = board == null ? 0 : board.getCcPlanTabList().size();
-        int selectedIndex = normalizeIndex(request == null ? null : request.getSelectedCcIndex(), ccPlanSize);
-
-        if (board != null) {
-            board.setSelectedCcIndex(selectedIndex);
-            saveSessionBoard(session, board);
-        }
-
-        SelectCcResponseDto response = new SelectCcResponseDto();
-        response.setSelectedCcIndex(selectedIndex);
-        return response;
-    }
-
-    public SfRecalculateResponseDto recalculateSf(SfRecalculateRequestDto request, HttpSession session) {
+    public BoardStateDto selectCc(SelectCcRequestDto request, HttpSession session) {
         List<CcPresetDto> ccPresetList = normalizeCcPresetList(request == null ? null : request.getCcPresetList());
-        BoardStateDto board = loadSessionBoard(session);
+        BoardStateDto board = sanitizeBoard(loadSessionBoard(session));
         if (board == null) {
             board = createFreshBoard(ccPresetList);
         }
 
-        int selectedIndex = normalizeIndex(request == null ? null : request.getSourceCcIndex(), board.getCcPlanTabList().size());
+        Integer selectedIndex = normalizeIndex(request == null ? null : request.getSelectedCcIndex(), ccPresetList.size());
+        if (selectedIndex == null) {
+            saveSessionBoard(session, board);
+            return board;
+        }
+
+        CcPresetDto preset = ccPresetList.get(selectedIndex);
+        String planName = preset.getCcName() == null || preset.getCcName().trim().isEmpty() ? "추천 패키지 " + (selectedIndex + 1) : preset.getCcName().trim();
+        String planKey = preset.getCcCode() == null || preset.getCcCode().trim().isEmpty() ? "cc-" + selectedIndex : preset.getCcCode().trim();
+        board.setActiveTab("cc");
         board.setSelectedCcIndex(selectedIndex);
+        board.setCcd(singletonPlanList(buildPlan("cc", planKey, planName, preset.getInputObj())));
+        saveSessionBoard(session, board);
+        return board;
+    }
+
+    public SfRecalculateResponseDto recalculateSf(SfRecalculateRequestDto request, HttpSession session) {
+        List<CcPresetDto> ccPresetList = normalizeCcPresetList(request == null ? null : request.getCcPresetList());
+        BoardStateDto board = sanitizeBoard(loadSessionBoard(session));
+        if (board == null) {
+            board = createFreshBoard(ccPresetList);
+        }
+
         board.setActiveTab("sf");
         board.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
-        board.setSfPlan(buildPlan("sf", "sf-custom", "셀프 패키지", request == null ? null : request.getInputObj()));
+        board.setSfd(singletonPlanList(buildPlan("sf", "sf-custom", "셀프 패키지", request == null ? null : request.getInputObj())));
 
         long savedTimestamp = System.currentTimeMillis();
         saveSessionBoard(session, board);
@@ -95,7 +100,7 @@ public class PremiumCcsfService {
         SfRecalculateResponseDto response = new SfRecalculateResponseDto();
         response.setActiveTab(board.getActiveTab());
         response.setSelectedCcIndex(board.getSelectedCcIndex());
-        response.setSfPlan(board.getSfPlan());
+        response.setSfd(board.getSfd());
         response.setSavedTimestamp(savedTimestamp);
         return response;
     }
@@ -103,20 +108,20 @@ public class PremiumCcsfService {
     private BoardStateDto createFreshBoard(List<CcPresetDto> ccPresetList) {
         BoardStateDto board = new BoardStateDto();
         board.setActiveTab("cc");
-        board.setSelectedCcIndex(0);
         board.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
 
-        List<PlanDto> ccPlans = new ArrayList<PlanDto>();
-        for (int index = 0; index < ccPresetList.size(); index++) {
-            CcPresetDto preset = ccPresetList.get(index);
-            String planName = preset.getCcName() == null || preset.getCcName().trim().isEmpty() ? "추천 패키지 " + (index + 1) : preset.getCcName().trim();
-            String planKey = preset.getCcCode() == null || preset.getCcCode().trim().isEmpty() ? "cc-" + index : preset.getCcCode().trim();
-            ccPlans.add(buildPlan("cc", planKey, planName, preset.getInputObj()));
+        PlanDto defaultCcPlan = buildPlan("cc", "cc-default", "기본 설계", null);
+        Integer selectedCcIndex = findMatchingPresetIndex(defaultCcPlan.getInputObj(), ccPresetList);
+        if (selectedCcIndex != null) {
+            CcPresetDto matchedPreset = ccPresetList.get(selectedCcIndex);
+            String matchedPlanName = matchedPreset.getCcName() == null || matchedPreset.getCcName().trim().isEmpty() ? "추천 패키지 " + (selectedCcIndex + 1) : matchedPreset.getCcName().trim();
+            String matchedPlanKey = matchedPreset.getCcCode() == null || matchedPreset.getCcCode().trim().isEmpty() ? "cc-" + selectedCcIndex : matchedPreset.getCcCode().trim();
+            defaultCcPlan = buildPlan("cc", matchedPlanKey, matchedPlanName, matchedPreset.getInputObj());
         }
-        board.setCcPlanTabList(ccPlans);
 
-        Map<String, Object> defaultSfInput = ccPlans.isEmpty() ? new LinkedHashMap<String, Object>() : ccPlans.get(0).getInputObj();
-        board.setSfPlan(buildPlan("sf", "sf-default", "셀프 패키지", defaultSfInput));
+        board.setSelectedCcIndex(selectedCcIndex);
+        board.setCcd(singletonPlanList(defaultCcPlan));
+        board.setSfd(singletonPlanList(buildPlan("sf", "sf-default", "셀프 패키지", defaultCcPlan.getInputObj())));
         return board;
     }
 
@@ -315,6 +320,17 @@ public class PremiumCcsfService {
         return presets;
     }
 
+    private Integer findMatchingPresetIndex(Map<String, Object> inputObj, List<CcPresetDto> ccPresetList) {
+        Map<String, Integer> normalizedInput = normalizeInputObj(inputObj);
+        for (int index = 0; index < ccPresetList.size(); index++) {
+            CcPresetDto preset = ccPresetList.get(index);
+            if (normalizeInputObj(preset.getInputObj()).equals(normalizedInput)) {
+                return index;
+            }
+        }
+        return null;
+    }
+
     private CcPresetDto createFallbackPreset(String ccCode, String ccName, int cancerAmount, int assistAmount, int brainAmount) {
         CcPresetDto preset = new CcPresetDto();
         preset.setCcCode(ccCode);
@@ -336,7 +352,7 @@ public class PremiumCcsfService {
             return null;
         }
         try {
-            return objectMapper.readValue(json, BoardStateDto.class);
+            return sanitizeBoard(objectMapper.readValue(json, BoardStateDto.class));
         } catch (Exception ignored) {
             return null;
         }
@@ -356,7 +372,7 @@ public class PremiumCcsfService {
             throw new IllegalArgumentException("해당 timestamp 상태를 찾을 수 없습니다.");
         }
         try {
-            return objectMapper.readValue(snapshot.getPayloadJson(), BoardStateDto.class);
+            return sanitizeBoard(objectMapper.readValue(snapshot.getPayloadJson(), BoardStateDto.class));
         } catch (Exception e) {
             throw new IllegalArgumentException("CC/SF snapshot 복원에 실패했습니다.", e);
         }
@@ -373,12 +389,36 @@ public class PremiumCcsfService {
         }
     }
 
-    private int normalizeIndex(Integer candidate, int size) {
-        if (size <= 0) {
-            return 0;
+    private BoardStateDto sanitizeBoard(BoardStateDto board) {
+        if (board == null) {
+            return null;
         }
-        if (candidate == null || candidate < 0) {
-            return 0;
+        board.setActiveTab("sf".equals(board.getActiveTab()) ? "sf" : "cc");
+        board.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
+        board.setCcd(sanitizePlanList(board.getCcd()));
+        board.setSfd(sanitizePlanList(board.getSfd()));
+        board.setSelectedCcIndex(normalizeIndex(board.getSelectedCcIndex(), 3));
+        return board;
+    }
+
+    private List<PlanDto> sanitizePlanList(List<PlanDto> source) {
+        if (source == null || source.isEmpty()) {
+            return new ArrayList<PlanDto>();
+        }
+        return singletonPlanList(source.get(0));
+    }
+
+    private List<PlanDto> singletonPlanList(PlanDto plan) {
+        List<PlanDto> list = new ArrayList<PlanDto>();
+        if (plan != null) {
+            list.add(plan);
+        }
+        return list;
+    }
+
+    private Integer normalizeIndex(Integer candidate, int size) {
+        if (size <= 0 || candidate == null || candidate < 0) {
+            return null;
         }
         if (candidate >= size) {
             return size - 1;

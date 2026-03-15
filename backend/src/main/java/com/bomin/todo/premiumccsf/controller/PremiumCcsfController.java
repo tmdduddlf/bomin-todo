@@ -3,7 +3,6 @@ package com.bomin.todo.premiumccsf.controller;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.BoardStateDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.BootRequestDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SelectCcRequestDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SelectCcResponseDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SfRecalculateRequestDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SfRecalculateResponseDto;
 import com.bomin.todo.premiumccsf.service.PremiumCcsfService;
@@ -28,7 +27,7 @@ public class PremiumCcsfController {
     }
 
     @PostMapping("/cc/select")
-    public SelectCcResponseDto selectCc(@RequestBody(required = false) SelectCcRequestDto request, HttpSession session) {
+    public BoardStateDto selectCc(@RequestBody(required = false) SelectCcRequestDto request, HttpSession session) {
         return premiumCcsfService.selectCc(request, session);
     }
 
