@@ -28,9 +28,9 @@
 - 신규 CC/SF 보험료 패키지 화면(`/premium-calculator-packages`)은 기존 premiumcalc와 완전히 분리된 신규 API와 신규 계산 로직만 사용한다.
 - 신규 CC/SF 화면은 추천 탭(`cc`)과 셀프 탭(`sf`)을 제공하고, 현재 화면 원천 계산결과는 `planTabList[0]`, 추천탭 복원용 결과는 `ccd[0]`, 셀프탭 복원용 결과는 `sfd[0]`으로 관리한다.
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일하고, 공통 가입금액 선택지는 `0/500/1000/1500/2000`만 허용한다.
-- 신규 CC/SF 백엔드는 `POST /api/premium-ccsf/boot`, `POST /api/premium-ccsf/cc/select`, `POST /api/premium-ccsf/sf/recalculate` 3개 엔드포인트를 제공한다.
-- 신규 CC/SF 화면은 일반 새로고침 시 서버 기본 설계 1건으로 다시 계산하고, `timestamp`가 있을 때만 신규 snapshot 저장 구조로 복원한다.
-- 추천 카드 클릭 시에는 해당 preset 입력으로 다시 계산해 `ccd[0]`을 갱신하고, 수동 변경 시에는 `sfd[0]`만 갱신한다.
+- 신규 CC/SF 백엔드는 `POST /api/premium-ccsf/calculate` 단일 엔드포인트를 제공하며, `planType(template|compound|single)` + `treatyRequestList([{id, joinAmount}])`로 동일 계산 API를 호출한다.
+- 신규 CC/SF 화면은 일반 새로고침 시 `planType=template`, `timestamp` 공유 진입 시 `planType=compound`, 화면 수정 후 재계산 시 `planType=single`으로 계산한다.
+- 계산 응답의 `inputObj.selectedPackageTab`, `inputObj.selectedCcIndex`를 기준으로 `synchronize`가 `planTabList[0]`, `ccd[0]`, `sfd[0]`, `tabCustomInfo`를 함께 동기화한다.
 - 실제 화면 렌더링은 서버 원천 데이터 `planTabList[0]`를 가공한 반응형 `tabCustomInfo`를 사용한다.
 - 로컬 확인용 개발 서버는 `scripts/local-dev.sh`로 기동하며, 프론트 5175 / 백엔드 8085 기준으로 최신 소스를 반영해 재기동할 수 있어야 한다.
 - 수동 무한매수 보조 화면 기능(3개 주문 표시)을 유지하면서 계산/검증/주문생성 로직을 리팩토링한다.
@@ -74,9 +74,7 @@
   - `POST /api/uw-sim/run-burden`
   - `POST /api/premium-calculator/calculate`
   - `GET /api/premium-calculator/calculate/by-input?timestamp={ts}`
-  - `POST /api/premium-ccsf/boot`
-  - `POST /api/premium-ccsf/cc/select`
-  - `POST /api/premium-ccsf/sf/recalculate`
+  - `POST /api/premium-ccsf/calculate`
 - 프론트
   - Pinia store: 입력값, 계산결과, 에러/경고 상태
   - 화면 컴포넌트: 입력 폼, 요약, 주문 리스트

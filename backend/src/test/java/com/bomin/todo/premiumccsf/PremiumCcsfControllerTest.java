@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -36,102 +35,79 @@ class PremiumCcsfControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    void bootsSelectsAndRestoresCcsfBoard() throws Exception {
-        Map<String, Object> bootRequest = Map.of(
-                "ccPresetList", List.of(
-                        ccPreset("cc-0", "암 든든형", Map.of("treatyCd1", 500, "treatyCd2", 500, "treatyCd3", 500, "treatyCd4", 1000)),
-                        ccPreset("cc-1", "표준 균형형", Map.of("treatyCd1", 1000, "treatyCd2", 1000, "treatyCd3", 1000, "treatyCd4", 1500)),
-                        ccPreset("cc-2", "집중 보장형", Map.of("treatyCd1", 1500, "treatyCd2", 1500, "treatyCd3", 1500, "treatyCd4", 2000))
-                )
-        );
-
-        MvcResult bootResult = mockMvc.perform(post("/api/premium-ccsf/boot")
+    void calculatesTemplateSingleAndCompoundFlow() throws Exception {
+        MvcResult templateResult = mockMvc.perform(post("/api/premium-ccsf/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(bootRequest)))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "planType", "template",
+                                "selectedPackageTab", "cc"
+                        ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activeTab").value("cc"))
                 .andExpect(jsonPath("$.amountOptions[0]").value(0))
                 .andExpect(jsonPath("$.amountOptions[4]").value(2000))
-                .andExpect(jsonPath("$.ccd.length()").value(1))
-                .andExpect(jsonPath("$.sfd.length()").value(1))
-                .andExpect(jsonPath("$.ccd[0].planType").value("cc"))
-                .andExpect(jsonPath("$.sfd[0].planType").value("sf"))
-                .andExpect(jsonPath("$.ccd[0].treatyList").isArray())
-                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1500))
-                .andExpect(jsonPath("$.selectedCcIndex").isEmpty())
+                .andExpect(jsonPath("$.planTabList.length()").value(1))
+                .andExpect(jsonPath("$.planTabList[0].planType").value("template"))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.selectedPackageTab").value("cc"))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.selectedCcIndex").isEmpty())
+                .andExpect(jsonPath("$.planTabList[0].treatyList[0].joinAmount").value(1500))
                 .andReturn();
-        MockHttpSession session = (MockHttpSession) bootResult.getRequest().getSession(false);
 
-        mockMvc.perform(post("/api/premium-ccsf/cc/select")
-                        .session(session)
+        MvcResult singleResult = mockMvc.perform(post("/api/premium-ccsf/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
+                                "planType", "single",
+                                "selectedPackageTab", "sf",
                                 "selectedCcIndex", 1,
-                                "ccPresetList", bootRequest.get("ccPresetList")
+                                "treatyRequestList", List.of(
+                                        treaty("treatyCd1", 5_000_000L),
+                                        treaty("treatyCd2", 10_000_000L),
+                                        treaty("treatyCd3", 15_000_000L),
+                                        treaty("treatyCd4", 20_000_000L),
+                                        treaty("treatyCd5", 15_000_000L)
+                                )
                         ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activeTab").value("cc"))
-                .andExpect(jsonPath("$.selectedCcIndex").value(1))
-                .andExpect(jsonPath("$.ccd.length()").value(1))
-                .andExpect(jsonPath("$.ccd[0].planName").value("표준 균형형"))
-                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1000))
-                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd2").value(1000))
-                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd3").value(1000))
-                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd1").value(1500));
-
-        MvcResult sfResult = mockMvc.perform(post("/api/premium-ccsf/sf/recalculate")
-                        .session(session)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of(
-                                "sourceCcIndex", 1,
-                                "inputObj", Map.of("treatyCd1", 500, "treatyCd2", 0, "treatyCd4", 2000),
-                                "ccPresetList", bootRequest.get("ccPresetList")
-                        ))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activeTab").value("sf"))
-                .andExpect(jsonPath("$.selectedCcIndex").value(1))
-                .andExpect(jsonPath("$.sfd.length()").value(1))
-                .andExpect(jsonPath("$.sfd[0].planType").value("sf"))
-                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd1").value(500))
-                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd4").value(2000))
+                .andExpect(jsonPath("$.planTabList.length()").value(1))
+                .andExpect(jsonPath("$.planTabList[0].planType").value("single"))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.selectedPackageTab").value("sf"))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.selectedCcIndex").value(1))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd1").value(500))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd2").value(1000))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd3").value(1500))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd4").value(2000))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd5").value(1500))
                 .andExpect(jsonPath("$.savedTimestamp").isNumber())
                 .andReturn();
 
-        JsonNode sfNode = objectMapper.readTree(sfResult.getResponse().getContentAsString());
-        long savedTimestamp = sfNode.path("savedTimestamp").asLong();
+        JsonNode singleNode = objectMapper.readTree(singleResult.getResponse().getContentAsString());
+        long savedTimestamp = singleNode.path("savedTimestamp").asLong();
+        int singleMonthlyPremium = singleNode.path("planTabList").path(0).path("premiumSummary").path("monthlyPremium").asInt();
 
-        mockMvc.perform(post("/api/premium-ccsf/boot")
-                        .session(session)
+        MvcResult compoundResult = mockMvc.perform(post("/api/premium-ccsf/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "timestamp", savedTimestamp,
-                                "ccPresetList", bootRequest.get("ccPresetList")
+                                "planType", "compound",
+                                "timestamp", savedTimestamp
                         ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activeTab").value("sf"))
-                .andExpect(jsonPath("$.selectedCcIndex").value(1))
-                .andExpect(jsonPath("$.amountOptions[0]").value(0))
-                .andExpect(jsonPath("$.amountOptions[4]").value(2000))
-                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd4").value(2000))
-                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1000));
+                .andExpect(jsonPath("$.planTabList.length()").value(1))
+                .andExpect(jsonPath("$.planTabList[0].planType").value("compound"))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.selectedPackageTab").value("sf"))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.selectedCcIndex").value(1))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd1").value(500))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd4").value(2000))
+                .andExpect(jsonPath("$.planTabList[0].inputObj.treatyCd5").value(1500))
+                .andReturn();
 
-        mockMvc.perform(post("/api/premium-ccsf/boot")
-                        .session(session)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(bootRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activeTab").value("cc"))
-                .andExpect(jsonPath("$.selectedCcIndex").isEmpty())
-                .andExpect(jsonPath("$.ccd[0].inputObj.treatyCd1").value(1500))
-                .andExpect(jsonPath("$.sfd[0].inputObj.treatyCd1").value(1500));
+        JsonNode compoundNode = objectMapper.readTree(compoundResult.getResponse().getContentAsString());
+        org.junit.jupiter.api.Assertions.assertEquals(singleMonthlyPremium,
+                compoundNode.path("planTabList").path(0).path("premiumSummary").path("monthlyPremium").asInt());
     }
 
-    private Map<String, Object> ccPreset(String ccCode, String ccName, Map<String, Object> inputObj) {
+    private Map<String, Object> treaty(String id, Long joinAmount) {
         return Map.of(
-                "ccCode", ccCode,
-                "ccName", ccName,
-                "badge", "추천",
-                "inputObj", inputObj
+                "id", id,
+                "joinAmount", joinAmount
         );
     }
 }

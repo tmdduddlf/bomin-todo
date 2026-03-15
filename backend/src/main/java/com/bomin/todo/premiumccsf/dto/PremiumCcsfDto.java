@@ -10,9 +10,20 @@ public final class PremiumCcsfDto {
     private PremiumCcsfDto() {
     }
 
-    public static class BootRequestDto {
+    public static class CalculateRequestDto {
+        private String planType;
         private Long timestamp;
-        private List<CcPresetDto> ccPresetList = new ArrayList<CcPresetDto>();
+        private String selectedPackageTab;
+        private Integer selectedCcIndex;
+        private List<TreatyRequestDto> treatyRequestList = new ArrayList<TreatyRequestDto>();
+
+        public String getPlanType() {
+            return planType;
+        }
+
+        public void setPlanType(String planType) {
+            this.planType = planType;
+        }
 
         public Long getTimestamp() {
             return timestamp;
@@ -22,117 +33,12 @@ public final class PremiumCcsfDto {
             this.timestamp = timestamp;
         }
 
-        public List<CcPresetDto> getCcPresetList() {
-            return ccPresetList;
+        public String getSelectedPackageTab() {
+            return selectedPackageTab;
         }
 
-        public void setCcPresetList(List<CcPresetDto> ccPresetList) {
-            this.ccPresetList = ccPresetList == null ? new ArrayList<CcPresetDto>() : ccPresetList;
-        }
-    }
-
-    public static class CcPresetDto {
-        private String ccCode;
-        private String ccName;
-        private String badge;
-        private Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
-
-        public String getCcCode() {
-            return ccCode;
-        }
-
-        public void setCcCode(String ccCode) {
-            this.ccCode = ccCode;
-        }
-
-        public String getCcName() {
-            return ccName;
-        }
-
-        public void setCcName(String ccName) {
-            this.ccName = ccName;
-        }
-
-        public String getBadge() {
-            return badge;
-        }
-
-        public void setBadge(String badge) {
-            this.badge = badge;
-        }
-
-        public Map<String, Object> getInputObj() {
-            return inputObj;
-        }
-
-        public void setInputObj(Map<String, Object> inputObj) {
-            this.inputObj = inputObj == null ? new LinkedHashMap<String, Object>() : inputObj;
-        }
-    }
-
-    public static class SelectCcRequestDto {
-        private Integer selectedCcIndex;
-        private List<CcPresetDto> ccPresetList = new ArrayList<CcPresetDto>();
-
-        public Integer getSelectedCcIndex() {
-            return selectedCcIndex;
-        }
-
-        public void setSelectedCcIndex(Integer selectedCcIndex) {
-            this.selectedCcIndex = selectedCcIndex;
-        }
-
-        public List<CcPresetDto> getCcPresetList() {
-            return ccPresetList;
-        }
-
-        public void setCcPresetList(List<CcPresetDto> ccPresetList) {
-            this.ccPresetList = ccPresetList == null ? new ArrayList<CcPresetDto>() : ccPresetList;
-        }
-    }
-
-    public static class SfRecalculateRequestDto {
-        private Integer sourceCcIndex;
-        private Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
-        private List<CcPresetDto> ccPresetList = new ArrayList<CcPresetDto>();
-
-        public Integer getSourceCcIndex() {
-            return sourceCcIndex;
-        }
-
-        public void setSourceCcIndex(Integer sourceCcIndex) {
-            this.sourceCcIndex = sourceCcIndex;
-        }
-
-        public Map<String, Object> getInputObj() {
-            return inputObj;
-        }
-
-        public void setInputObj(Map<String, Object> inputObj) {
-            this.inputObj = inputObj == null ? new LinkedHashMap<String, Object>() : inputObj;
-        }
-
-        public List<CcPresetDto> getCcPresetList() {
-            return ccPresetList;
-        }
-
-        public void setCcPresetList(List<CcPresetDto> ccPresetList) {
-            this.ccPresetList = ccPresetList == null ? new ArrayList<CcPresetDto>() : ccPresetList;
-        }
-    }
-
-    public static class SfRecalculateResponseDto {
-        private String activeTab;
-        private Integer selectedCcIndex;
-        private List<PlanDto> sfd = new ArrayList<PlanDto>();
-        private long savedTimestamp;
-
-        public String getActiveTab() {
-            return activeTab;
-        }
-
-        public void setActiveTab(String activeTab) {
-            this.activeTab = activeTab;
+        public void setSelectedPackageTab(String selectedPackageTab) {
+            this.selectedPackageTab = selectedPackageTab;
         }
 
         public Integer getSelectedCcIndex() {
@@ -143,45 +49,40 @@ public final class PremiumCcsfDto {
             this.selectedCcIndex = selectedCcIndex;
         }
 
-        public List<PlanDto> getSfd() {
-            return sfd;
+        public List<TreatyRequestDto> getTreatyRequestList() {
+            return treatyRequestList;
         }
 
-        public void setSfd(List<PlanDto> sfd) {
-            this.sfd = sfd == null ? new ArrayList<PlanDto>() : sfd;
-        }
-
-        public long getSavedTimestamp() {
-            return savedTimestamp;
-        }
-
-        public void setSavedTimestamp(long savedTimestamp) {
-            this.savedTimestamp = savedTimestamp;
+        public void setTreatyRequestList(List<TreatyRequestDto> treatyRequestList) {
+            this.treatyRequestList = treatyRequestList == null ? new ArrayList<TreatyRequestDto>() : treatyRequestList;
         }
     }
 
-    public static class BoardStateDto {
-        private String activeTab;
-        private Integer selectedCcIndex;
+    public static class TreatyRequestDto {
+        private String id;
+        private Long joinAmount;
+
+        public String getId() {
+            return id;
+        }
+
+        public void setId(String id) {
+            this.id = id;
+        }
+
+        public Long getJoinAmount() {
+            return joinAmount;
+        }
+
+        public void setJoinAmount(Long joinAmount) {
+            this.joinAmount = joinAmount;
+        }
+    }
+
+    public static class CalculateResponseDto {
         private List<Integer> amountOptions = new ArrayList<Integer>();
-        private List<PlanDto> ccd = new ArrayList<PlanDto>();
-        private List<PlanDto> sfd = new ArrayList<PlanDto>();
-
-        public String getActiveTab() {
-            return activeTab;
-        }
-
-        public void setActiveTab(String activeTab) {
-            this.activeTab = activeTab;
-        }
-
-        public Integer getSelectedCcIndex() {
-            return selectedCcIndex;
-        }
-
-        public void setSelectedCcIndex(Integer selectedCcIndex) {
-            this.selectedCcIndex = selectedCcIndex;
-        }
+        private List<PlanDto> planTabList = new ArrayList<PlanDto>();
+        private Long savedTimestamp;
 
         public List<Integer> getAmountOptions() {
             return amountOptions;
@@ -191,20 +92,20 @@ public final class PremiumCcsfDto {
             this.amountOptions = amountOptions == null ? new ArrayList<Integer>() : amountOptions;
         }
 
-        public List<PlanDto> getCcd() {
-            return ccd;
+        public List<PlanDto> getPlanTabList() {
+            return planTabList;
         }
 
-        public void setCcd(List<PlanDto> ccd) {
-            this.ccd = ccd == null ? new ArrayList<PlanDto>() : ccd;
+        public void setPlanTabList(List<PlanDto> planTabList) {
+            this.planTabList = planTabList == null ? new ArrayList<PlanDto>() : planTabList;
         }
 
-        public List<PlanDto> getSfd() {
-            return sfd;
+        public Long getSavedTimestamp() {
+            return savedTimestamp;
         }
 
-        public void setSfd(List<PlanDto> sfd) {
-            this.sfd = sfd == null ? new ArrayList<PlanDto>() : sfd;
+        public void setSavedTimestamp(Long savedTimestamp) {
+            this.savedTimestamp = savedTimestamp;
         }
     }
 

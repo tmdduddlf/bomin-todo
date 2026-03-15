@@ -1,18 +1,15 @@
 package com.bomin.todo.premiumccsf.service;
 
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.BoardStateDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.BootRequestDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.CcPresetDto;
+import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.CalculateRequestDto;
+import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.CalculateResponseDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.PlanDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SelectCcRequestDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SfRecalculateRequestDto;
-import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SfRecalculateResponseDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.SnapshotRowDto;
 import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.TreatyDto;
+import com.bomin.todo.premiumccsf.dto.PremiumCcsfDto.TreatyRequestDto;
 import com.bomin.todo.premiumccsf.mapper.PremiumCcsfSnapshotMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,7 +21,6 @@ import java.util.Map;
 
 @Service
 public class PremiumCcsfService {
-    private static final String SESSION_KEY = "premiumCcsfBoard";
     private static final List<Integer> AMOUNT_OPTIONS = Arrays.asList(0, 500, 1000, 1500, 2000);
     private static final List<TreatySeed> TREATY_SEEDS = Arrays.asList(
             new TreatySeed("treatyCd1", "generalCancer", "암", "일반암 진단", 1500, null),
@@ -45,100 +41,73 @@ public class PremiumCcsfService {
         this.objectMapper = objectMapper;
     }
 
-    public BoardStateDto boot(BootRequestDto request, HttpSession session) {
-        Long timestamp = request == null ? null : request.getTimestamp();
-        if (timestamp != null && timestamp > 0) {
-            BoardStateDto restored = sanitizeBoard(loadSnapshotBoard(timestamp));
-            saveSessionBoard(session, restored);
-            return restored;
+    public CalculateResponseDto calculate(CalculateRequestDto request) {
+        CalculateRequestDto safeRequest = request == null ? new CalculateRequestDto() : request;
+        String calculationPlanType = normalizePlanType(safeRequest.getPlanType());
+        Map<String, Object> requestInput = switch (calculationPlanType) {
+            case "compound" -> resolveCompoundInput(safeRequest);
+            case "single" -> toRequestInputMap(safeRequest.getTreatyRequestList());
+            default -> buildDefaultInputObj();
+        };
+        String selectedPackageTab = normalizeSelectedPackageTab(
+                safeRequest.getSelectedPackageTab() == null ? requestInput.get("selectedPackageTab") : safeRequest.getSelectedPackageTab()
+        );
+        Integer selectedCcIndex = safeRequest.getSelectedCcIndex() != null
+                ? normalizeSelectedCcIndex(safeRequest.getSelectedCcIndex())
+                : normalizeSelectedCcIndex(requestInput.get("selectedCcIndex"));
+
+        Map<String, Object> taggedInput = new LinkedHashMap<String, Object>(requestInput);
+        taggedInput.put("selectedPackageTab", selectedPackageTab);
+        taggedInput.put("selectedCcIndex", selectedCcIndex);
+
+        PlanDto plan = buildPlan(
+                calculationPlanType,
+                buildPlanKey(selectedPackageTab, selectedCcIndex),
+                buildPlanName(selectedPackageTab, selectedCcIndex),
+                taggedInput
+        );
+
+        CalculateResponseDto response = new CalculateResponseDto();
+        response.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
+        response.setPlanTabList(singletonPlanList(plan));
+
+        if ("single".equals(calculationPlanType)) {
+            long savedTimestamp = System.currentTimeMillis();
+            saveSnapshotPlan(plan, savedTimestamp);
+            response.setSavedTimestamp(savedTimestamp);
         }
 
-        List<CcPresetDto> ccPresetList = normalizeCcPresetList(request == null ? null : request.getCcPresetList());
-        BoardStateDto freshBoard = createFreshBoard(ccPresetList);
-        saveSessionBoard(session, freshBoard);
-        return freshBoard;
-    }
-
-    public BoardStateDto selectCc(SelectCcRequestDto request, HttpSession session) {
-        List<CcPresetDto> ccPresetList = normalizeCcPresetList(request == null ? null : request.getCcPresetList());
-        BoardStateDto board = sanitizeBoard(loadSessionBoard(session));
-        if (board == null) {
-            board = createFreshBoard(ccPresetList);
-        }
-
-        Integer selectedIndex = normalizeIndex(request == null ? null : request.getSelectedCcIndex(), ccPresetList.size());
-        if (selectedIndex == null) {
-            saveSessionBoard(session, board);
-            return board;
-        }
-
-        CcPresetDto preset = ccPresetList.get(selectedIndex);
-        String planName = preset.getCcName() == null || preset.getCcName().trim().isEmpty() ? "추천 패키지 " + (selectedIndex + 1) : preset.getCcName().trim();
-        String planKey = preset.getCcCode() == null || preset.getCcCode().trim().isEmpty() ? "cc-" + selectedIndex : preset.getCcCode().trim();
-        board.setActiveTab("cc");
-        board.setSelectedCcIndex(selectedIndex);
-        board.setCcd(singletonPlanList(buildPlan("cc", planKey, planName, preset.getInputObj())));
-        saveSessionBoard(session, board);
-        return board;
-    }
-
-    public SfRecalculateResponseDto recalculateSf(SfRecalculateRequestDto request, HttpSession session) {
-        List<CcPresetDto> ccPresetList = normalizeCcPresetList(request == null ? null : request.getCcPresetList());
-        BoardStateDto board = sanitizeBoard(loadSessionBoard(session));
-        if (board == null) {
-            board = createFreshBoard(ccPresetList);
-        }
-
-        board.setActiveTab("sf");
-        board.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
-        board.setSfd(singletonPlanList(buildPlan("sf", "sf-custom", "셀프 패키지", request == null ? null : request.getInputObj())));
-
-        long savedTimestamp = System.currentTimeMillis();
-        saveSessionBoard(session, board);
-        saveSnapshotBoard(board, savedTimestamp);
-
-        SfRecalculateResponseDto response = new SfRecalculateResponseDto();
-        response.setActiveTab(board.getActiveTab());
-        response.setSelectedCcIndex(board.getSelectedCcIndex());
-        response.setSfd(board.getSfd());
-        response.setSavedTimestamp(savedTimestamp);
         return response;
     }
 
-    private BoardStateDto createFreshBoard(List<CcPresetDto> ccPresetList) {
-        BoardStateDto board = new BoardStateDto();
-        board.setActiveTab("cc");
-        board.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
-
-        PlanDto defaultCcPlan = buildPlan("cc", "cc-default", "기본 설계", null);
-        Integer selectedCcIndex = findMatchingPresetIndex(defaultCcPlan.getInputObj(), ccPresetList);
-        if (selectedCcIndex != null) {
-            CcPresetDto matchedPreset = ccPresetList.get(selectedCcIndex);
-            String matchedPlanName = matchedPreset.getCcName() == null || matchedPreset.getCcName().trim().isEmpty() ? "추천 패키지 " + (selectedCcIndex + 1) : matchedPreset.getCcName().trim();
-            String matchedPlanKey = matchedPreset.getCcCode() == null || matchedPreset.getCcCode().trim().isEmpty() ? "cc-" + selectedCcIndex : matchedPreset.getCcCode().trim();
-            defaultCcPlan = buildPlan("cc", matchedPlanKey, matchedPlanName, matchedPreset.getInputObj());
+    private Map<String, Object> resolveCompoundInput(CalculateRequestDto request) {
+        Long timestamp = request == null ? null : request.getTimestamp();
+        if (timestamp != null && timestamp > 0) {
+            return loadSnapshotInputObj(timestamp);
         }
-
-        board.setSelectedCcIndex(selectedCcIndex);
-        board.setCcd(singletonPlanList(defaultCcPlan));
-        board.setSfd(singletonPlanList(buildPlan("sf", "sf-default", "셀프 패키지", defaultCcPlan.getInputObj())));
-        return board;
+        Map<String, Object> requestInput = toRequestInputMap(request == null ? null : request.getTreatyRequestList());
+        return requestInput.isEmpty() ? buildDefaultInputObj() : requestInput;
     }
 
-    private PlanDto buildPlan(String planType, String planKey, String planName, Map<String, Object> rawInputObj) {
+    private PlanDto buildPlan(String calculationPlanType, String planKey, String planName, Map<String, Object> rawInputObj) {
+        String selectedPackageTab = normalizeSelectedPackageTab(rawInputObj == null ? null : rawInputObj.get("selectedPackageTab"));
+        Integer selectedCcIndex = normalizeSelectedCcIndex(rawInputObj == null ? null : rawInputObj.get("selectedCcIndex"));
         Map<String, Integer> normalizedInput = normalizeInputObj(rawInputObj);
         List<TreatyDto> treatyList = buildTreatyList(normalizedInput);
+        Map<String, Boolean> groupEnabledMap = new LinkedHashMap<String, Boolean>();
         int totalJoinAmount = 0;
         int activeGroupCount = 0;
-        Map<String, Boolean> groupEnabledMap = new LinkedHashMap<String, Boolean>();
+
         for (TreatyDto treaty : treatyList) {
             totalJoinAmount += treaty.getJoinAmount();
-            if (treaty.getJoinAmount() > 0) {
+            boolean hasPositive = treaty.getJoinAmount() > 0;
+            if (hasPositive) {
                 groupEnabledMap.put(treaty.getGroupName(), true);
             } else if (!groupEnabledMap.containsKey(treaty.getGroupName())) {
                 groupEnabledMap.put(treaty.getGroupName(), false);
             }
         }
+
         for (Boolean enabled : groupEnabledMap.values()) {
             if (Boolean.TRUE.equals(enabled)) {
                 activeGroupCount += 1;
@@ -149,10 +118,10 @@ public class PremiumCcsfService {
         int discountedPremium = Math.max(0, monthlyPremium - (activeGroupCount * 350));
 
         PlanDto plan = new PlanDto();
-        plan.setPlanType(planType);
+        plan.setPlanType(calculationPlanType);
         plan.setPlanKey(planKey);
         plan.setPlanName(planName);
-        plan.setInputObj(toObjectMap(normalizedInput));
+        plan.setInputObj(buildInputObj(normalizedInput, selectedPackageTab, selectedCcIndex));
 
         Map<String, Object> premiumSummary = new LinkedHashMap<String, Object>();
         premiumSummary.put("monthlyPremium", monthlyPremium);
@@ -162,21 +131,40 @@ public class PremiumCcsfService {
         premiumSummary.put("assistText", "보험료와 특약 가입금액은 변경 즉시 다시 계산됩니다.");
         plan.setPremiumSummary(premiumSummary);
         plan.setTreatyList(treatyList);
-        plan.setTabCustomInfo(buildTabCustomInfo(plan, groupEnabledMap));
+        plan.setTabCustomInfo(buildTabCustomInfo(plan, groupEnabledMap, selectedPackageTab, selectedCcIndex));
         return plan;
     }
 
-    private Map<String, Object> buildTabCustomInfo(PlanDto plan, Map<String, Boolean> groupEnabledMap) {
+    private Map<String, Object> buildInputObj(Map<String, Integer> normalizedInput, String selectedPackageTab, Integer selectedCcIndex) {
+        Map<String, Object> inputObj = toObjectMap(normalizedInput);
+        inputObj.put("selectedPackageTab", selectedPackageTab);
+        inputObj.put("selectedCcIndex", selectedCcIndex);
+        return inputObj;
+    }
+
+    private Map<String, Object> buildTabCustomInfo(PlanDto plan,
+                                                   Map<String, Boolean> groupEnabledMap,
+                                                   String selectedPackageTab,
+                                                   Integer selectedCcIndex) {
         Map<String, Object> tabCustomInfo = new LinkedHashMap<String, Object>();
 
         Map<String, Object> summary = new LinkedHashMap<String, Object>();
         summary.put("title", "보험료 계산 결과");
+        summary.put("planName", plan.getPlanName());
         summary.put("monthlyPremium", plan.getPremiumSummary().get("monthlyPremium"));
         summary.put("discountedPremium", plan.getPremiumSummary().get("discountedPremium"));
         summary.put("totalJoinAmount", plan.getPremiumSummary().get("totalJoinAmount"));
         summary.put("assistText", plan.getPremiumSummary().get("assistText"));
+        summary.put("selectedPackageTab", selectedPackageTab);
+        summary.put("selectedCcIndex", selectedCcIndex);
         tabCustomInfo.put("summary", summary);
         tabCustomInfo.put("packages", new ArrayList<Object>());
+
+        Map<String, Object> packageInfo = new LinkedHashMap<String, Object>();
+        packageInfo.put("selectedPackageTab", selectedPackageTab);
+        packageInfo.put("selectedCcIndex", selectedCcIndex);
+        packageInfo.put("packageCards", new ArrayList<Object>());
+        tabCustomInfo.put("packageInfo", packageInfo);
 
         Map<String, List<TreatyDto>> treatyByGroup = new LinkedHashMap<String, List<TreatyDto>>();
         for (TreatyDto treaty : plan.getTreatyList()) {
@@ -237,7 +225,7 @@ public class PremiumCcsfService {
             treaty.setDefaultJoinAmount(seed.defaultJoinAmount);
             treaty.setSelectableJoinAmounts(new ArrayList<Integer>(AMOUNT_OPTIONS));
             treaty.setParentTreatyCd(seed.parentTreatyCd);
-            treaty.setJoinAmount(normalizedInput.containsKey(seed.treatyCd) ? normalizedInput.get(seed.treatyCd) : seed.defaultJoinAmount);
+            treaty.setJoinAmount(normalizedInput.getOrDefault(seed.treatyCd, seed.defaultJoinAmount));
             treatyList.add(treaty);
         }
         return treatyList;
@@ -262,12 +250,41 @@ public class PremiumCcsfService {
             if (seed.parentTreatyCd == null) {
                 continue;
             }
-            int parentAmount = normalized.containsKey(seed.parentTreatyCd) ? normalized.get(seed.parentTreatyCd) : 0;
+            int parentAmount = normalized.getOrDefault(seed.parentTreatyCd, 0);
             if (parentAmount <= 0) {
                 normalized.put(seed.treatyCd, 0);
             }
         }
+
         return normalized;
+    }
+
+    private Map<String, Object> buildDefaultInputObj() {
+        Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
+        for (TreatySeed seed : TREATY_SEEDS) {
+            inputObj.put(seed.treatyCd, seed.defaultJoinAmount);
+        }
+        return inputObj;
+    }
+
+    private Map<String, Object> toRequestInputMap(List<TreatyRequestDto> treatyRequestList) {
+        Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
+        if (treatyRequestList == null) {
+            return inputObj;
+        }
+        for (TreatyRequestDto treatyRequest : treatyRequestList) {
+            if (treatyRequest == null || treatyRequest.getId() == null || treatyRequest.getId().trim().isEmpty()) {
+                continue;
+            }
+            inputObj.put(treatyRequest.getId().trim(), normalizeRequestJoinAmount(treatyRequest.getJoinAmount()));
+        }
+        return inputObj;
+    }
+
+    private int normalizeRequestJoinAmount(Long joinAmount) {
+        long rawAmount = joinAmount == null ? 0L : Math.max(0L, joinAmount);
+        long normalizedUnit = rawAmount >= 10000L ? rawAmount / 10000L : rawAmount;
+        return normalizeAmount((int) normalizedUnit);
     }
 
     private int normalizeAmount(int requestedAmount) {
@@ -294,146 +311,117 @@ public class PremiumCcsfService {
         return 0;
     }
 
-    private List<CcPresetDto> normalizeCcPresetList(List<CcPresetDto> source) {
-        List<CcPresetDto> presets = new ArrayList<CcPresetDto>();
-        if (source != null) {
-            for (int index = 0; index < source.size(); index++) {
-                CcPresetDto raw = source.get(index);
-                if (raw == null) {
-                    continue;
+    private String normalizePlanType(String planType) {
+        if ("compound".equalsIgnoreCase(planType)) {
+            return "compound";
+        }
+        if ("single".equalsIgnoreCase(planType)) {
+            return "single";
+        }
+        return "template";
+    }
+
+    private String normalizeSelectedPackageTab(Object selectedPackageTab) {
+        return "sf".equalsIgnoreCase(String.valueOf(selectedPackageTab)) ? "sf" : "cc";
+    }
+
+    private Integer normalizeSelectedCcIndex(Object selectedCcIndex) {
+        if (!(selectedCcIndex instanceof Number number)) {
+            if (selectedCcIndex instanceof String raw) {
+                try {
+                    return Integer.parseInt(raw.trim());
+                } catch (NumberFormatException ignored) {
+                    return null;
                 }
-                CcPresetDto preset = new CcPresetDto();
-                preset.setCcCode(raw.getCcCode());
-                preset.setCcName(raw.getCcName());
-                preset.setBadge(raw.getBadge());
-                preset.setInputObj(raw.getInputObj());
-                presets.add(preset);
             }
-        }
-        if (!presets.isEmpty()) {
-            return presets;
-        }
-
-        presets.add(createFallbackPreset("cc-0", "암 든든형", 500, 500, 1000));
-        presets.add(createFallbackPreset("cc-1", "표준 균형형", 1000, 1000, 1500));
-        presets.add(createFallbackPreset("cc-2", "집중 보장형", 1500, 1500, 2000));
-        return presets;
-    }
-
-    private Integer findMatchingPresetIndex(Map<String, Object> inputObj, List<CcPresetDto> ccPresetList) {
-        Map<String, Integer> normalizedInput = normalizeInputObj(inputObj);
-        for (int index = 0; index < ccPresetList.size(); index++) {
-            CcPresetDto preset = ccPresetList.get(index);
-            if (normalizeInputObj(preset.getInputObj()).equals(normalizedInput)) {
-                return index;
-            }
-        }
-        return null;
-    }
-
-    private CcPresetDto createFallbackPreset(String ccCode, String ccName, int cancerAmount, int assistAmount, int brainAmount) {
-        CcPresetDto preset = new CcPresetDto();
-        preset.setCcCode(ccCode);
-        preset.setCcName(ccName);
-        preset.setBadge("추천");
-        Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
-        inputObj.put("treatyCd1", cancerAmount);
-        inputObj.put("treatyCd2", cancerAmount);
-        inputObj.put("treatyCd3", cancerAmount);
-        inputObj.put("treatyCd4", brainAmount);
-        inputObj.put("treatyCd6", assistAmount);
-        preset.setInputObj(inputObj);
-        return preset;
-    }
-
-    private BoardStateDto loadSessionBoard(HttpSession session) {
-        Object raw = session.getAttribute(SESSION_KEY);
-        if (!(raw instanceof String json) || json.trim().isEmpty()) {
             return null;
         }
-        try {
-            return sanitizeBoard(objectMapper.readValue(json, BoardStateDto.class));
-        } catch (Exception ignored) {
-            return null;
-        }
+        return number.intValue() < 0 ? null : number.intValue();
     }
 
-    private void saveSessionBoard(HttpSession session, BoardStateDto board) {
-        try {
-            session.setAttribute(SESSION_KEY, objectMapper.writeValueAsString(board));
-        } catch (Exception e) {
-            throw new IllegalStateException("CC/SF 세션 저장에 실패했습니다.", e);
+    private String buildPlanKey(String selectedPackageTab, Integer selectedCcIndex) {
+        if ("sf".equals(selectedPackageTab)) {
+            return "sf-custom";
         }
+        return selectedCcIndex == null ? "cc-template" : "cc-" + selectedCcIndex;
     }
 
-    private BoardStateDto loadSnapshotBoard(long timestamp) {
-        SnapshotRowDto snapshot = snapshotMapper.findByTimestamp(timestamp);
-        if (snapshot == null || snapshot.getPayloadJson() == null || snapshot.getPayloadJson().trim().isEmpty()) {
-            throw new IllegalArgumentException("해당 timestamp 상태를 찾을 수 없습니다.");
+    private String buildPlanName(String selectedPackageTab, Integer selectedCcIndex) {
+        if ("sf".equals(selectedPackageTab)) {
+            return "셀프 패키지";
         }
-        try {
-            return sanitizeBoard(objectMapper.readValue(snapshot.getPayloadJson(), BoardStateDto.class));
-        } catch (Exception e) {
-            throw new IllegalArgumentException("CC/SF snapshot 복원에 실패했습니다.", e);
-        }
+        return selectedCcIndex == null ? "추천 패키지" : "추천 패키지 CC " + String.format("%02d", selectedCcIndex + 1);
     }
 
-    private void saveSnapshotBoard(BoardStateDto board, long timestamp) {
+    private List<PlanDto> singletonPlanList(PlanDto plan) {
+        List<PlanDto> planTabList = new ArrayList<PlanDto>();
+        if (plan != null) {
+            planTabList.add(plan);
+        }
+        return planTabList;
+    }
+
+    private void saveSnapshotPlan(PlanDto plan, long timestamp) {
         try {
             SnapshotRowDto snapshot = new SnapshotRowDto();
             snapshot.setTimestamp(timestamp);
-            snapshot.setPayloadJson(objectMapper.writeValueAsString(board));
+            snapshot.setPayloadJson(objectMapper.writeValueAsString(plan));
             snapshotMapper.insert(snapshot);
         } catch (Exception e) {
             throw new IllegalStateException("CC/SF snapshot 저장에 실패했습니다.", e);
         }
     }
 
-    private BoardStateDto sanitizeBoard(BoardStateDto board) {
-        if (board == null) {
+    private Map<String, Object> loadSnapshotInputObj(long timestamp) {
+        SnapshotRowDto snapshot = snapshotMapper.findByTimestamp(timestamp);
+        if (snapshot == null || snapshot.getPayloadJson() == null || snapshot.getPayloadJson().trim().isEmpty()) {
+            throw new IllegalArgumentException("해당 timestamp 상태를 찾을 수 없습니다.");
+        }
+        try {
+            JsonNode root = objectMapper.readTree(snapshot.getPayloadJson());
+            JsonNode inputNode = findInputNode(root);
+            if (inputNode == null || inputNode.isMissingNode() || !inputNode.isObject()) {
+                throw new IllegalArgumentException("snapshot inputObj를 찾을 수 없습니다.");
+            }
+            return objectMapper.convertValue(inputNode, new TypeReference<Map<String, Object>>() {
+            });
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("CC/SF snapshot 복원에 실패했습니다.", e);
+        }
+    }
+
+    private JsonNode findInputNode(JsonNode root) {
+        if (root == null || root.isMissingNode()) {
             return null;
         }
-        board.setActiveTab("sf".equals(board.getActiveTab()) ? "sf" : "cc");
-        board.setAmountOptions(new ArrayList<Integer>(AMOUNT_OPTIONS));
-        board.setCcd(sanitizePlanList(board.getCcd()));
-        board.setSfd(sanitizePlanList(board.getSfd()));
-        board.setSelectedCcIndex(normalizeIndex(board.getSelectedCcIndex(), 3));
-        return board;
-    }
-
-    private List<PlanDto> sanitizePlanList(List<PlanDto> source) {
-        if (source == null || source.isEmpty()) {
-            return new ArrayList<PlanDto>();
+        if (root.has("inputObj")) {
+            return root.get("inputObj");
         }
-        return singletonPlanList(source.get(0));
-    }
-
-    private List<PlanDto> singletonPlanList(PlanDto plan) {
-        List<PlanDto> list = new ArrayList<PlanDto>();
-        if (plan != null) {
-            list.add(plan);
+        JsonNode planTabListNode = root.path("planTabList");
+        if (planTabListNode.isArray() && planTabListNode.size() > 0 && planTabListNode.get(0).has("inputObj")) {
+            return planTabListNode.get(0).get("inputObj");
         }
-        return list;
-    }
-
-    private Integer normalizeIndex(Integer candidate, int size) {
-        if (size <= 0 || candidate == null || candidate < 0) {
-            return null;
+        JsonNode ccdNode = root.path("ccd");
+        if (ccdNode.isArray() && ccdNode.size() > 0 && ccdNode.get(0).has("inputObj")) {
+            return ccdNode.get(0).get("inputObj");
         }
-        if (candidate >= size) {
-            return size - 1;
+        JsonNode sfdNode = root.path("sfd");
+        if (sfdNode.isArray() && sfdNode.size() > 0 && sfdNode.get(0).has("inputObj")) {
+            return sfdNode.get(0).get("inputObj");
         }
-        return candidate;
+        return null;
     }
 
     private Map<String, Object> toObjectMap(Map<String, Integer> source) {
-        Map<String, Object> map = new LinkedHashMap<String, Object>();
+        Map<String, Object> inputObj = new LinkedHashMap<String, Object>();
         List<String> keys = new ArrayList<String>(source.keySet());
         Collections.sort(keys);
         for (String key : keys) {
-            map.put(key, source.get(key));
+            inputObj.put(key, source.get(key));
         }
-        return map;
+        return inputObj;
     }
 
     private static final class TreatySeed {
