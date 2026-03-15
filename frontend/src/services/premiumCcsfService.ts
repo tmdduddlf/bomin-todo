@@ -61,6 +61,10 @@ function createBoard(): Record<string, any> {
     // 추천팩 정의는 화면 서비스 상수로 관리한다.
     ccPresetList: [],
 
+    // 보험료 계산 API 호출 직전에 최종 payload를 담아두는 반응형 변수다.
+    // 어떤 입력으로 계산을 요청했는지 화면과 콘솔에서 바로 확인하기 좋다.
+    basInpt: {},
+
     // 현재 화면이 보는 서버 원천 계산결과다.
     // 항상 planTabList[0]만 사용한다.
     planTabList: [],
@@ -163,6 +167,13 @@ async function postJson(path: string, body: Record<string, any>) {
   }
 
   return await response.json();
+}
+
+// 보험료 계산 API payload를 basInpt에 세팅한다.
+// 이후 실제 fetch는 이 basInpt를 그대로 사용한다.
+function setBasInpt(nextPayload: Record<string, any>) {
+  _.set(board, "basInpt", _.cloneDeep(nextPayload || {}));
+  return _.get(board, "basInpt", {});
 }
 
 // selectedPackageTab 값은 cc 또는 sf만 허용한다.
@@ -540,13 +551,13 @@ const tools = {
       const timestamp = _.isArray(rawTimestamp) ? Number(_.first(rawTimestamp)) : Number(rawTimestamp);
       const hasTimestamp = Number.isFinite(timestamp) && timestamp > 0;
 
-      const response = await postJson("/api/premium-ccsf/calculate", {
+      const response = await postJson("/api/premium-ccsf/calculate", setBasInpt({
         planType: hasTimestamp ? "compound" : "template",
         timestamp: hasTimestamp ? timestamp : null,
         selectedPackageTab: "cc",
         selectedCcIndex: null,
         treatyRequestList: [],
-      });
+      }));
 
       applyCalculationResponse(
         response,
@@ -581,12 +592,12 @@ const tools = {
         return;
       }
 
-      const response = await postJson("/api/premium-ccsf/calculate", {
+      const response = await postJson("/api/premium-ccsf/calculate", setBasInpt({
         planType: "single",
         selectedPackageTab: "cc",
         selectedCcIndex: ccIndex,
         treatyRequestList: buildTreatyRequestListFromInputObj(_.get(preset, "inputObj", {})),
-      });
+      }));
 
       applyCalculationResponse(response, "cc:select-recalculate", {
         selectedCcIndex: ccIndex,
@@ -693,12 +704,12 @@ const tools = {
     _.set(board, "ui.errorMessage", "");
 
     try {
-      const response = await postJson("/api/premium-ccsf/calculate", {
+      const response = await postJson("/api/premium-ccsf/calculate", setBasInpt({
         planType: "single",
         selectedPackageTab: _.get(currentPlan, "inputObj.selectedPackageTab", _.get(board, "selectedPackageTab", "sf")),
         selectedCcIndex: _.get(currentPlan, "inputObj.selectedCcIndex", _.get(board, "selectedCcIndex", null)),
         treatyRequestList: buildTreatyRequestListFromPlan(currentPlan),
-      });
+      }));
 
       applyCalculationResponse(response, reason, {
         timestamp: Number(_.get(response, "savedTimestamp", 0)) || null,
