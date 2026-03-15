@@ -54,11 +54,6 @@ public class PremiumCcsfService {
             return restored;
         }
 
-        BoardStateDto sessionBoard = loadSessionBoard(session);
-        if (sessionBoard != null) {
-            return sessionBoard;
-        }
-
         List<CcPresetDto> ccPresetList = normalizeCcPresetList(request == null ? null : request.getCcPresetList());
         BoardStateDto freshBoard = createFreshBoard(ccPresetList);
         saveSessionBoard(session, freshBoard);

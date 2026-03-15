@@ -29,7 +29,7 @@
 - 신규 CC/SF 화면은 추천 탭(`cc`)과 셀프 탭(`sf`)을 제공하고, `ccPlanTabList`와 `sfPlan`을 분리 보관해 서로 덮어쓰지 않는다.
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일하고, 공통 가입금액 선택지는 `0/500/1000/1500/2000`만 허용한다.
 - 신규 CC/SF 백엔드는 `POST /api/premium-ccsf/boot`, `POST /api/premium-ccsf/cc/select`, `POST /api/premium-ccsf/sf/recalculate` 3개 엔드포인트를 제공한다.
-- 신규 CC/SF 화면은 세션 복원과 timestamp 복원을 신규 snapshot 저장 구조만으로 처리한다.
+- 신규 CC/SF 화면은 일반 새로고침 시 항상 기본 CC 설정으로 다시 계산하고, `timestamp`가 있을 때만 신규 snapshot 저장 구조로 복원한다.
 - 수동 무한매수 보조 화면 기능(3개 주문 표시)을 유지하면서 계산/검증/주문생성 로직을 리팩토링한다.
 - 백엔드/도메인 로직은 계산, 검증, 주문 생성 책임을 분리한다.
 - 입력은 In DTO, 출력은 Out DTO만 노출하며 내부 모델 직접 노출을 금지한다.

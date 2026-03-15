@@ -102,6 +102,17 @@ class PremiumCcsfControllerTest {
                 .andExpect(jsonPath("$.selectedCcIndex").value(1))
                 .andExpect(jsonPath("$.sfPlan.inputObj.treatyCd4").value(2000))
                 .andExpect(jsonPath("$.ccPlanTabList[1].premiumSummary.monthlyPremium").value(originalCcPremium));
+
+        mockMvc.perform(post("/api/premium-ccsf/boot")
+                        .session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(bootRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activeTab").value("cc"))
+                .andExpect(jsonPath("$.selectedCcIndex").value(0))
+                .andExpect(jsonPath("$.ccPlanTabList[0].inputObj.treatyCd1").value(1000))
+                .andExpect(jsonPath("$.ccPlanTabList[0].inputObj.treatyCd2").value(500))
+                .andExpect(jsonPath("$.sfPlan.planType").value("sf"));
     }
 
     private Map<String, Object> ccPreset(String ccCode, String ccName, Map<String, Object> inputObj) {

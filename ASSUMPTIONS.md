@@ -68,6 +68,6 @@
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일한다고 가정한다.
 - 신규 CC/SF 화면의 허용 가입금액 선택지는 `0/500/1000/1500/2000`으로 고정한다고 가정한다.
 - 신규 CC/SF preset(`ccPresetList`)은 프론트 서비스 상수에서 관리하고, 백엔드는 전달받은 preset 입력만 계산한다고 가정한다.
-- 신규 CC/SF timestamp 복원은 `premium_ccsf_snapshots.payload_json` 단일 상태판 복원으로 충분하다고 가정한다.
+- 신규 CC/SF 일반 진입/새로고침은 항상 기본 `cc` 탭과 `cc01` 선택으로 다시 계산하고, timestamp 진입일 때만 `premium_ccsf_snapshots.payload_json`을 복원한다고 가정한다.
 - 타이머 0초 도달 시 자동 성공 처리 없이 Time’s Up 상태만 표시한다고 가정한다.
 - 오프라인 환경을 전제로 외부 폰트/CDN/이미지는 사용하지 않는다고 가정한다.
