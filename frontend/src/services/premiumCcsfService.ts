@@ -44,15 +44,9 @@ const ccPresetList = ref<Array<Record<string, any>>>([]);
 // 보험료 계산 API 호출 직전에 최종 payload를 담아둘 반응형 변수다.
 const basInpt = ref<Record<string, any>>({});
 
-// 현재 화면이 실제로 바라보는 원천 계산 결과다.
-// 항상 planTabList.value[0] 하나만 사용한다.
-const planTabList = ref<Array<Record<string, any>>>([]);
-
-// CC 탭 복원용 원천 계산 결과 캐시다.
-const ccd = ref<Array<Record<string, any>>>([]);
-
-// SF 탭 복원용 원천 계산 결과 캐시다.
-const sfd = ref<Array<Record<string, any>>>([]);
+// 현재 화면이 관리하는 원천 계산 결과 배열이다.
+// 0번은 CC 탭, 1번은 SF 탭으로 고정해서 쓴다.
+const planTabList = ref<Array<Record<string, any> | null>>([null, null]);
 
 // 화면이 실제 렌더링에 사용하는 가공 데이터다.
 const tabCustomInfo = ref<Record<string, any>>({});
@@ -141,14 +135,8 @@ function resetState() {
   // 마지막 API payload도 비운다.
   basInpt.value = {};
 
-  // 현재 화면 원천 결과도 비운다.
-  planTabList.value = [];
-
-  // CC 캐시도 비운다.
-  ccd.value = [];
-
-  // SF 캐시도 비운다.
-  sfd.value = [];
+  // 현재 화면 원천 결과는 CC/SF 두 칸짜리 배열로 비운다.
+  planTabList.value = [null, null];
 
   // 화면용 가공 데이터도 초기 구조로 되돌린다.
   tabCustomInfo.value = createEmptyTabCustomInfo();
@@ -276,6 +264,12 @@ function normalizePackageTab(tabLike?: string) {
   return tabLike === "sf" ? "sf" : "cc";
 }
 
+// 탭 문자열을 planTabList 인덱스로 바꾼다.
+function getPlanIndex(packageTab: string) {
+  // cc는 0번, sf는 1번으로 고정한다.
+  return normalizePackageTab(packageTab) === "sf" ? 1 : 0;
+}
+
 // 추천 카드에 보여줄 요약 문구를 만든다.
 function getPresetSummaryText(preset: Record<string, any>) {
   // 일반암 금액을 꺼낸다.
@@ -304,11 +298,11 @@ function buildPackageCards() {
   }));
 }
 
-// 캐시 세팅 로그에 넣을 한 줄 요약 데이터를 만든다.
-function buildBucketLogRow(bucketKey: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
+// planTabList 슬롯 세팅 로그에 넣을 한 줄 요약 데이터를 만든다.
+function buildPlanSlotLogRow(packageTab: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
   return {
-    // 어떤 캐시인지 보여준다.
-    bucket: bucketKey.toUpperCase(),
+    // 어떤 탭 슬롯인지 보여준다.
+    planSlot: normalizePackageTab(packageTab).toUpperCase(),
     // 왜 이 로그가 찍혔는지 보여준다.
     reason,
     // 현재 탭 상태를 같이 남긴다.
@@ -332,15 +326,15 @@ function buildBucketLogRow(bucketKey: string, reason: string, planLike: Record<s
   };
 }
 
-// ccd/sfd 세팅 로그를 브라우저 콘솔에 자세히 남긴다.
-function logBucketSet(bucketKey: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
+// planTabList 특정 슬롯이 바뀔 때 브라우저 콘솔에 자세히 남긴다.
+function logPlanSlotSet(packageTab: string, reason: string, planLike: Record<string, any> | null, extra?: Record<string, any>) {
   // 콘솔이 없는 환경에서는 아무것도 하지 않는다.
   if (typeof console === "undefined") {
     return;
   }
 
   // 호출 스택도 같이 남겨서 실제 call path를 추적할 수 있게 한다.
-  const stack = typeof Error === "function" ? new Error(`[premium-ccsf] ${bucketKey.toUpperCase()} set :: ${reason}`).stack : "";
+  const stack = typeof Error === "function" ? new Error(`[premium-ccsf] ${normalizePackageTab(packageTab).toUpperCase()} slot set :: ${reason}`).stack : "";
 
   // 특약별 요약 테이블용 row를 만든다.
   const treatyRows = _.map(_.get(planLike, "treatyList", []), (treaty: Record<string, any>) => ({
@@ -353,9 +347,9 @@ function logBucketSet(bucketKey: string, reason: string, planLike: Record<string
   }));
 
   // 로그 그룹을 접힌 상태로 연다.
-  console.groupCollapsed(`[premium-ccsf] ${bucketKey.toUpperCase()} set :: ${reason}`);
+  console.groupCollapsed(`[premium-ccsf] ${normalizePackageTab(packageTab).toUpperCase()} slot set :: ${reason}`);
   // 핵심 요약 한 줄을 표로 찍는다.
-  console.table([buildBucketLogRow(bucketKey, reason, planLike, extra)]);
+  console.table([buildPlanSlotLogRow(packageTab, reason, planLike, extra)]);
   // inputObj 전체를 찍는다.
   console.log("inputObj", _.get(planLike, "inputObj", {}));
   // 특약별 현황을 표로 찍는다.
@@ -479,31 +473,33 @@ function decoratePlan(planLike: Record<string, any> | null, packageTab: string, 
   return plan;
 }
 
-// 현재 화면이 실제로 보는 원천 plan과 가공 데이터를 같이 세팅한다.
-function setCurrentPlan(planLike: Record<string, any> | null) {
-  // plan이 있으면 1건 배열로 만들고, 없으면 빈 배열로 만든다.
-  planTabList.value = planLike ? [_.cloneDeep(planLike)] : [];
-  // tabCustomInfo도 같은 plan 기준으로 다시 만든다.
-  tabCustomInfo.value = buildTabCustomInfo(planLike);
-  // 현재 화면 plan을 반환한다.
-  return _.get(planTabList.value, 0, null);
+// planTabList의 특정 탭 슬롯에 원천 plan을 저장한다.
+function setPlanByTab(packageTab: string, planLike: Record<string, any> | null, reason: string, extra?: Record<string, any>) {
+  // 탭 문자열로 저장 인덱스를 계산한다.
+  const planIndex = getPlanIndex(packageTab);
+  // planTabList는 항상 2칸 배열을 유지해야 하므로 복제본에서 작업한다.
+  const nextPlanTabList = _.times(2, (index) => _.cloneDeep(_.get(planTabList.value, index, null)));
+  // 해당 슬롯에만 새 plan을 넣는다.
+  nextPlanTabList[planIndex] = planLike ? _.cloneDeep(planLike) : null;
+  // 완성된 2칸 배열을 다시 저장한다.
+  planTabList.value = nextPlanTabList;
+  // 어떤 슬롯이 바뀌었는지 로그를 남긴다.
+  logPlanSlotSet(packageTab, reason, planLike, {
+    planIndex,
+    ...extra,
+  });
+  // 방금 저장한 슬롯 값을 반환한다.
+  return _.get(planTabList.value, planIndex, null);
 }
 
-// 추천/셀프 복원용 캐시를 세팅한다.
-function setBucketPlan(bucketKey: "ccd" | "sfd", planLike: Record<string, any> | null, reason: string, extra?: Record<string, any>) {
-  // bucketKey가 ccd면 ccd 캐시에 저장한다.
-  if (bucketKey === "ccd") {
-    ccd.value = planLike ? [_.cloneDeep(planLike)] : [];
-  } else {
-    // 아니면 sfd 캐시에 저장한다.
-    sfd.value = planLike ? [_.cloneDeep(planLike)] : [];
-  }
-
-  // 캐시 세팅 로그를 남긴다.
-  logBucketSet(bucketKey, reason, planLike, extra);
-
-  // 현재 bucket의 첫 번째 값을 반환한다.
-  return bucketKey === "ccd" ? _.get(ccd.value, 0, null) : _.get(sfd.value, 0, null);
+// 현재 선택 탭 기준 화면 렌더링 데이터를 다시 만든다.
+function refreshCurrentTabCustomInfo() {
+  // 현재 선택 탭의 원천 plan을 읽는다.
+  const currentPlan = _.get(planTabList.value, getPlanIndex(selectedPackageTab.value), null);
+  // 그 plan 기준으로 tabCustomInfo를 다시 만든다.
+  tabCustomInfo.value = buildTabCustomInfo(currentPlan);
+  // 현재 선택 탭 plan을 반환한다.
+  return currentPlan;
 }
 
 // synchronize가 파라미터 없이 동작하도록 최근 동기화 상황을 저장한다.
@@ -516,41 +512,27 @@ function setSyncContext(reason: string, extra?: Record<string, any>, seedBoth = 
   syncSeedBoth.value = seedBoth;
 }
 
-// 계산 API 응답을 먼저 planTabList에 넣고 synchronize를 호출한다.
+// 계산 API 응답을 현재 선택 탭 슬롯에 넣고 synchronize를 호출한다.
 function applyCalculationResponse(response: Record<string, any>, reason: string, extra?: Record<string, any>, seedBoth = false) {
   // 서버가 내려준 amountOptions를 저장한다.
   amountOptions.value = _.get(response, "amountOptions", [0, 500, 1000, 1500, 2000]);
   // 마지막 저장 timestamp를 저장한다.
   ui.value.lastSavedTimestamp = Number(_.get(response, "savedTimestamp", 0)) || null;
-  // 응답의 planTabList를 현재 화면 원천 데이터로 세팅한다.
-  planTabList.value = _.cloneDeep(_.get(response, "planTabList", []));
+  // 응답 첫 plan을 꺼낸다.
+  const responsePlan = _.cloneDeep(_.get(response, ["planTabList", 0], null));
+  // 응답 plan 기준 현재 선택 탭을 먼저 맞춘다.
+  selectedPackageTab.value = normalizePackageTab(_.get(responsePlan, "inputObj.selectedPackageTab", selectedPackageTab.value));
+  // 현재 선택 탭 슬롯에 응답 plan을 넣는다.
+  setPlanByTab(selectedPackageTab.value, responsePlan, `${reason}:response`, extra);
   // synchronize가 읽을 컨텍스트를 저장한다.
   setSyncContext(reason, extra, seedBoth);
   // 실제 동기화를 실행한다.
   return synchronize();
 }
 
-// 탭 전환 시 캐시에 든 원천 데이터를 현재 원천 데이터로 복원한다.
-function restoreFromBucket(bucketKey: "ccd" | "sfd", reason: string) {
-  // 복원 대상 bucket의 첫 번째 plan을 꺼낸다.
-  const bucketPlan = bucketKey === "ccd" ? _.get(ccd.value, 0, null) : _.get(sfd.value, 0, null);
-
-  // 캐시가 비어 있으면 null을 반환한다.
-  if (!bucketPlan) {
-    return null;
-  }
-
-  // 캐시 plan을 현재 화면 원천 데이터로 복원한다.
-  planTabList.value = [_.cloneDeep(bucketPlan)];
-  // 어떤 bucket을 복원했는지 sync context에 남긴다.
-  setSyncContext(reason, { bucketKey });
-  // 나머지 파생 상태를 다시 맞춘다.
-  return synchronize();
-}
-
 // 현재 화면 원천 데이터 getter다.
 function getCurrentPlan() {
-  return _.get(planTabList.value, 0, null);
+  return _.get(planTabList.value, getPlanIndex(selectedPackageTab.value), null);
 }
 
 // 서버 재계산 전, 화면에서 즉시 보이게 할 로컬 정규화 함수다.
@@ -656,8 +638,8 @@ function getSourceSectionValues(sectionKey: string) {
     return memory;
   }
 
-  // 메모가 없으면 CC 캐시에 있는 원본 section을 찾는다.
-  const sourceSection = _.find(_.get(buildTabCustomInfo(_.get(ccd.value, 0, null)), "sections", []), (section) => _.get(section, "sectionKey") === sectionKey);
+  // 메모가 없으면 CC 슬롯(planTabList[0])에 있는 원본 section을 찾는다.
+  const sourceSection = _.find(_.get(buildTabCustomInfo(_.get(planTabList.value, 0, null)), "sections", []), (section) => _.get(section, "sectionKey") === sectionKey);
 
   // sourceSection의 아이템 값을 코드별 map으로 바꾼다.
   return _.reduce(
@@ -698,8 +680,8 @@ function buildTreatyRequestListFromPlan(planLike: Record<string, any> | null) {
 // 이 서비스의 핵심 동기화 함수다.
 // 파라미터 없이 현재 ref 상태만 읽어 전체 반응형 상태를 다시 맞춘다.
 function synchronize() {
-  // 현재 화면 원천 plan을 읽는다.
-  const planLike = _.get(planTabList.value, 0, null);
+  // 현재 선택 탭 슬롯의 원천 plan을 읽는다.
+  const planLike = _.get(planTabList.value, getPlanIndex(selectedPackageTab.value), null);
   // 최근 저장한 sync reason을 읽는다.
   const reason = syncReason.value || "sync";
   // 최근 저장한 sync extra를 읽는다.
@@ -709,7 +691,7 @@ function synchronize() {
 
   // 원천 plan이 없으면 화면과 가공 데이터를 빈 상태로 정리한다.
   if (!planLike) {
-    planTabList.value = [];
+    planTabList.value = [_.get(planTabList.value, 0, null), _.get(planTabList.value, 1, null)];
     tabCustomInfo.value = createEmptyTabCustomInfo();
     return null;
   }
@@ -726,13 +708,8 @@ function synchronize() {
 
   // 현재 상태 표식을 새긴 plan을 만든다.
   const currentPlan = decoratePlan(planLike, packageTab, ccIndex);
-  // 현재 화면 원천 데이터와 tabCustomInfo를 갱신한다.
-  setCurrentPlan(currentPlan);
-
-  // 현재 탭이 sf면 sfd, 아니면 ccd에 저장한다.
-  const bucketKey = packageTab === "sf" ? "sfd" : "ccd";
-  // 해당 bucket에 현재 plan을 저장한다.
-  setBucketPlan(bucketKey, currentPlan, reason, extra);
+  // 현재 탭 슬롯에 장식된 plan을 다시 저장한다.
+  setPlanByTab(packageTab, currentPlan, reason, extra);
 
   // 첫 계산처럼 seedBoth가 켜져 있으면 CC/SF 양쪽 캐시에 모두 같은 계산 원천을 심어둔다.
   if (seedBoth) {
@@ -740,11 +717,14 @@ function synchronize() {
     const seededCcPlan = decoratePlan(currentPlan, "cc", ccIndex);
     // SF 탭 표식을 단 plan을 만든다.
     const seededSfPlan = decoratePlan(currentPlan, "sf", ccIndex);
-    // CC 캐시에 저장한다.
-    setBucketPlan("ccd", seededCcPlan, `${reason}:seed-cc`, extra);
-    // SF 캐시에 저장한다.
-    setBucketPlan("sfd", seededSfPlan, `${reason}:seed-sf`, extra);
+    // CC 슬롯에 저장한다.
+    setPlanByTab("cc", seededCcPlan, `${reason}:seed-cc`, extra);
+    // SF 슬롯에 저장한다.
+    setPlanByTab("sf", seededSfPlan, `${reason}:seed-sf`, extra);
   }
+
+  // 마지막에 현재 선택 탭 기준 화면용 가공 데이터를 다시 만든다.
+  refreshCurrentTabCustomInfo();
 
   // 동기화가 끝난 현재 plan을 반환한다.
   return currentPlan;
@@ -757,7 +737,7 @@ function synchronize() {
 const isCcTab = computed(() => selectedPackageTab.value === "cc");
 
 // 현재 화면 plan이다.
-const currentPlan = computed(() => _.get(planTabList.value, 0, null));
+const currentPlan = computed(() => _.get(planTabList.value, getPlanIndex(selectedPackageTab.value), null));
 
 // 상단 카드용 파생 배열이다.
 const packageCards = computed(() => buildPackageCards());
@@ -831,9 +811,12 @@ const tools = {
 
   // 추천 카드 클릭 함수다.
   async selectCcPlan(ccIndex: number) {
-    // 이미 같은 CC가 선택돼 있고 ccd 캐시가 있으면 재호출 없이 복원만 한다.
-    if (selectedPackageTab.value === "cc" && selectedCcIndex.value === ccIndex && !_.isEmpty(ccd.value)) {
-      restoreFromBucket("ccd", "cc:restore-cache");
+    // 이미 같은 CC가 선택돼 있고 CC 슬롯 데이터가 있으면 재호출 없이 화면만 다시 맞춘다.
+    if (selectedPackageTab.value === "cc" && selectedCcIndex.value === ccIndex && _.get(planTabList.value, 0, null)) {
+      setSyncContext("cc:restore-slot", {
+        planIndex: 0,
+      });
+      synchronize();
       return;
     }
 
@@ -891,13 +874,11 @@ const tools = {
     const packageTab = normalizePackageTab(tabKey);
     // 현재 선택 탭 상태를 먼저 바꾼다.
     selectedPackageTab.value = packageTab;
-    // 먼저 해당 bucket에 캐시가 있으면 복원만 시도한다.
-    const restored = restoreFromBucket(packageTab === "sf" ? "sfd" : "ccd", `${packageTab}:restore-cache`);
-
-    // 복원이 됐으면 더 할 일이 없다.
-    if (restored) {
-      return;
-    }
+    // 탭 클릭은 재계산이 아니라 현재 탭 슬롯을 기준으로 화면만 다시 맞춘다.
+    setSyncContext(`${packageTab}:restore-slot`, {
+      planIndex: getPlanIndex(packageTab),
+    });
+    synchronize();
   },
 
   // 가입금액 드롭다운 변경 함수다.
@@ -926,8 +907,12 @@ const tools = {
     if (!localSfPlan) {
       return;
     }
-    // 현재 화면 원천 데이터를 로컬 SF plan으로 교체한다.
-    planTabList.value = [localSfPlan];
+    // SF 슬롯에 로컬 plan을 먼저 넣는다.
+    setPlanByTab("sf", localSfPlan, "sf:local-slot-change", {
+      sectionKey,
+      treatyCd,
+      nextAmount: Number(nextAmount),
+    });
     // synchronize가 참고할 context를 저장한다.
     setSyncContext("sf:local-change", {
       // 어떤 섹션에서 발생했는지 저장한다.
@@ -988,8 +973,11 @@ const tools = {
     if (!localSfPlan) {
       return;
     }
-    // 현재 화면 원천 데이터를 로컬 SF plan으로 교체한다.
-    planTabList.value = [localSfPlan];
+    // SF 슬롯에 로컬 plan을 먼저 넣는다.
+    setPlanByTab("sf", localSfPlan, "sf:local-slot-toggle", {
+      sectionKey,
+      enabled,
+    });
     // synchronize context를 저장한다.
     setSyncContext("sf:local-toggle", {
       // 어떤 섹션에서 토글했는지 남긴다.
@@ -1067,10 +1055,6 @@ const data = proxyRefs({
   basInpt,
   // 현재 화면 plan ref를 노출한다.
   planTabList,
-  // CC 캐시 ref를 노출한다.
-  ccd,
-  // SF 캐시 ref를 노출한다.
-  sfd,
   // 현재 화면용 가공 데이터 ref를 노출한다.
   tabCustomInfo,
   // 공통 가입금액 선택지 ref를 노출한다.

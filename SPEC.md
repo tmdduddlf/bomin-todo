@@ -26,13 +26,13 @@
 - timestamp 쿼리스트링으로 특정 입력 스냅샷을 복원 계산할 수 있어야 하며, 결과는 항상 추천설계 3개를 반환한다.
 - 특약은 부모-자식 관계를 가질 수 있으며, 부모 미가입 상태에서는 자식 특약 가입금액을 0으로 제한한다.
 - 신규 CC/SF 보험료 패키지 화면(`/premium-calculator-packages`)은 기존 premiumcalc와 완전히 분리된 신규 API와 신규 계산 로직만 사용한다.
-- 신규 CC/SF 화면은 추천 탭(`cc`)과 셀프 탭(`sf`)을 제공하고, 현재 화면 원천 계산결과는 `planTabList[0]`, 추천탭 복원용 결과는 `ccd[0]`, 셀프탭 복원용 결과는 `sfd[0]`으로 관리한다.
+- 신규 CC/SF 화면은 추천 탭(`cc`)과 셀프 탭(`sf`)을 제공하고, 원천 계산결과는 항상 2칸짜리 `planTabList`로 관리한다(`planTabList[0]`=추천탭, `planTabList[1]`=셀프탭).
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일하고, 공통 가입금액 선택지는 `0/500/1000/1500/2000`만 허용한다.
 - 신규 CC/SF 백엔드는 `POST /api/premium-ccsf/calculate` 단일 엔드포인트를 제공하며, `planType(template|compound|single)` + `treatyRequestList([{id, joinAmount}])`로 동일 계산 API를 호출한다.
 - 신규 CC/SF 화면은 일반 새로고침 시 `planType=template`, `timestamp` 공유 진입 시 `planType=compound`, 화면 수정 후 재계산 시 `planType=single`으로 계산한다.
-- 최초 `template/compound` 계산 응답은 현재 탭 표식과 무관하게 `ccd[0]`, `sfd[0]`를 모두 채우고, 이후 `single` 계산 응답은 `inputObj.selectedPackageTab`, `inputObj.selectedCcIndex`를 기준으로 `synchronize`가 `planTabList[0]`, `ccd[0]` 또는 `sfd[0]`, `tabCustomInfo`를 동기화한다.
+- 최초 `template/compound` 계산 응답은 현재 탭 표식과 무관하게 `planTabList[0]`, `planTabList[1]`를 모두 채우고, 이후 `single` 계산 응답은 `inputObj.selectedPackageTab`, `inputObj.selectedCcIndex`를 기준으로 `synchronize`가 해당 탭 슬롯과 `tabCustomInfo`를 동기화한다.
 - `추천 패키지탭`/`셀프 패키지탭` 클릭은 재계산이 아니라 캐시 복원으로 처리하고, 실제 재계산은 추천 카드 클릭 또는 셀프 조건 변경 때만 발생한다.
-- 실제 화면 렌더링은 서버 원천 데이터 `planTabList[0]`를 가공한 반응형 `tabCustomInfo`를 사용한다.
+- 실제 화면 렌더링은 현재 선택된 탭 슬롯 원천 데이터(`planTabList[0]` 또는 `planTabList[1]`)를 가공한 반응형 `tabCustomInfo`를 사용한다.
 - 로컬 확인용 개발 서버는 `scripts/local-dev.sh`로 기동하며, 프론트 5175 / 백엔드 8085 기준으로 최신 소스를 반영해 재기동할 수 있어야 한다.
 - 수동 무한매수 보조 화면 기능(3개 주문 표시)을 유지하면서 계산/검증/주문생성 로직을 리팩토링한다.
 - 백엔드/도메인 로직은 계산, 검증, 주문 생성 책임을 분리한다.

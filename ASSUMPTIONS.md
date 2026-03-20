@@ -68,12 +68,12 @@
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일한다고 가정한다.
 - 신규 CC/SF 화면의 허용 가입금액 선택지는 `0/500/1000/1500/2000`으로 고정한다고 가정한다.
 - 신규 CC/SF preset(`ccPresetList`)은 프론트 서비스 상수에서 관리하고, 백엔드는 `treatyRequestList` 기반 계산만 수행한다고 가정한다.
-- 신규 CC/SF 화면은 현재 화면 원천 계산결과를 `planTabList[0]`에 보관하고, 추천탭 복원용 `ccd[0]`, 셀프탭 복원용 `sfd[0]`를 별도로 유지한다고 가정한다.
+- 신규 CC/SF 화면은 현재 화면 원천 계산결과를 2칸짜리 `planTabList`에 유지하고, `planTabList[0]`은 추천탭, `planTabList[1]`은 셀프탭 슬롯으로 고정한다고 가정한다.
 - 신규 CC/SF 화면의 `selectedPackageTab`, `selectedCcIndex`, `tabCustomInfo`는 프론트 서비스 반응형 상태로 관리한다고 가정한다.
-- 신규 CC/SF 화면의 `tabCustomInfo`는 `planTabList[0]`를 기반으로 만든 화면 전용 가공 데이터라고 가정한다.
+- 신규 CC/SF 화면의 `tabCustomInfo`는 현재 선택된 탭 슬롯(`planTabList[0]` 또는 `planTabList[1]`)을 기반으로 만든 화면 전용 가공 데이터라고 가정한다.
 - 신규 CC/SF 일반 진입/새로고침은 `planType=template`, `timestamp` 복원은 `planType=compound`, 화면 수정 재계산은 `planType=single`으로 같은 계산 API를 호출한다고 가정한다.
 - 신규 CC/SF `single` 계산 입력의 `treatyRequestList[].joinAmount`는 원 단위(예: `5000000`)로 전달하고, 내부 계산 시 만원 단위(`500`)로 정규화한다고 가정한다.
-- 신규 CC/SF 화면은 최초 `template/compound` 계산 응답 1건으로 `ccd[0]`, `sfd[0]`를 모두 시드하고, 이후 계산 응답은 `synchronize` 함수에서 `selectedPackageTab`, `selectedCcIndex`, `planTabList[0]`, `ccd[0]` 또는 `sfd[0]`, `tabCustomInfo`를 함께 동기화한다고 가정한다.
+- 신규 CC/SF 화면은 최초 `template/compound` 계산 응답 1건으로 `planTabList[0]`, `planTabList[1]`을 모두 시드하고, 이후 계산 응답은 `synchronize` 함수에서 `selectedPackageTab`, `selectedCcIndex`, 해당 탭 슬롯, `tabCustomInfo`를 함께 동기화한다고 가정한다.
 - 신규 CC/SF 화면의 패키지 탭 클릭은 캐시 복원만 수행하고, 추천 카드 클릭 또는 셀프 조건 변경 때만 `single` 재계산을 호출한다고 가정한다.
 - 로컬 개발 서버는 `scripts/local-dev.sh`로 5175/8085 포트를 관리하고, 백엔드 소스 변경 시 자동 재기동된다고 가정한다.
 - 타이머 0초 도달 시 자동 성공 처리 없이 Time’s Up 상태만 표시한다고 가정한다.
