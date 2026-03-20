@@ -13,12 +13,34 @@ export type UwTransferResult = {
   finalCode: string;
   finalMessage: string;
   firstMessages: string[];
+  reducedTreatyCodes: string[];
   removedTreatyCodes: string[];
+  iterationCount: number;
+  iterations: Array<{
+    step: number;
+    responseCode: string;
+    responseMessage: string;
+    actionApplied: string;
+    treatySnapshot: string[];
+    coverageSnapshot: number;
+    premiumSnapshot: number;
+    surchargeSnapshot: number;
+    treatyDesignSnapshot: Array<{
+      treatyCode: string;
+      joinAmount: number;
+      minJoinAmount: number;
+    }>;
+  }>;
   transferredInput: {
     contractId: string;
     age: number;
     coverageAmount: number;
     treatyCodes: string[];
+    treatyDesigns: Array<{
+      treatyCode: string;
+      joinAmount: number;
+      minJoinAmount: number;
+    }>;
   };
 };
 
@@ -30,6 +52,11 @@ export type UwProcessRequest = {
     age: number;
     coverageAmount: number;
     treatyCodes: string[];
+    treatyDesigns?: Array<{
+      treatyCode: string;
+      joinAmount: number;
+      minJoinAmount: number;
+    }>;
   };
   uwData: {
     riskGrade: string;

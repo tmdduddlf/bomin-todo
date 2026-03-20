@@ -345,6 +345,11 @@ const runTransfer = async () => {
         age: 38,
         coverageAmount: 240000,
         treatyCodes: ["TREATY_BASE", "TREATY_B", "TREATY_CANCER"],
+        treatyDesigns: [
+          { treatyCode: "TREATY_BASE", joinAmount: 10000000, minJoinAmount: 10000000 },
+          { treatyCode: "TREATY_B", joinAmount: 50000000, minJoinAmount: 10000000 },
+          { treatyCode: "TREATY_CANCER", joinAmount: 50000000, minJoinAmount: 10000000 },
+        ],
       },
       uwData: {
         riskGrade: "MEDIUM",
@@ -372,6 +377,11 @@ const runBurden = async () => {
         age: 38,
         coverageAmount: 240000,
         treatyCodes: ["TREATY_BASE", "TREATY_B", "TREATY_CANCER"],
+        treatyDesigns: [
+          { treatyCode: "TREATY_BASE", joinAmount: 10000000, minJoinAmount: 10000000 },
+          { treatyCode: "TREATY_B", joinAmount: 50000000, minJoinAmount: 10000000 },
+          { treatyCode: "TREATY_CANCER", joinAmount: 50000000, minJoinAmount: 10000000 },
+        ],
       },
       uwData: {
         riskGrade: "MEDIUM",

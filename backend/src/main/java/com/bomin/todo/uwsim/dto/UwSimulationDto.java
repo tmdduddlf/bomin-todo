@@ -97,6 +97,7 @@ public final class UwSimulationDto {
         private int age;
         private int coverageAmount;
         private List<String> treatyCodes = new ArrayList<String>();
+        private List<TreatyDesignDto> treatyDesigns = new ArrayList<TreatyDesignDto>();
 
         public String getContractId() {
             return contractId;
@@ -128,6 +129,45 @@ public final class UwSimulationDto {
 
         public void setTreatyCodes(List<String> treatyCodes) {
             this.treatyCodes = treatyCodes == null ? new ArrayList<String>() : treatyCodes;
+        }
+
+        public List<TreatyDesignDto> getTreatyDesigns() {
+            return treatyDesigns;
+        }
+
+        public void setTreatyDesigns(List<TreatyDesignDto> treatyDesigns) {
+            this.treatyDesigns = treatyDesigns == null ? new ArrayList<TreatyDesignDto>() : treatyDesigns;
+        }
+    }
+
+    /** 특약별 가입금액/최소금액을 함께 들고 다니는 설계 단위 DTO. */
+    public static class TreatyDesignDto {
+        private String treatyCode;
+        private int joinAmount;
+        private int minJoinAmount;
+
+        public String getTreatyCode() {
+            return treatyCode;
+        }
+
+        public void setTreatyCode(String treatyCode) {
+            this.treatyCode = treatyCode;
+        }
+
+        public int getJoinAmount() {
+            return joinAmount;
+        }
+
+        public void setJoinAmount(int joinAmount) {
+            this.joinAmount = joinAmount;
+        }
+
+        public int getMinJoinAmount() {
+            return minJoinAmount;
+        }
+
+        public void setMinJoinAmount(int minJoinAmount) {
+            this.minJoinAmount = minJoinAmount;
         }
     }
 
@@ -170,6 +210,9 @@ public final class UwSimulationDto {
         private String actionApplied;
         private List<String> treatySnapshot = new ArrayList<String>();
         private int coverageSnapshot;
+        private int premiumSnapshot;
+        private int surchargeSnapshot;
+        private List<TreatyDesignDto> treatyDesignSnapshot = new ArrayList<TreatyDesignDto>();
 
         public int getStep() {
             return step;
@@ -217,6 +260,30 @@ public final class UwSimulationDto {
 
         public void setCoverageSnapshot(int coverageSnapshot) {
             this.coverageSnapshot = coverageSnapshot;
+        }
+
+        public int getPremiumSnapshot() {
+            return premiumSnapshot;
+        }
+
+        public void setPremiumSnapshot(int premiumSnapshot) {
+            this.premiumSnapshot = premiumSnapshot;
+        }
+
+        public int getSurchargeSnapshot() {
+            return surchargeSnapshot;
+        }
+
+        public void setSurchargeSnapshot(int surchargeSnapshot) {
+            this.surchargeSnapshot = surchargeSnapshot;
+        }
+
+        public List<TreatyDesignDto> getTreatyDesignSnapshot() {
+            return treatyDesignSnapshot;
+        }
+
+        public void setTreatyDesignSnapshot(List<TreatyDesignDto> treatyDesignSnapshot) {
+            this.treatyDesignSnapshot = treatyDesignSnapshot == null ? new ArrayList<TreatyDesignDto>() : treatyDesignSnapshot;
         }
     }
 
@@ -434,7 +501,10 @@ public final class UwSimulationDto {
         private String finalCode;
         private String finalMessage;
         private List<String> firstMessages = new ArrayList<String>();
+        private List<String> reducedTreatyCodes = new ArrayList<String>();
         private List<String> removedTreatyCodes = new ArrayList<String>();
+        private int iterationCount;
+        private List<IterationLogDto> iterations = new ArrayList<IterationLogDto>();
         private UwInputDto transferredInput;
 
         public String getScenarioId() {
@@ -525,12 +595,36 @@ public final class UwSimulationDto {
             this.firstMessages = firstMessages == null ? new ArrayList<String>() : firstMessages;
         }
 
+        public List<String> getReducedTreatyCodes() {
+            return reducedTreatyCodes;
+        }
+
+        public void setReducedTreatyCodes(List<String> reducedTreatyCodes) {
+            this.reducedTreatyCodes = reducedTreatyCodes == null ? new ArrayList<String>() : reducedTreatyCodes;
+        }
+
         public List<String> getRemovedTreatyCodes() {
             return removedTreatyCodes;
         }
 
         public void setRemovedTreatyCodes(List<String> removedTreatyCodes) {
             this.removedTreatyCodes = removedTreatyCodes == null ? new ArrayList<String>() : removedTreatyCodes;
+        }
+
+        public int getIterationCount() {
+            return iterationCount;
+        }
+
+        public void setIterationCount(int iterationCount) {
+            this.iterationCount = iterationCount;
+        }
+
+        public List<IterationLogDto> getIterations() {
+            return iterations;
+        }
+
+        public void setIterations(List<IterationLogDto> iterations) {
+            this.iterations = iterations == null ? new ArrayList<IterationLogDto>() : iterations;
         }
 
         public UwInputDto getTransferredInput() {

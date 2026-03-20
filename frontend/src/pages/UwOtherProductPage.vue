@@ -33,9 +33,11 @@
       </div>
 
       <div class="detail-box">
+        <div><strong>최소금액 조정 특약:</strong> {{ transfer.result.reducedTreatyCodes.join(', ') || '-' }}</div>
         <div><strong>제거된 특약:</strong> {{ transfer.result.removedTreatyCodes.join(', ') || '-' }}</div>
         <div><strong>최종 전산심사:</strong> {{ transfer.result.finalCode }} / {{ transfer.result.finalMessage }}</div>
         <div><strong>타상품코드:</strong> {{ transfer.result.nextProductCode }}</div>
+        <div><strong>재기호출 횟수:</strong> {{ transfer.result.iterationCount }}</div>
       </div>
 
       <details>
@@ -48,6 +50,11 @@
       <details>
         <summary>전환 입력 데이터</summary>
         <pre>{{ JSON.stringify(transfer.result.transferredInput, null, 2) }}</pre>
+      </details>
+
+      <details>
+        <summary>반복 처리 로그</summary>
+        <pre>{{ JSON.stringify(transfer.result.iterations, null, 2) }}</pre>
       </details>
     </section>
 
