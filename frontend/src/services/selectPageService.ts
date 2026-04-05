@@ -1,4 +1,4 @@
-import { proxyRefs, ref } from "vue";
+import { ref } from "vue";
 import _ from "lodash";
 
 const ui = ref({
@@ -212,7 +212,7 @@ function boot(qry?: Record<string, any>) {
   ];
 }
 
-const data = proxyRefs({
+const data = {
   ui: ui,
   boxList: boxList,
   guideList: guideList,
@@ -224,7 +224,7 @@ const data = proxyRefs({
     rstVal: rstVal,
     getBox: getBox,
   },
-});
+};
 
 export const selectPageSvc = {
   getData: function () {

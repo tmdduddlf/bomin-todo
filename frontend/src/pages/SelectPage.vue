@@ -11,9 +11,9 @@
       </div>
 
       <div class="sel-hero-side">
-        <div class="hero-chip">src {{ svc.ui.src }}</div>
-        <div class="hero-chip" :class="{ 'is-live': svc.ui.loading }">
-          {{ svc.ui.loading ? "API 진행중" : "API 대기중" }}
+        <div class="hero-chip">src {{ svc.ui.value.src }}</div>
+        <div class="hero-chip" :class="{ 'is-live': svc.ui.value.loading }">
+          {{ svc.ui.value.loading ? "API 진행중" : "API 대기중" }}
         </div>
         <button class="button-ghost" type="button" @click="goDash">대시보드</button>
       </div>
@@ -26,12 +26,12 @@
             <div class="panel-kicker">Pattern</div>
             <h2>셀렉트 박스 목록</h2>
           </div>
-          <span class="panel-badge">{{ svc.boxList.length }} items</span>
+          <span class="panel-badge">{{ svc.boxList.value.length }} items</span>
         </div>
 
         <div class="sel-body">
           <AppSelectBox
-            v-for="box in svc.boxList"
+            v-for="box in svc.boxList.value"
             :key="box.id"
             :box="box"
             @chg="onChg"
@@ -43,7 +43,7 @@
         <section class="sel-note">
           <div class="panel-kicker">Flow</div>
           <h3>현재 상태</h3>
-          <p>{{ svc.ui.msg }}</p>
+          <p>{{ svc.ui.value.msg }}</p>
         </section>
 
         <section class="sel-guide">
@@ -51,7 +51,7 @@
           <h3>동작 규칙</h3>
 
           <article
-            v-for="guide in svc.guideList"
+            v-for="guide in svc.guideList.value"
             :key="guide.mode"
             class="guide-card"
           >
