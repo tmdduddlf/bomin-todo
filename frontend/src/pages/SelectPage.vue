@@ -11,9 +11,9 @@
       </div>
 
       <div class="sel-hero-side">
-        <div class="hero-chip">src {{ svc.ui.value.src }}</div>
-        <div class="hero-chip" :class="{ 'is-live': svc.ui.value.loading }">
-          {{ svc.ui.value.loading ? "API 진행중" : "API 대기중" }}
+        <div class="hero-chip">src {{ ui.src }}</div>
+        <div class="hero-chip" :class="{ 'is-live': ui.loading }">
+          {{ ui.loading ? "API 진행중" : "API 대기중" }}
         </div>
         <button class="button-ghost" type="button" @click="goDash">대시보드</button>
       </div>
@@ -26,12 +26,12 @@
             <div class="panel-kicker">Pattern</div>
             <h2>셀렉트 박스 목록</h2>
           </div>
-          <span class="panel-badge">{{ svc.boxList.value.length }} items</span>
+          <span class="panel-badge">{{ boxList.length }} items</span>
         </div>
 
         <div class="sel-body">
           <AppSelectBox
-            v-for="box in svc.boxList.value"
+            v-for="box in boxList"
             :key="box.id"
             :box="box"
             @chg="onChg"
@@ -43,7 +43,7 @@
         <section class="sel-note">
           <div class="panel-kicker">Flow</div>
           <h3>현재 상태</h3>
-          <p>{{ svc.ui.value.msg }}</p>
+          <p>{{ ui.msg }}</p>
         </section>
 
         <section class="sel-guide">
@@ -51,7 +51,7 @@
           <h3>동작 규칙</h3>
 
           <article
-            v-for="guide in svc.guideList.value"
+            v-for="guide in guideList"
             :key="guide.mode"
             class="guide-card"
           >
@@ -65,21 +65,28 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppSelectBox from "../components/common/AppSelectBox.vue";
-import { selectPageSvc } from "../services/selectPageService";
+import { boxList, chg, guideList, setSrc, ui } from "../services/selectPageService";
 
 const route = useRoute();
 const router = useRouter();
-const svc = selectPageSvc.getData();
 
-onMounted(function () {
-  svc.tools.boot(route.query);
-});
+watch(
+  function () {
+    return route.query.src;
+  },
+  function (src) {
+    setSrc(src);
+  },
+  {
+    immediate: true,
+  },
+);
 
 function onChg(id: string, val: string) {
-  void svc.tools.chg(id, val);
+  void chg(id, val);
 }
 
 function goDash() {

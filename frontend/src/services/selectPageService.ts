@@ -1,14 +1,14 @@
 import { ref } from "vue";
 import _ from "lodash";
 
-const ui = ref({
+export const ui = ref({
   loading: false,
   msg: "",
   src: "direct",
 });
 
-const boxList = ref<any[]>([]);
-const guideList = ref<any[]>([]);
+export const boxList = ref<any[]>([]);
+export const guideList = ref<any[]>([]);
 
 function mkOpt(list: any[]) {
   return _.map(list || [], function (it: any) {
@@ -39,24 +39,13 @@ function mkBox(id: string, label: string, items: any[], value: any, mode?: strin
   };
 }
 
-function rst() {
-  ui.value = {
-    loading: false,
-    msg: "",
-    src: "direct",
-  };
-
-  boxList.value = [];
-  guideList.value = [];
-}
-
-function getBox(id: string) {
+export function getBox(id: string) {
   return _.find(boxList.value, function (it: any) {
     return _.get(it, "id") === id;
   }) || null;
 }
 
-function setItm(id: string, items: any[], nextVal?: any) {
+export function setItm(id: string, items: any[], nextVal?: any) {
   var box = getBox(id);
 
   if (!box) {
@@ -71,7 +60,7 @@ function setItm(id: string, items: any[], nextVal?: any) {
   }
 }
 
-function setVal(id: string, val: any) {
+export function setVal(id: string, val: any) {
   var box = getBox(id);
 
   if (!box) {
@@ -81,7 +70,7 @@ function setVal(id: string, val: any) {
   _.set(box, "val", val);
 }
 
-function rstVal(id: string) {
+export function rstVal(id: string) {
   var box = getBox(id);
 
   if (!box) {
@@ -107,7 +96,7 @@ async function callApi(payload: any) {
   });
 }
 
-async function chg(id: string, nextVal: any) {
+export async function chg(id: string, nextVal: any) {
   var box = getBox(id);
 
   if (!box) {
@@ -161,12 +150,7 @@ async function chg(id: string, nextVal: any) {
   });
 }
 
-function boot(qry?: Record<string, any>) {
-  rst();
-
-  ui.value.src = String(_.get(qry, "src", "direct"));
-  ui.value.msg = "셀렉트 샘플을 불러왔습니다.";
-
+function seed() {
   guideList.value = [
     mkGuide("free", "FREE", "변경을 그대로 유지하고 API를 호출합니다."),
     mkGuide("back", "BACK", "안내 후 이전에 선택했던 값으로 복원합니다."),
@@ -212,22 +196,10 @@ function boot(qry?: Record<string, any>) {
   ];
 }
 
-const data = {
-  ui: ui,
-  boxList: boxList,
-  guideList: guideList,
-  tools: {
-    boot: boot,
-    chg: chg,
-    setItm: setItm,
-    setVal: setVal,
-    rstVal: rstVal,
-    getBox: getBox,
-  },
-};
+export function setSrc(src?: any) {
+  ui.value.loading = false;
+  ui.value.src = String(src || "direct");
+  ui.value.msg = "셀렉트 샘플을 불러왔습니다.";
+}
 
-export const selectPageSvc = {
-  getData: function () {
-    return data;
-  },
-};
+seed();
