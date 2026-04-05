@@ -39,45 +39,10 @@ function mkBox(id: string, label: string, items: any[], value: any, mode?: strin
   };
 }
 
-export function getBox(id: string) {
+function getBox(id: string) {
   return _.find(boxList.value, function (it: any) {
     return _.get(it, "id") === id;
   }) || null;
-}
-
-export function setItm(id: string, items: any[], nextVal?: any) {
-  var box = getBox(id);
-
-  if (!box) {
-    return;
-  }
-
-  _.set(box, "itemList", mkOpt(items));
-
-  if (!_.isNil(nextVal)) {
-    _.set(box, "val", nextVal);
-    _.set(box, "prvVal", nextVal);
-  }
-}
-
-export function setVal(id: string, val: any) {
-  var box = getBox(id);
-
-  if (!box) {
-    return;
-  }
-
-  _.set(box, "val", val);
-}
-
-export function rstVal(id: string) {
-  var box = getBox(id);
-
-  if (!box) {
-    return;
-  }
-
-  _.set(box, "val", _.get(box, "prvVal"));
 }
 
 async function callApi(payload: any) {
