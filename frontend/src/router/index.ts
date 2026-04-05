@@ -22,7 +22,7 @@ const routes = [
   { path: "/premium-calculator", component: PremiumCalculatorPage },
   { path: "/premium-calculator-packages", component: PremiumCalculatorPackagesPage },
   { path: "/insta-lab", component: InstaLabPage },
-  { path: "/select-page", component: SelectPage },
+  { path: "/select-page", component: SelectPage, meta: { shell: "wide" } },
 ];
 
 const router = createRouter({
