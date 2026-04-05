@@ -9,6 +9,7 @@ import UwOtherProductPage from "../pages/UwOtherProductPage.vue";
 import PremiumCalculatorPage from "../pages/PremiumCalculatorPage.vue";
 import PremiumCalculatorPackagesPage from "../pages/PremiumCalculatorPackagesPage.vue";
 import InstaLabPage from "../pages/InstaLabPage.vue";
+import SelectPage from "../pages/SelectPage.vue";
 
 const routes = [
   { path: "/login", component: LoginPage },
@@ -21,6 +22,7 @@ const routes = [
   { path: "/premium-calculator", component: PremiumCalculatorPage },
   { path: "/premium-calculator-packages", component: PremiumCalculatorPackagesPage },
   { path: "/insta-lab", component: InstaLabPage },
+  { path: "/select-page", component: SelectPage },
 ];
 
 const router = createRouter({
