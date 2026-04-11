@@ -1,13 +1,6 @@
 package com.bomin.todo.premiumcalc.service;
 
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.CalculateRequestDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.CalculateResponseDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.ConfigResponseDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.CoverageAmountResultDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.RecommendationResponseDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.RecommendationResultDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.TreatyConfigDto;
-import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.TreatyJoinAmountDto;
+import com.bomin.todo.premiumcalc.dto.PremiumCalculatorDto.*;
 import com.bomin.todo.premiumcalc.mapper.PremiumCalcInputSnapshotMapper;
 import com.bomin.todo.premiumcalc.model.PremiumCalcInputSnapshot;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -15,11 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class PremiumCalculatorService {
@@ -74,6 +63,7 @@ public class PremiumCalculatorService {
         }
 
         if (calculationMode == CalculationMode.COMPOUND) {
+
             return calculateCompound(designInputKey, selectedRecommendationIndex, treatyJoinAmounts, timestamp, session, userId);
         }
 
