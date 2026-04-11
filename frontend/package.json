@@ -10,7 +10,8 @@
     "test:quest": "tsx tests/questStore.test.ts",
     "qa": "playwright test",
     "qa:dashboard": "playwright test tests/qa/dashboard.spec.ts",
-    "qa:premium": "playwright test tests/qa/premium-calculator.spec.ts"
+    "qa:premium": "playwright test tests/qa/premium-calculator.spec.ts",
+    "qa:radio-checkbox": "playwright test tests/qa/radio-checkbox.spec.ts"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

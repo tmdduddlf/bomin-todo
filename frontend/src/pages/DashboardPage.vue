@@ -48,6 +48,12 @@
       <button class="button-ghost preview-fx-btn" type="button" @click="goInstaLab">
         인스타 프론트 랩
       </button>
+      <button class="button-ghost preview-fx-btn" type="button" @click="goRadioPage">
+        라디오 버튼 샘플
+      </button>
+      <button class="button-ghost preview-fx-btn" type="button" @click="goCheckboxPage">
+        체크박스 샘플
+      </button>
     </div>
 
     <div class="card neo-card form-card">
@@ -281,6 +287,14 @@ const goPremiumCalculator = () => {
 
 const goInstaLab = () => {
   router.push("/insta-lab");
+};
+
+const goRadioPage = () => {
+  router.push("/radio-page");
+};
+
+const goCheckboxPage = () => {
+  router.push("/checkbox-page");
 };
 
 const submitTask = async () => {

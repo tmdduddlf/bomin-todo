@@ -18,6 +18,15 @@
         </button>
       </form>
 
+      <div class="sample-links">
+        <button class="button-ghost" type="button" @click="goRadioPage">
+          라디오 버튼 샘플
+        </button>
+        <button class="button-ghost" type="button" @click="goCheckboxPage">
+          체크박스 샘플
+        </button>
+      </div>
+
       <div v-if="error" class="alert error">
         <strong>로그인 실패</strong>
         <div>{{ errorMessage }}</div>
@@ -59,6 +68,14 @@ const submit = async () => {
     router.push("/");
   }
 };
+
+const goRadioPage = () => {
+  router.push("/radio-page");
+};
+
+const goCheckboxPage = () => {
+  router.push("/checkbox-page");
+};
 </script>
 
 <style scoped>
@@ -77,6 +94,12 @@ const submit = async () => {
   margin-top: 20px;
   display: grid;
   gap: 12px;
+}
+
+.sample-links {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
 }
 
 .field {

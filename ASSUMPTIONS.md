@@ -73,6 +73,7 @@
 - 신규 CC/SF 화면은 현재 화면 원천 계산결과를 2칸짜리 `planTabList`에 유지하고, `planTabList[0]`은 추천탭, `planTabList[1]`은 셀프탭 슬롯으로 고정한다고 가정한다.
 - 신규 CC/SF 화면의 `selectedPackageTab`, `selectedCcIndex`, `tabCustomInfo`는 프론트 서비스 반응형 상태로 관리한다고 가정한다.
 - 신규 CC/SF 화면의 `tabCustomInfo`는 현재 선택된 탭 슬롯(`planTabList[0]` 또는 `planTabList[1]`)을 기반으로 만든 화면 전용 가공 데이터라고 가정한다.
+- `FcareRules`는 입력 설계 특약을 treatyId 기준으로 1차 dedupe(첫 값 유지)하고, while 안정화 루프에서 제거 규칙과 그룹 연쇄 제거를 반복 적용해 최종 유효 특약/제거 사유를 산출한다고 가정한다.
 - 신규 CC/SF 일반 진입/새로고침은 `planType=template`, `timestamp` 복원은 `planType=compound`, 화면 수정 재계산은 `planType=single`으로 같은 계산 API를 호출한다고 가정한다.
 - 신규 CC/SF `single` 계산 입력의 `treatyRequestList[].joinAmount`는 원 단위(예: `5000000`)로 전달하고, 내부 계산 시 만원 단위(`500`)로 정규화한다고 가정한다.
 - 신규 CC/SF 화면은 최초 `template/compound` 계산 응답 1건으로 `planTabList[0]`, `planTabList[1]`을 모두 시드하고, 이후 계산 응답은 `synchronize` 함수에서 `selectedPackageTab`, `selectedCcIndex`, 해당 탭 슬롯, `tabCustomInfo`를 함께 동기화한다고 가정한다.
