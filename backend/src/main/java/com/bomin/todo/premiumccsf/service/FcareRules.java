@@ -45,11 +45,11 @@ public final class FcareRules {
         EXCLUSIVE_RULES.put(Integer.valueOf(30), setOf(31, 32));
 
         // 40번은 0번 가입금액이 1000 이상이어야 한다.
-        MIN_JOIN_AMOUNT_RULES.put(Integer.valueOf(40), new AmountRule(0, 1000L));
+        MIN_JOIN_AMOUNT_RULES.put(Integer.valueOf(40), new AmountRule(0, "1000"));
         // 41번은 2번 가입금액이 2000 이상이어야 한다.
-        MIN_JOIN_AMOUNT_RULES.put(Integer.valueOf(41), new AmountRule(2, 2000L));
+        MIN_JOIN_AMOUNT_RULES.put(Integer.valueOf(41), new AmountRule(2, "2000"));
         // 42번은 10번 가입금액이 500 이상이어야 한다.
-        MIN_JOIN_AMOUNT_RULES.put(Integer.valueOf(42), new AmountRule(10, 500L));
+        MIN_JOIN_AMOUNT_RULES.put(Integer.valueOf(42), new AmountRule(10, "500"));
 
         // 아래는 특약별 허용 보험나이 구간이다.
         AGE_RULES.put(Integer.valueOf(0), new AgeRule(20, 60));
@@ -287,7 +287,7 @@ public final class FcareRules {
                 }
 
                 // 기준 특약이 있더라도 가입금액이 기준보다 작으면 제거한다.
-                if (requiredDesign.getJoinAmount() < amountRule.getMinJoinAmount()) {
+                if (toLong(requiredDesign.getJoinAmount()) < toLong(amountRule.getMinJoinAmount())) {
                     markRemoved(
                             removedThisRound,
                             removedReasonSetMap,
@@ -445,6 +445,26 @@ public final class FcareRules {
         return new ArrayList<TreatyDesign>(source);
     }
 
+    // 가입금액은 입력/룰 정의를 모두 String으로 통일하되,
+    // 비교가 필요할 때만 숫자로 바꿔서 처리한다.
+    // null, 공백, 숫자 아님 같은 값은 0으로 간주해서 엔진이 죽지 않게 한다.
+    private static long toLong(String value) {
+        if (value == null) {
+            return 0L;
+        }
+
+        value = value.trim();
+        if ("".equals(value)) {
+            return 0L;
+        }
+
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
+    }
+
     // Java 6에는 Set.of(...)가 없기 때문에
     // 예제 룰 데이터를 짧게 쓰려고 작은 헬퍼를 직접 만들었다.
     private static Set<Integer> setOf(int value1) {
@@ -487,11 +507,11 @@ public final class FcareRules {
     private static void runCaseNoRemoval() {
         List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
 
-        inputTreatyDesigns.add(new TreatyDesign(0, 1500L));
-        inputTreatyDesigns.add(new TreatyDesign(10, 500L));
-        inputTreatyDesigns.add(new TreatyDesign(40, 100L));
-        inputTreatyDesigns.add(new TreatyDesign(42, 500L));
-        inputTreatyDesigns.add(new TreatyDesign(30, 100L));
+        inputTreatyDesigns.add(new TreatyDesign(0, "1500"));
+        inputTreatyDesigns.add(new TreatyDesign(10, "500"));
+        inputTreatyDesigns.add(new TreatyDesign(40, "100"));
+        inputTreatyDesigns.add(new TreatyDesign(42, "500"));
+        inputTreatyDesigns.add(new TreatyDesign(30, "100"));
 
         printCaseResult(
                 "CASE-1 NO REMOVAL",
@@ -508,10 +528,10 @@ public final class FcareRules {
     private static void runCaseAmountAndGroupChain() {
         List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
 
-        inputTreatyDesigns.add(new TreatyDesign(0, 1500L));
-        inputTreatyDesigns.add(new TreatyDesign(10, 500L));
-        inputTreatyDesigns.add(new TreatyDesign(40, 100L));
-        inputTreatyDesigns.add(new TreatyDesign(41, 100L));
+        inputTreatyDesigns.add(new TreatyDesign(0, "1500"));
+        inputTreatyDesigns.add(new TreatyDesign(10, "500"));
+        inputTreatyDesigns.add(new TreatyDesign(40, "100"));
+        inputTreatyDesigns.add(new TreatyDesign(41, "100"));
 
         printCaseResult(
                 "CASE-2 AMOUNT + GROUP CHAIN",
@@ -527,10 +547,10 @@ public final class FcareRules {
     private static void runCaseAgeOnlyPartialRemoval() {
         List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
 
-        inputTreatyDesigns.add(new TreatyDesign(2, 1000L));
-        inputTreatyDesigns.add(new TreatyDesign(3, 1000L));
-        inputTreatyDesigns.add(new TreatyDesign(11, 500L));
-        inputTreatyDesigns.add(new TreatyDesign(30, 100L));
+        inputTreatyDesigns.add(new TreatyDesign(2, "1000"));
+        inputTreatyDesigns.add(new TreatyDesign(3, "1000"));
+        inputTreatyDesigns.add(new TreatyDesign(11, "500"));
+        inputTreatyDesigns.add(new TreatyDesign(30, "100"));
 
         printCaseResult(
                 "CASE-3 AGE PARTIAL REMOVAL",
@@ -572,15 +592,15 @@ public final class FcareRules {
         int insuranceAge = 58;
 
         // 테스트 입력을 순서대로 적재한다.
-        inputTreatyDesigns.add(new TreatyDesign(0, 1500L));
-        inputTreatyDesigns.add(new TreatyDesign(1, 1000L));
-        inputTreatyDesigns.add(new TreatyDesign(2, 1000L));
-        inputTreatyDesigns.add(new TreatyDesign(3, 1000L));
-        inputTreatyDesigns.add(new TreatyDesign(10, 500L));
-        inputTreatyDesigns.add(new TreatyDesign(11, 500L));
-        inputTreatyDesigns.add(new TreatyDesign(40, 100L));
-        inputTreatyDesigns.add(new TreatyDesign(41, 100L));
-        inputTreatyDesigns.add(new TreatyDesign(999, 100L));
+        inputTreatyDesigns.add(new TreatyDesign(0, "1500"));
+        inputTreatyDesigns.add(new TreatyDesign(1, "1000"));
+        inputTreatyDesigns.add(new TreatyDesign(2, "1000"));
+        inputTreatyDesigns.add(new TreatyDesign(3, "1000"));
+        inputTreatyDesigns.add(new TreatyDesign(10, "500"));
+        inputTreatyDesigns.add(new TreatyDesign(11, "500"));
+        inputTreatyDesigns.add(new TreatyDesign(40, "100"));
+        inputTreatyDesigns.add(new TreatyDesign(41, "100"));
+        inputTreatyDesigns.add(new TreatyDesign(999, "100"));
 
         // 제거 id, 제거 사유, 최종 생존 리스트를 같이 찍어보면
         // 룰이 기대한 순서대로 동작했는지 빠르게 검증할 수 있다.
@@ -595,9 +615,9 @@ public final class FcareRules {
     // TreatyDesign은 화면/호출부에서 들어오는 "설계 특약 1건"을 표현하는 단순 모델이다.
     public static final class TreatyDesign {
         private final int treatyId;
-        private final long joinAmount;
+        private final String joinAmount;
 
-        public TreatyDesign(int treatyId, long joinAmount) {
+        public TreatyDesign(int treatyId, String joinAmount) {
             this.treatyId = treatyId;
             this.joinAmount = joinAmount;
         }
@@ -606,7 +626,7 @@ public final class FcareRules {
             return treatyId;
         }
 
-        public long getJoinAmount() {
+        public String getJoinAmount() {
             return joinAmount;
         }
 
@@ -619,9 +639,9 @@ public final class FcareRules {
     // "어떤 기준 특약이 얼마 이상이어야 하는가"를 표현하는 룰 모델이다.
     public static final class AmountRule {
         private final int requiredTreatyId;
-        private final long minJoinAmount;
+        private final String minJoinAmount;
 
-        public AmountRule(int requiredTreatyId, long minJoinAmount) {
+        public AmountRule(int requiredTreatyId, String minJoinAmount) {
             this.requiredTreatyId = requiredTreatyId;
             this.minJoinAmount = minJoinAmount;
         }
@@ -630,7 +650,7 @@ public final class FcareRules {
             return requiredTreatyId;
         }
 
-        public long getMinJoinAmount() {
+        public String getMinJoinAmount() {
             return minJoinAmount;
         }
     }
