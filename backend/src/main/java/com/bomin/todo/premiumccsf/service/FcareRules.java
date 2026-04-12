@@ -470,6 +470,102 @@ public final class FcareRules {
         return set;
     }
 
+    // 아래 3개 메서드는 "기존 main의 대표 케이스 외에"
+    // 다른 패턴도 손쉽게 눈으로 검증하려고 만든 샘플 러너다.
+    // 핵심은 다음 3가지를 같이 보는 것이다.
+    // 1. 내가 예상한 제거 개수와 실제 제거 개수가 같은가
+    // 2. 어떤 특약이 왜 제거됐는가
+    // 3. 생각하지 못한 연쇄 제거가 새어 나오지 않았는가
+    private static void runAdditionalCases() {
+        runCaseNoRemoval();
+        runCaseAmountAndGroupChain();
+        runCaseAgeOnlyPartialRemoval();
+    }
+
+    // 이 케이스는 "아무도 제거되지 않아야 한다"는 기준 케이스다.
+    // 이런 케이스가 있어야 룰 엔진이 불필요하게 특약을 잘못 지우는지 확인할 수 있다.
+    private static void runCaseNoRemoval() {
+        List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
+
+        inputTreatyDesigns.add(new TreatyDesign(0, 1500L));
+        inputTreatyDesigns.add(new TreatyDesign(10, 500L));
+        inputTreatyDesigns.add(new TreatyDesign(40, 100L));
+        inputTreatyDesigns.add(new TreatyDesign(42, 500L));
+        inputTreatyDesigns.add(new TreatyDesign(30, 100L));
+
+        printCaseResult(
+                "CASE-1 NO REMOVAL",
+                "예상: 5개 중 0개 제거, 모두 생존해야 한다.",
+                inputTreatyDesigns,
+                40,
+                0
+        );
+    }
+
+    // 이 케이스는 가입금액 의존 룰 + 그룹 연쇄 제거가 같이 도는지 보기 위한 케이스다.
+    // 41은 2번 특약이 없어서 먼저 제거되고,
+    // 41이 속한 AMOUNT_DEP 그룹 때문에 40도 같이 제거되는지 확인한다.
+    private static void runCaseAmountAndGroupChain() {
+        List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
+
+        inputTreatyDesigns.add(new TreatyDesign(0, 1500L));
+        inputTreatyDesigns.add(new TreatyDesign(10, 500L));
+        inputTreatyDesigns.add(new TreatyDesign(40, 100L));
+        inputTreatyDesigns.add(new TreatyDesign(41, 100L));
+
+        printCaseResult(
+                "CASE-2 AMOUNT + GROUP CHAIN",
+                "예상: 4개 중 2개 제거. 41은 기준 특약 누락으로 제거, 40은 같은 그룹 연쇄 제거로 빠져야 한다.",
+                inputTreatyDesigns,
+                40,
+                2
+        );
+    }
+
+    // 이 케이스는 나이 조건만으로 일부 특약이 제거되는지 보기 위한 케이스다.
+    // 복잡한 필수/배타 영향 없이도 age rule이 명확하게 동작하는지 확인하기 좋다.
+    private static void runCaseAgeOnlyPartialRemoval() {
+        List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
+
+        inputTreatyDesigns.add(new TreatyDesign(2, 1000L));
+        inputTreatyDesigns.add(new TreatyDesign(3, 1000L));
+        inputTreatyDesigns.add(new TreatyDesign(11, 500L));
+        inputTreatyDesigns.add(new TreatyDesign(30, 100L));
+
+        printCaseResult(
+                "CASE-3 AGE PARTIAL REMOVAL",
+                "예상: 4개 중 3개 제거. 2, 3, 11은 나이 초과로 제거되고 30은 살아남아야 한다.",
+                inputTreatyDesigns,
+                58,
+                3
+        );
+    }
+
+    // 케이스별 결과를 같은 포맷으로 출력해 주는 공통 메서드다.
+    // 사람이 로그를 읽을 때 예상과 실제를 바로 비교할 수 있게 만든다.
+    private static void printCaseResult(String caseName,
+                                        String expectation,
+                                        List<TreatyDesign> inputTreatyDesigns,
+                                        int insuranceAge,
+                                        int expectedRemovedCount) {
+        List<Integer> removedTreatyIdList = findRemovedTreatyIdList(inputTreatyDesigns, insuranceAge);
+        Map<Integer, List<String>> removedReasonMap = findRemovedTreatyReasonMap(inputTreatyDesigns, insuranceAge);
+        List<TreatyDesign> validTreatyDesignList = validateAndFilter(inputTreatyDesigns, insuranceAge);
+        boolean countMatched = removedTreatyIdList.size() == expectedRemovedCount;
+
+        System.out.println("");
+        System.out.println("========== " + caseName + " ==========");
+        System.out.println("expectation = " + expectation);
+        System.out.println("insuranceAge = " + insuranceAge);
+        System.out.println("inputTreatyDesignList = " + inputTreatyDesigns);
+        System.out.println("expectedRemovedCount = " + expectedRemovedCount);
+        System.out.println("actualRemovedCount = " + removedTreatyIdList.size());
+        System.out.println("countMatched = " + countMatched);
+        System.out.println("removedTreatyIdList = " + removedTreatyIdList);
+        System.out.println("removedReasonMap = " + removedReasonMap);
+        System.out.println("validTreatyDesignList = " + validTreatyDesignList);
+    }
+
     // main은 이 파일만 단독으로 실행해서 룰을 눈으로 검증할 수 있게 넣어둔 샘플 실행 코드다.
     public static void main(String[] args) {
         List<TreatyDesign> inputTreatyDesigns = new ArrayList<TreatyDesign>();
@@ -491,6 +587,9 @@ public final class FcareRules {
         System.out.println("removedTreatyIdList = " + findRemovedTreatyIdList(inputTreatyDesigns, insuranceAge));
         System.out.println("removedReasonMap = " + findRemovedTreatyReasonMap(inputTreatyDesigns, insuranceAge));
         System.out.println("validTreatyDesignList = " + validateAndFilter(inputTreatyDesigns, insuranceAge));
+
+        // 기존 대표 케이스 출력 뒤에 추가 검증 케이스들도 이어서 실행한다.
+        runAdditionalCases();
     }
 
     // TreatyDesign은 화면/호출부에서 들어오는 "설계 특약 1건"을 표현하는 단순 모델이다.
