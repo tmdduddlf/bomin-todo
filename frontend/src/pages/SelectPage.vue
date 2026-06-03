@@ -85,7 +85,7 @@
 
 <script setup lang="ts">
 import _ from "lodash";
-import { reactive, watch } from "vue";
+import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import BaseSelectBox from "../components/common/BaseSelectBox.vue";
 
@@ -166,13 +166,13 @@ const guideList = [
   },
 ];
 
-const ui = reactive<any>({
+const ui = ref<any>({
   loading: false,
   msg: "셀렉트 샘플을 불러왔습니다.",
   src: "direct",
 });
 
-const selected = reactive<any>({
+const selected = ref<any>({
   planType: "STANDARD",
   payMethod: "MONTHLY",
   napTerm: "20",
@@ -180,14 +180,14 @@ const selected = reactive<any>({
   riderYn: "Y",
 });
 
-const itemMap = reactive<any>({});
+const itemMap = ref<any>({});
 
 watch(
   function () {
     return route.query.src;
   },
   function (src) {
-    ui.src = String(src || "direct");
+    ui.value.src = String(src || "direct");
   },
   {
     immediate: true,
@@ -284,15 +284,15 @@ function setState(nextSelected: any, nextItemMap: any) {
 
   for (i = 0; i < boxIds.length; i += 1) {
     boxId = String(boxIds[i] || "");
-    selected[boxId] = String(_.get(nextSelected, boxId, ""));
-    itemMap[boxId] = _.get(nextItemMap, boxId, []);
+    selected.value[boxId] = String(_.get(nextSelected, boxId, ""));
+    itemMap.value[boxId] = _.get(nextItemMap, boxId, []);
   }
 }
 
 function onSelectChange(payload: any) {
-  var prevSelected = _.cloneDeep(selected);
-  var prevItemMap = _.cloneDeep(itemMap);
-  var draftSelected = _.cloneDeep(selected);
+  var prevSelected = _.cloneDeep(selected.value);
+  var prevItemMap = _.cloneDeep(itemMap.value);
+  var draftSelected = _.cloneDeep(selected.value);
   var nextItemMap = {};
   var nextSelected = {};
 
@@ -308,20 +308,20 @@ function onSelectChange(payload: any) {
   if (isRejectState(nextSelected)) {
     window.alert("가입금액은 최대 3,000만원까지 선택할 수 있습니다.");
     setState(prevSelected, prevItemMap);
-    ui.loading = false;
-    ui.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경이 취소되어 이전 상태로 복원되었습니다.`;
+    ui.value.loading = false;
+    ui.value.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경이 취소되어 이전 상태로 복원되었습니다.`;
     return false;
   }
 
   setState(nextSelected, nextItemMap);
-  ui.loading = false;
-  ui.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경을 반영했습니다.`;
+  ui.value.loading = false;
+  ui.value.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경을 반영했습니다.`;
   return true;
 }
 
 function initState() {
-  var nextItemMap = buildItemMap(selected);
-  var nextSelected = normalizeSelected(selected, nextItemMap);
+  var nextItemMap = buildItemMap(selected.value);
+  var nextSelected = normalizeSelected(selected.value, nextItemMap);
 
   setState(nextSelected, nextItemMap);
 }
