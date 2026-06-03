@@ -5,8 +5,8 @@
         <div class="eyebrow">SELECT LAB</div>
         <h1>셀렉트 박스 패턴 샘플</h1>
         <p>
-          화면 상태는 모두 서비스 TS에서 관리하고, 뷰는 데이터를 받아 그리는 데 집중합니다.
-          변경 허용, 변경 복원, 복원 후 API 호출 3가지 케이스를 한 화면에 모았습니다.
+          부모가 5개 셀렉트의 아이템과 선택값을 모두 관리하고,
+          자식은 표시와 변경 이벤트 전달만 담당합니다.
         </p>
       </div>
 
@@ -26,16 +26,35 @@
             <div class="panel-kicker">Pattern</div>
             <h2>셀렉트 박스 목록</h2>
           </div>
-          <span class="panel-badge">{{ boxList.length }} items</span>
+          <span class="panel-badge">{{ boxIds.length }} items</span>
         </div>
 
         <div class="sel-body">
-          <AppSelectBox
-            v-for="box in boxList"
-            :key="box.id"
-            :box="box"
-            @chg="onChg"
-          />
+          <article
+            v-for="boxId in boxIds"
+            :key="boxId"
+            class="sel-box"
+          >
+            <div class="sel-meta">
+              <div>
+                <label class="sel-label" :for="boxId">{{ _.get(boxLabelMap, boxId, "") }}</label>
+                <p class="sel-desc">{{ _.get(boxDescMap, boxId, "") }}</p>
+              </div>
+              <span class="sel-mode">{{ String(boxId || "").toUpperCase() }}</span>
+            </div>
+
+            <BaseSelectBox
+              :box-id="String(boxId)"
+              :items="_.get(itemMap, boxId, [])"
+              :model-value="String(_.get(selected, boxId, ''))"
+              :change-fn="onSelectChange"
+            />
+
+            <div class="sel-foot">
+              <span>현재값 {{ String(_.get(selected, boxId, "")) }}</span>
+              <span>아이템수 {{ _.get(_.get(itemMap, boxId, []), "length", 0) }}</span>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -65,33 +84,253 @@
 </template>
 
 <script setup lang="ts">
-import { watch } from "vue";
+import _ from "lodash";
+import { reactive, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import AppSelectBox from "../components/common/AppSelectBox.vue";
-import { boxList, chg, guideList, setSrc, ui } from "../services/selectPageService";
+import BaseSelectBox from "../components/common/BaseSelectBox.vue";
 
 const route = useRoute();
 const router = useRouter();
+
+const boxIds = [
+  "planType",
+  "payMethod",
+  "napTerm",
+  "joinAmount",
+  "riderYn",
+];
+
+const boxLabelMap = {
+  planType: "플랜 유형",
+  payMethod: "납입 방법",
+  napTerm: "납입 기간",
+  joinAmount: "가입 금액",
+  riderYn: "특약 가입 여부",
+};
+
+const boxDescMap = {
+  planType: "PREMIUM 선택 시 다른 셀렉트 아이템도 함께 바뀝니다.",
+  payMethod: "YEARLY 선택 시 납입기간이 다시 계산됩니다.",
+  napTerm: "다른 셀렉트 규칙에 의해 목록과 선택값이 보정됩니다.",
+  joinAmount: "최종 가입금액이 3,000만원을 넘으면 전체 상태를 원복합니다.",
+  riderYn: "특약 가입 여부에 따라 가입금액 목록이 달라집니다.",
+};
+
+const baseItemMap = {
+  planType: [
+    { label: "기본형", value: "BASIC" },
+    { label: "표준형", value: "STANDARD" },
+    { label: "프리미엄형", value: "PREMIUM" },
+  ],
+  payMethod: [
+    { label: "월납", value: "MONTHLY" },
+    { label: "연납", value: "YEARLY" },
+  ],
+  napTerm: [
+    { label: "10년납", value: "10" },
+    { label: "20년납", value: "20" },
+    { label: "30년납", value: "30" },
+  ],
+  joinAmount: [
+    { label: "1,000만원", value: "10000000" },
+    { label: "2,000만원", value: "20000000" },
+    { label: "3,000만원", value: "30000000" },
+    { label: "4,000만원", value: "40000000" },
+  ],
+  riderYn: [
+    { label: "가입", value: "Y" },
+    { label: "미가입", value: "N" },
+  ],
+};
+
+const guideList = [
+  {
+    mode: "premium",
+    title: "PREMIUM",
+    text: "프리미엄형이면 납입기간, 가입금액, 특약가입여부 목록이 다시 만들어집니다.",
+  },
+  {
+    mode: "yearly",
+    title: "YEARLY",
+    text: "연납이면 납입기간이 20년납만 남도록 다시 만들어집니다.",
+  },
+  {
+    mode: "rider",
+    title: "RIDER",
+    text: "특약 가입이면 가입금액이 1천/2천만원만 가능하도록 다시 만들어집니다.",
+  },
+  {
+    mode: "reject",
+    title: "REJECT",
+    text: "최종 가입금액이 3,000만원을 넘으면 alert 후 변경 전 selected와 itemMap 전체를 원복합니다.",
+  },
+];
+
+const ui = reactive<any>({
+  loading: false,
+  msg: "셀렉트 샘플을 불러왔습니다.",
+  src: "direct",
+});
+
+const selected = reactive<any>({
+  planType: "STANDARD",
+  payMethod: "MONTHLY",
+  napTerm: "20",
+  joinAmount: "20000000",
+  riderYn: "Y",
+});
+
+const itemMap = reactive<any>({});
 
 watch(
   function () {
     return route.query.src;
   },
   function (src) {
-    setSrc(src);
+    ui.src = String(src || "direct");
   },
   {
     immediate: true,
   },
 );
 
-function onChg(id: string, val: string) {
-  void chg(id, val);
+// 선택값을 기준으로 5개 셀렉트 아이템 목록을 다시 만든다.
+function buildItemMap(curSelected: any) {
+  var nextItemMap = _.cloneDeep(baseItemMap);
+  var workSelected = _.cloneDeep(curSelected);
+
+  if (_.eq(_.get(workSelected, "planType", ""), "PREMIUM")) {
+    nextItemMap.napTerm = [
+      { label: "20년납", value: "20" },
+      { label: "30년납", value: "30" },
+    ];
+    nextItemMap.joinAmount = [
+      { label: "2,000만원", value: "20000000" },
+      { label: "3,000만원", value: "30000000" },
+      { label: "4,000만원", value: "40000000" },
+    ];
+    nextItemMap.riderYn = [
+      { label: "미가입", value: "N" },
+    ];
+
+    if (_.isEmpty(nextItemMap.riderYn) === false) {
+      workSelected.riderYn = String(_.get(nextItemMap, "riderYn[0].value", ""));
+    }
+  }
+
+  if (_.eq(_.get(workSelected, "payMethod", ""), "YEARLY")) {
+    nextItemMap.napTerm = [
+      { label: "20년납", value: "20" },
+    ];
+  }
+
+  if (_.eq(_.get(workSelected, "riderYn", ""), "Y")) {
+    nextItemMap.joinAmount = [
+      { label: "1,000만원", value: "10000000" },
+      { label: "2,000만원", value: "20000000" },
+    ];
+  }
+
+  return nextItemMap;
+}
+
+// 새 아이템 목록에 없는 선택값은 첫 번째 값으로 보정한다.
+function normalizeSelected(curSelected: any, curItemMap: any) {
+  var nextSelected = _.cloneDeep(curSelected);
+  var boxId = "";
+  var items = [];
+  var item = {};
+  var hasValue = false;
+  var i = 0;
+  var j = 0;
+
+  for (i = 0; i < boxIds.length; i += 1) {
+    boxId = String(boxIds[i] || "");
+    items = _.get(curItemMap, boxId, []);
+
+    if (_.isEmpty(items)) {
+      nextSelected[boxId] = "";
+      continue;
+    }
+
+    hasValue = false;
+
+    for (j = 0; j < items.length; j += 1) {
+      item = _.get(items, j, {});
+
+      if (_.eq(String(_.get(item, "value", "")), String(_.get(nextSelected, boxId, "")))) {
+        hasValue = true;
+        break;
+      }
+    }
+
+    if (hasValue === false) {
+      nextSelected[boxId] = String(_.get(items, "[0].value", ""));
+    }
+  }
+
+  return nextSelected;
+}
+
+// 최종 상태가 업무적으로 허용되지 않는지 검사한다.
+function isRejectState(curSelected: any) {
+  return Number(_.get(curSelected, "joinAmount", 0)) > 30000000;
+}
+
+// selected 와 itemMap 을 한 번에 반영한다.
+function setState(nextSelected: any, nextItemMap: any) {
+  var boxId = "";
+  var i = 0;
+
+  for (i = 0; i < boxIds.length; i += 1) {
+    boxId = String(boxIds[i] || "");
+    selected[boxId] = String(_.get(nextSelected, boxId, ""));
+    itemMap[boxId] = _.get(nextItemMap, boxId, []);
+  }
+}
+
+function onSelectChange(payload: any) {
+  var prevSelected = _.cloneDeep(selected);
+  var prevItemMap = _.cloneDeep(itemMap);
+  var draftSelected = _.cloneDeep(selected);
+  var nextItemMap = {};
+  var nextSelected = {};
+
+  if (_.eq(String(_.get(payload, "prevValue", "")), String(_.get(payload, "nextValue", "")))) {
+    return true;
+  }
+
+  draftSelected[String(_.get(payload, "boxId", ""))] = String(_.get(payload, "nextValue", ""));
+
+  nextItemMap = buildItemMap(draftSelected);
+  nextSelected = normalizeSelected(draftSelected, nextItemMap);
+
+  if (isRejectState(nextSelected)) {
+    window.alert("가입금액은 최대 3,000만원까지 선택할 수 있습니다.");
+    setState(prevSelected, prevItemMap);
+    ui.loading = false;
+    ui.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경이 취소되어 이전 상태로 복원되었습니다.`;
+    return false;
+  }
+
+  setState(nextSelected, nextItemMap);
+  ui.loading = false;
+  ui.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경을 반영했습니다.`;
+  return true;
+}
+
+function initState() {
+  var nextItemMap = buildItemMap(selected);
+  var nextSelected = normalizeSelected(selected, nextItemMap);
+
+  setState(nextSelected, nextItemMap);
 }
 
 function goDash() {
   router.push("/");
 }
+
+initState();
 </script>
 
 <style scoped>
@@ -223,6 +462,49 @@ function goDash() {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.sel-box {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 3px solid #102216;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 210, 117, 0.45), transparent 36%),
+    #fffef7;
+  box-shadow: 8px 8px 0 rgba(16, 34, 22, 0.14);
+}
+
+.sel-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.sel-label {
+  font-size: 13px;
+  font-weight: 900;
+  display: block;
+}
+
+.sel-desc {
+  margin: 6px 0 0;
+  color: #4b5e52;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sel-mode {
+  flex: none;
+  padding: 8px 10px;
+  border: 3px solid #102216;
+  border-radius: 999px;
+  background: #102216;
+  color: #fffef7;
+  font-size: 11px;
+  font-weight: 900;
+}
+
 .sel-note {
   display: grid;
   gap: 8px;
@@ -256,6 +538,15 @@ function goDash() {
   color: #45564a;
   font-size: 13px;
   line-height: 1.45;
+}
+
+.sel-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #5b6b61;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 @media (max-width: 1040px) {
@@ -292,6 +583,13 @@ function goDash() {
 
   .sel-hero-copy h1 {
     font-size: 34px;
+  }
+}
+
+@media (max-width: 720px) {
+  .sel-meta,
+  .sel-foot {
+    display: grid;
   }
 }
 </style>

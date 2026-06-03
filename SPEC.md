@@ -27,7 +27,7 @@
 - timestamp 쿼리스트링으로 특정 입력 스냅샷을 복원 계산할 수 있어야 하며, 결과는 항상 추천설계 3개를 반환한다.
 - 특약은 부모-자식 관계를 가질 수 있으며, 부모 미가입 상태에서는 자식 특약 가입금액을 0으로 제한한다.
 - 신규 CC/SF 보험료 패키지 화면(`/premium-calculator-packages`)은 기존 premiumcalc와 완전히 분리된 신규 API와 신규 계산 로직만 사용한다.
-- 신규 셀렉트 샘플 화면(`/select-page`)은 부모 페이지 + 공통 셀렉트 컴포넌트 + 단일 서비스 TS 구조로 동작하고, 쿼리스트링 `src`로 유입경로를 식별한다.
+- 신규 셀렉트 샘플 화면(`/select-page`)은 부모 페이지가 5개 셀렉트의 아이템/선택 상태를 단일 소스로 관리하고, 공통 셀렉트 자식 컴포넌트는 표시/변경 전달만 담당하며, 쿼리스트링 `src`로 유입경로를 식별한다.
 - 신규 CC/SF 화면은 추천 탭(`cc`)과 셀프 탭(`sf`)을 제공하고, 원천 계산결과는 항상 2칸짜리 `planTabList`로 관리한다(`planTabList[0]`=추천탭, `planTabList[1]`=셀프탭).
 - 신규 CC/SF 화면의 특약 데이터 명칭은 `treatyList`로 통일하고, 공통 가입금액 선택지는 `0/500/1000/1500/2000`만 허용한다.
 - 신규 CC/SF 백엔드는 `POST /api/premium-ccsf/calculate` 단일 엔드포인트를 제공하며, `planType(template|compound|single)` + `treatyRequestList([{id, joinAmount}])`로 동일 계산 API를 호출한다.
