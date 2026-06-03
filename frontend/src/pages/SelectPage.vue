@@ -26,33 +26,33 @@
             <div class="panel-kicker">Pattern</div>
             <h2>셀렉트 박스 목록</h2>
           </div>
-          <span class="panel-badge">{{ boxIds.length }} items</span>
+          <span class="panel-badge">{{ boxConfigList.length }} items</span>
         </div>
 
         <div class="sel-body">
           <article
-            v-for="boxId in boxIds"
-            :key="boxId"
+            v-for="boxConfig in boxConfigList"
+            :key="boxConfig.boxId"
             class="sel-box"
           >
             <div class="sel-meta">
               <div>
-                <label class="sel-label" :for="boxId">{{ _.get(boxLabelMap, boxId, "") }}</label>
-                <p class="sel-desc">{{ _.get(boxDescMap, boxId, "") }}</p>
+                <label class="sel-label" :for="boxConfig.boxId">{{ _.get(boxConfig, "label", "") }}</label>
+                <p class="sel-desc">{{ _.get(boxConfig, "desc", "") }}</p>
               </div>
-              <span class="sel-mode">{{ String(boxId || "").toUpperCase() }}</span>
+              <span class="sel-mode">{{ String(_.get(boxConfig, "boxId", "")).toUpperCase() }}</span>
             </div>
 
             <BaseSelectBox
-              :box-id="String(boxId)"
-              :items="_.get(itemMap, boxId, [])"
-              :model-value="String(_.get(selected, boxId, ''))"
+              :box-id="String(_.get(boxConfig, 'boxId', ''))"
+              :items="_.get(itemMap, _.get(boxConfig, 'boxId', ''), [])"
+              :model-value="String(_.get(selected, _.get(boxConfig, 'boxId', ''), ''))"
               :change-fn="onSelectChange"
             />
 
             <div class="sel-foot">
-              <span>현재값 {{ String(_.get(selected, boxId, "")) }}</span>
-              <span>아이템수 {{ _.get(_.get(itemMap, boxId, []), "length", 0) }}</span>
+              <span>현재값 {{ String(_.get(selected, _.get(boxConfig, "boxId", ""), "")) }}</span>
+              <span>아이템수 {{ _.get(_.get(itemMap, _.get(boxConfig, "boxId", ""), []), "length", 0) }}</span>
             </div>
           </article>
         </div>
@@ -92,29 +92,33 @@ import BaseSelectBox from "../components/common/BaseSelectBox.vue";
 const route = useRoute();
 const router = useRouter();
 
-const boxIds = [
-  "planType",
-  "payMethod",
-  "napTerm",
-  "joinAmount",
-  "riderYn",
+const boxConfigList = [
+  {
+    boxId: "planType",
+    label: "플랜 유형",
+    desc: "PREMIUM 선택 시 다른 셀렉트 아이템도 함께 바뀝니다.",
+  },
+  {
+    boxId: "payMethod",
+    label: "납입 방법",
+    desc: "YEARLY 선택 시 납입기간이 다시 계산됩니다.",
+  },
+  {
+    boxId: "napTerm",
+    label: "납입 기간",
+    desc: "다른 셀렉트 규칙에 의해 목록과 선택값이 보정됩니다.",
+  },
+  {
+    boxId: "joinAmount",
+    label: "가입 금액",
+    desc: "최종 가입금액이 3,000만원을 넘으면 전체 상태를 원복합니다.",
+  },
+  {
+    boxId: "riderYn",
+    label: "특약 가입 여부",
+    desc: "특약 가입 여부에 따라 가입금액 목록이 달라집니다.",
+  },
 ];
-
-const boxLabelMap = {
-  planType: "플랜 유형",
-  payMethod: "납입 방법",
-  napTerm: "납입 기간",
-  joinAmount: "가입 금액",
-  riderYn: "특약 가입 여부",
-};
-
-const boxDescMap = {
-  planType: "PREMIUM 선택 시 다른 셀렉트 아이템도 함께 바뀝니다.",
-  payMethod: "YEARLY 선택 시 납입기간이 다시 계산됩니다.",
-  napTerm: "다른 셀렉트 규칙에 의해 목록과 선택값이 보정됩니다.",
-  joinAmount: "최종 가입금액이 3,000만원을 넘으면 전체 상태를 원복합니다.",
-  riderYn: "특약 가입 여부에 따라 가입금액 목록이 달라집니다.",
-};
 
 const baseItemMap = {
   planType: [
@@ -237,15 +241,14 @@ function buildItemMap(curSelected: any) {
 // 새 아이템 목록에 없는 선택값은 첫 번째 값으로 보정한다.
 function normalizeSelected(curSelected: any, curItemMap: any) {
   const nextSelected = _.cloneDeep(curSelected);
-  let boxId = "";
   let items = [];
   let item = {};
   let hasValue = false;
-  let i = 0;
+  let boxId = "";
   let j = 0;
 
-  for (i = 0; i < boxIds.length; i += 1) {
-    boxId = String(boxIds[i] || "");
+  for (const boxConfig of boxConfigList) {
+    boxId = String(_.get(boxConfig, "boxId", ""));
     items = _.get(curItemMap, boxId, []);
 
     if (_.isEmpty(items)) {
@@ -280,10 +283,9 @@ function isRejectState(curSelected: any) {
 // selected 와 itemMap 을 한 번에 반영한다.
 function setState(nextSelected: any, nextItemMap: any) {
   let boxId = "";
-  let i = 0;
 
-  for (i = 0; i < boxIds.length; i += 1) {
-    boxId = String(boxIds[i] || "");
+  for (const boxConfig of boxConfigList) {
+    boxId = String(_.get(boxConfig, "boxId", ""));
     selected.value[boxId] = String(_.get(nextSelected, boxId, ""));
     itemMap.value[boxId] = _.get(nextItemMap, boxId, []);
   }
@@ -309,14 +311,22 @@ function onSelectChange(payload: any) {
     window.alert("가입금액은 최대 3,000만원까지 선택할 수 있습니다.");
     setState(prevSelected, prevItemMap);
     ui.value.loading = false;
-    ui.value.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경이 취소되어 이전 상태로 복원되었습니다.`;
+    ui.value.msg = `${findBoxLabel(_.get(payload, "boxId", ""))} 변경이 취소되어 이전 상태로 복원되었습니다.`;
     return false;
   }
 
   setState(nextSelected, nextItemMap);
   ui.value.loading = false;
-  ui.value.msg = `${_.get(boxLabelMap, _.get(payload, "boxId", ""), "")} 변경을 반영했습니다.`;
+  ui.value.msg = `${findBoxLabel(_.get(payload, "boxId", ""))} 변경을 반영했습니다.`;
   return true;
+}
+
+function findBoxLabel(boxId: string) {
+  const boxConfig = _.find(boxConfigList, function (item: any) {
+    return _.eq(String(_.get(item, "boxId", "")), String(boxId || ""));
+  });
+
+  return String(_.get(boxConfig, "label", ""));
 }
 
 function initState() {
