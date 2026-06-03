@@ -29,9 +29,9 @@ const props = defineProps<{
 }>();
 
 function onChange(event: Event) {
-  var target = event.target as HTMLSelectElement | null;
-  var payload = {};
-  var result = true;
+  const target = event.target as HTMLSelectElement | null;
+  let payload = {};
+  let result = true;
 
   if (!target) {
     return;

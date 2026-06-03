@@ -196,8 +196,8 @@ watch(
 
 // 선택값을 기준으로 5개 셀렉트 아이템 목록을 다시 만든다.
 function buildItemMap(curSelected: any) {
-  var nextItemMap = _.cloneDeep(baseItemMap);
-  var workSelected = _.cloneDeep(curSelected);
+  const nextItemMap = _.cloneDeep(baseItemMap);
+  const workSelected = _.cloneDeep(curSelected);
 
   if (_.eq(_.get(workSelected, "planType", ""), "PREMIUM")) {
     nextItemMap.napTerm = [
@@ -236,13 +236,13 @@ function buildItemMap(curSelected: any) {
 
 // 새 아이템 목록에 없는 선택값은 첫 번째 값으로 보정한다.
 function normalizeSelected(curSelected: any, curItemMap: any) {
-  var nextSelected = _.cloneDeep(curSelected);
-  var boxId = "";
-  var items = [];
-  var item = {};
-  var hasValue = false;
-  var i = 0;
-  var j = 0;
+  const nextSelected = _.cloneDeep(curSelected);
+  let boxId = "";
+  let items = [];
+  let item = {};
+  let hasValue = false;
+  let i = 0;
+  let j = 0;
 
   for (i = 0; i < boxIds.length; i += 1) {
     boxId = String(boxIds[i] || "");
@@ -279,8 +279,8 @@ function isRejectState(curSelected: any) {
 
 // selected 와 itemMap 을 한 번에 반영한다.
 function setState(nextSelected: any, nextItemMap: any) {
-  var boxId = "";
-  var i = 0;
+  let boxId = "";
+  let i = 0;
 
   for (i = 0; i < boxIds.length; i += 1) {
     boxId = String(boxIds[i] || "");
@@ -290,11 +290,11 @@ function setState(nextSelected: any, nextItemMap: any) {
 }
 
 function onSelectChange(payload: any) {
-  var prevSelected = _.cloneDeep(selected.value);
-  var prevItemMap = _.cloneDeep(itemMap.value);
-  var draftSelected = _.cloneDeep(selected.value);
-  var nextItemMap = {};
-  var nextSelected = {};
+  const prevSelected = _.cloneDeep(selected.value);
+  const prevItemMap = _.cloneDeep(itemMap.value);
+  const draftSelected = _.cloneDeep(selected.value);
+  let nextItemMap = {};
+  let nextSelected = {};
 
   if (_.eq(String(_.get(payload, "prevValue", "")), String(_.get(payload, "nextValue", "")))) {
     return true;
@@ -320,8 +320,8 @@ function onSelectChange(payload: any) {
 }
 
 function initState() {
-  var nextItemMap = buildItemMap(selected.value);
-  var nextSelected = normalizeSelected(selected.value, nextItemMap);
+  const nextItemMap = buildItemMap(selected.value);
+  const nextSelected = normalizeSelected(selected.value, nextItemMap);
 
   setState(nextSelected, nextItemMap);
 }
