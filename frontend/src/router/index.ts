@@ -12,6 +12,7 @@ import InstaLabPage from "../pages/InstaLabPage.vue";
 import SelectPage from "../pages/SelectPage.vue";
 import RadioPage from "../pages/RadioPage.vue";
 import CheckboxPage from "../pages/CheckboxPage.vue";
+import MandaTreatySandboxPage from "../pages/MandaTreatySandboxPage.vue";
 
 const routes = [
   { path: "/login", component: LoginPage },
@@ -25,6 +26,7 @@ const routes = [
   { path: "/premium-calculator-packages", component: PremiumCalculatorPackagesPage },
   { path: "/insta-lab", component: InstaLabPage },
   { path: "/select-page", component: SelectPage, meta: { shell: "wide" } },
+  { path: "/sandbox/manda-treaty", component: MandaTreatySandboxPage, meta: { shell: "wide" } },
   { path: "/radio-page", component: RadioPage, meta: { shell: "wide" } },
   { path: "/checkbox-page", component: CheckboxPage, meta: { shell: "wide" } },
 ];
