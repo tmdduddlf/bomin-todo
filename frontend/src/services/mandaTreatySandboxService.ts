@@ -1,15 +1,27 @@
 import _ from "lodash";
-import { API_BASE } from "../api";
 
-// 서버에서 샌드박스 기본 데이터를 가져온다.
-export async function loadMandaTreatySandboxSeed() {
-  const res = await fetch(`${API_BASE}/api/sandbox/manda-treaty/seed`);
+const sandboxSeed = {
+  mandaTreatyMap: {
+    "1": [2],
+    "2": [1],
+    "62": [63],
+    "63": [62],
+  },
+  treatyList: [
+    { treatyId: 1, treatyName: "상해입원", activeYn: "Y", joinAmount: 1000 },
+    { treatyId: 2, treatyName: "상해수술", activeYn: "Y", joinAmount: 1000 },
+    { treatyId: 62, treatyName: "암진단", activeYn: "N", joinAmount: 0 },
+    { treatyId: 63, treatyName: "암수술", activeYn: "N", joinAmount: 0 },
+  ],
+  userChangedTreatyList: [
+    { treatyId: 1, activeYn: "N", joinAmount: 0 },
+    { treatyId: 62, activeYn: "Y", joinAmount: 3000 },
+  ],
+};
 
-  if (!res.ok) {
-    throw new Error("샌드박스 데이터를 불러오지 못했습니다.");
-  }
-
-  return res.json();
+// 화면에서 쓸 하드코딩 샌드박스 데이터를 복사해서 준다.
+export function loadMandaTreatySandboxSeed() {
+  return _.cloneDeep(sandboxSeed);
 }
 
 // 특약 아이디로 현재 특약을 찾는다.
@@ -25,14 +37,14 @@ export function findTreatyById(treatyList: any[], treatyId: number) {
   return {};
 }
 
-// 특약 값을 활성상태와 가입금액 기준으로 바꾼다.
-export function changeTreaty(treatyList: any[], treatyId: number, enabled: any, joinAmount: number) {
+// 특약 값을 활성여부와 가입금액 기준으로 바꾼다.
+export function changeTreaty(treatyList: any[], treatyId: number, activeYn: string, joinAmount: number) {
   const treaty = findTreatyById(treatyList, treatyId);
 
   if (_.isEmpty(treaty)) {
     return;
   }
 
-  treaty.enabled = enabled;
+  treaty.activeYn = String(activeYn || "N");
   treaty.joinAmount = Number(joinAmount || 0);
 }

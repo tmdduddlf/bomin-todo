@@ -24,7 +24,7 @@
             <tr v-for="treaty in treatyList" :key="_.get(treaty, 'treatyId', '')">
               <td>{{ _.get(treaty, "treatyId", "") }}</td>
               <td>{{ _.get(treaty, "treatyName", "") }}</td>
-              <td>{{ _.get(treaty, "enabled", false) ? "활성" : "비활성" }}</td>
+              <td>{{ toActiveText(_.get(treaty, "activeYn", "N")) }}</td>
               <td>{{ Number(_.get(treaty, "joinAmount", 0)).toLocaleString() }}</td>
             </tr>
           </tbody>
@@ -44,7 +44,7 @@
           <tbody>
             <tr v-for="change in userChangedTreatyList" :key="_.get(change, 'treatyId', '')">
               <td>{{ _.get(change, "treatyId", "") }}</td>
-              <td>{{ _.get(change, "enabled", false) ? "활성" : "비활성" }}</td>
+              <td>{{ toActiveText(_.get(change, "activeYn", "N")) }}</td>
               <td>{{ Number(_.get(change, "joinAmount", 0)).toLocaleString() }}</td>
             </tr>
           </tbody>
@@ -52,12 +52,40 @@
       </section>
     </main>
 
+    <section class="sandbox-guide">
+      <h2>화면 이벤트 흐름</h2>
+      <div class="flow-line">
+        <span>시나리오 실행</span>
+        <strong>1</strong>
+        <span>변경 특약 꺼냄</span>
+        <strong>2</strong>
+        <span>운명공동체 찾음</span>
+        <strong>3</strong>
+        <span>await 모달</span>
+        <strong>4</strong>
+        <span>확인 적용 / 취소 원복</span>
+      </div>
+
+      <div class="case-grid">
+        <article>
+          <h3>케이스 1. 확인</h3>
+          <p>변경 요청 `1 -> 비활성 / 0`을 읽고 `mandaTreatyMap["1"] = [2]`를 찾습니다.</p>
+          <p>확인을 누르면 1번과 2번이 같이 `비활성 / 0`으로 바뀝니다.</p>
+        </article>
+        <article>
+          <h3>케이스 2. 취소</h3>
+          <p>변경 요청 `62 -> 활성 / 3000`을 읽고 `mandaTreatyMap["62"] = [63]`을 찾습니다.</p>
+          <p>취소를 누르면 이번 실행 전 `treatyList` 백업값으로 전체 복귀합니다.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="sandbox-log">
       <h2>처리 로그</h2>
       <p v-for="log in logList" :key="log">{{ log }}</p>
     </section>
 
-    <div v-if="modal.visible" class="modal-dim">
+    <div v-if="_.eq(_.get(modal, 'visibleYn', 'N'), 'Y')" class="modal-dim">
       <section class="modal-box" role="dialog" aria-modal="true">
         <h2>{{ _.get(modal, "title", "") }}</h2>
         <p>{{ _.get(modal, "message", "") }}</p>
@@ -84,20 +112,20 @@ const treatyList = ref<any[]>([]);
 const userChangedTreatyList = ref<any[]>([]);
 const logList = ref<any[]>([]);
 const modal = ref<any>({
-  visible: false,
+  visibleYn: "N",
   title: "",
   message: "",
   resolveFn: null,
 });
 
-// 서버의 하드코딩 샌드박스 데이터를 화면 상태로 넣는다.
-async function loadSeed() {
-  const seed = await loadMandaTreatySandboxSeed();
+// 프론트 하드코딩 샌드박스 데이터를 화면 상태로 넣는다.
+function loadSeed() {
+  const seed = loadMandaTreatySandboxSeed();
 
   mandaTreatyMap.value = _.get(seed, "mandaTreatyMap", {});
   treatyList.value = _.get(seed, "treatyList", []);
   userChangedTreatyList.value = _.get(seed, "userChangedTreatyList", []);
-  logList.value = ["서버 샌드박스 데이터를 불러왔습니다."];
+  logList.value = ["프론트 하드코딩 샌드박스 데이터를 불러왔습니다."];
 }
 
 // userChangedTreatyList를 순환하며 운명공동체 특약까지 함께 변경한다.
@@ -127,14 +155,14 @@ async function runScenario() {
 // 모달 확인 후 현재 특약과 운명공동체 특약을 같은 값으로 바꾼다.
 function applyUserChange(userChange: any, mandaTreatyIdList: any[]) {
   const treatyId = Number(_.get(userChange, "treatyId", 0));
-  const enabled = _.get(userChange, "enabled", false);
+  const activeYn = String(_.get(userChange, "activeYn", "N"));
   const joinAmount = Number(_.get(userChange, "joinAmount", 0));
 
-  changeTreaty(treatyList.value, treatyId, enabled, joinAmount);
-  logList.value.push(`특약 ${treatyId} 값을 ${enabled ? "활성" : "비활성"} / ${joinAmount} 으로 변경했습니다.`);
+  changeTreaty(treatyList.value, treatyId, activeYn, joinAmount);
+  logList.value.push(`특약 ${treatyId} 값을 ${toActiveText(activeYn)} / ${joinAmount} 으로 변경했습니다.`);
 
   for (const mandaTreatyId of mandaTreatyIdList) {
-    changeTreaty(treatyList.value, Number(mandaTreatyId), enabled, joinAmount);
+    changeTreaty(treatyList.value, Number(mandaTreatyId), activeYn, joinAmount);
     logList.value.push(`운명공동체 특약 ${mandaTreatyId} 도 같은 값으로 변경했습니다.`);
   }
 }
@@ -144,13 +172,13 @@ function openMandaConfirm(userChange: any, mandaTreatyIdList: any[]) {
   const treatyId = Number(_.get(userChange, "treatyId", 0));
   const treaty = findTreatyById(treatyList.value, treatyId);
   const treatyName = String(_.get(treaty, "treatyName", ""));
-  const enabledText = _.get(userChange, "enabled", false) ? "활성" : "비활성";
+  const activeText = toActiveText(_.get(userChange, "activeYn", "N"));
   const amountText = Number(_.get(userChange, "joinAmount", 0)).toLocaleString();
   const mandaText = makeTreatyNameText(mandaTreatyIdList);
 
-  modal.value.visible = true;
+  modal.value.visibleYn = "Y";
   modal.value.title = `특약 ${treatyId} ${treatyName} 변경`;
-  modal.value.message = `확인 시 ${enabledText} / ${amountText} 으로 변경되고, 운명공동체 ${mandaText} 도 함께 움직입니다.`;
+  modal.value.message = `확인 시 ${activeText} / ${amountText} 으로 변경되고, 운명공동체 ${mandaText} 도 함께 움직입니다.`;
 
   return new Promise(function (resolve) {
     modal.value.resolveFn = resolve;
@@ -161,7 +189,7 @@ function openMandaConfirm(userChange: any, mandaTreatyIdList: any[]) {
 function closeModal(ok: any) {
   const resolveFn = _.get(modal.value, "resolveFn", null);
 
-  modal.value.visible = false;
+  modal.value.visibleYn = "N";
   modal.value.resolveFn = null;
 
   if (resolveFn) {
@@ -183,6 +211,15 @@ function makeTreatyNameText(treatyIdList: any[]) {
   }
 
   return nameList.join(", ");
+}
+
+// 활성여부 코드를 화면 문구로 바꾼다.
+function toActiveText(activeYn: any) {
+  if (_.eq(String(activeYn || "N"), "Y")) {
+    return "활성";
+  }
+
+  return "비활성";
 }
 
 loadSeed();
@@ -251,7 +288,8 @@ loadSeed();
 }
 
 .sandbox-panel,
-.sandbox-log {
+.sandbox-log,
+.sandbox-guide {
   display: grid;
   gap: 14px;
   padding: 18px;
@@ -276,6 +314,58 @@ td {
 .sandbox-log p {
   margin: 0;
   color: #3d4f44;
+}
+
+.flow-line {
+  display: grid;
+  grid-template-columns: repeat(9, auto);
+  gap: 10px;
+  align-items: center;
+  justify-content: start;
+}
+
+.flow-line span,
+.flow-line strong {
+  display: inline-grid;
+  min-height: 34px;
+  place-items: center;
+  padding: 0 10px;
+  border: 2px solid #102216;
+  border-radius: 8px;
+  background: #fff7df;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.flow-line strong {
+  width: 34px;
+  padding: 0;
+  background: #1fe76b;
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.case-grid article {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid #102216;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.case-grid h3,
+.case-grid p {
+  margin: 0;
+}
+
+.case-grid p {
+  color: #3d4f44;
+  line-height: 1.55;
 }
 
 .modal-dim {
@@ -306,12 +396,17 @@ td {
 
 @media (max-width: 760px) {
   .sandbox-head,
-  .sandbox-grid {
+  .sandbox-grid,
+  .case-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .sandbox-head {
     display: grid;
+  }
+
+  .flow-line {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
