@@ -341,6 +341,91 @@ function goDash() {
 }
 
 initState();
+
+watch(
+    () => _.cloneDeep(itemMap.value),
+    (newVal, oldVal) => {
+        const isChanged = !_.isEqual(oldVal, newVal)
+
+        if (!isChanged) {
+            console.log("변경없음")
+        } else {
+            console.log("변경됨")
+        }
+
+        console.log('[itemMap 변경]', { oldVal, newVal })
+        console.trace('[itemMap 변경 추적]')
+
+        // const diffs = diffAny(oldVal, newVal)
+        //
+        // if (_.isEmpty(diffs)) {
+        //     console.log('[변경 감지] 값 차이 없음')
+        //     return
+        // }
+        //
+        // console.log('[변경 감지] 달라진 값')
+        // console.table(diffs)
+    },
+    { deep: true },
+)
+
+function diffAny(oldVal: any, newVal: any): any[] {
+    const oldFlat = flattenAny(oldVal)
+    const newFlat = flattenAny(newVal)
+
+    const keys = _.union(_.keys(oldFlat), _.keys(newFlat))
+    const diffs: any[] = []
+
+    for (let i = 0; i < keys.length; i++) {
+        const key = keys[i]
+
+        if (_.isEqual(oldFlat[key], newFlat[key])) {
+            continue
+        }
+
+        diffs.push({
+            path: key,
+            oldValue: oldFlat[key],
+            newValue: newFlat[key],
+        })
+    }
+
+    return diffs
+}
+
+function flattenAny(value: any, prefix = 'root'): any {
+    const result: any = {}
+
+    if (_.isArray(value)) {
+        for (let i = 0; i < value.length; i++) {
+            _.assign(result, flattenAny(value[i], `${prefix}[${i}]`))
+        }
+
+        if (_.isEmpty(value)) {
+            result[prefix] = []
+        }
+
+        return result
+    }
+
+    if (_.isPlainObject(value)) {
+        const keys = _.keys(value)
+
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i]
+            _.assign(result, flattenAny(value[key], `${prefix}.${key}`))
+        }
+
+        if (_.isEmpty(value)) {
+            result[prefix] = {}
+        }
+
+        return result
+    }
+
+    result[prefix] = value
+    return result
+}
 </script>
 
 <style scoped>
