@@ -1,0 +1,398 @@
+{
+  "generatedAt": "2026-07-03T12:14:22.714Z",
+  "note": "추천 3종은 템플릿 결과를 그대로 노출한 것이 아니라, 종합형(라이트) 템플릿 결과의 treatyOverviewDtoList를 기반으로 treatyRequestList를 변경해 planType=single로 재계산한 결과입니다.",
+  "scenario": {
+    "birth": "19860101",
+    "gender": "1",
+    "genderText": "남",
+    "insuranceAge": 41,
+    "proType": "109"
+  },
+  "templateSeed": {
+    "pnId": "5958",
+    "packs": "LT",
+    "premium": 53281,
+    "planSeq": "20260703211405558268"
+  },
+  "recommendationCalls": [
+    {
+      "tier": "low",
+      "label": "저렴",
+      "summary": "핵심 진단 중심 single 설계",
+      "endpoint": "/pd/pn/productCalc",
+      "requestSummary": {
+        "proType": "109",
+        "contBirth": "19860101",
+        "contGender": "1",
+        "planType": "single",
+        "calculateType": "CALCULATE_TYPE_ALL",
+        "selectedPackageTab": "SF",
+        "pnId": "5958",
+        "packs": "LT",
+        "planIndex": "2",
+        "calculateTargetList": [
+          0
+        ],
+        "treatyRequestCount": 27,
+        "changedTreatyRequestCount": 22,
+        "baseHeaderVo": {
+          "useChnlScCd": "PC",
+          "reqSrnUrl": "/fcare.eds"
+        }
+      },
+      "changedTreatyRequests": [
+        {
+          "id": 6,
+          "categoryCd": "cancerTreatment",
+          "trtySimpNm": "암 통합 치료(비급여포함)",
+          "beforeJoinAmount": "50000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 13,
+          "categoryCd": "cancerTreatment",
+          "trtySimpNm": "항암 약물 치료",
+          "beforeJoinAmount": "10000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 14,
+          "categoryCd": "cancerTreatment",
+          "trtySimpNm": "항암 방사선 치료",
+          "beforeJoinAmount": "10000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 17,
+          "categoryCd": "cancerPremium",
+          "trtySimpNm": "항암 중입자 치료",
+          "beforeJoinAmount": "30000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 28,
+          "categoryCd": "hospitalization",
+          "trtySimpNm": "1인실 입원",
+          "beforeJoinAmount": "30000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 29,
+          "categoryCd": "hospitalization",
+          "trtySimpNm": "1인실 입원",
+          "beforeJoinAmount": "70000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 30,
+          "categoryCd": "hospitalization",
+          "trtySimpNm": "2-3인실 입원",
+          "beforeJoinAmount": "10000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 31,
+          "categoryCd": "hospitalization",
+          "trtySimpNm": "2-3인실 입원",
+          "beforeJoinAmount": "40000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 36,
+          "categoryCd": "surgery",
+          "trtySimpNm": "질병·사고 수술(수술 종류 상관없이 동일 보장)",
+          "beforeJoinAmount": "20000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 42,
+          "categoryCd": "dailyLife",
+          "trtySimpNm": "골절·깁스 치료",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 43,
+          "categoryCd": "dailyLife",
+          "trtySimpNm": "독감 치료",
+          "beforeJoinAmount": "100000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 47,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 48,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 49,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 50,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 55,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 진단",
+          "beforeJoinAmount": "1000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 56,
+          "categoryCd": "dailyLife",
+          "trtySimpNm": "중장년 질환(골다공증, 통풍, 대상포진, 관절염)",
+          "beforeJoinAmount": "1000000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 57,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "200000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 58,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "500000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 59,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "50000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 60,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통합 치료(레켐비 등)",
+          "beforeJoinAmount": "100000",
+          "afterJoinAmount": "0",
+          "changed": true
+        },
+        {
+          "id": 61,
+          "categoryCd": "dementia",
+          "trtySimpNm": "치매 통원 치료",
+          "beforeJoinAmount": "10000",
+          "afterJoinAmount": "0",
+          "changed": true
+        }
+      ],
+      "outputSummary": {
+        "resultCode": "S0000",
+        "message": "정상적으로 처리되었습니다.",
+        "arryDataLength": 1,
+        "matched": {
+          "premium": 23190,
+          "planSeq": "20260703211407974047",
+          "pnId": "5958",
+          "packs": "LT",
+          "selectedPackageTab": "SF",
+          "calculateType": "CALCULATE_TYPE_ALL",
+          "planType": "single",
+          "treatyRequestCount": 27,
+          "treatyOverviewCount": 5
+        }
+      }
+    },
+    {
+      "tier": "standard",
+      "label": "보통",
+      "summary": "종합형 라이트 기준 single 설계",
+      "endpoint": "/pd/pn/productCalc",
+      "requestSummary": {
+        "proType": "109",
+        "contBirth": "19860101",
+        "contGender": "1",
+        "planType": "single",
+        "calculateType": "CALCULATE_TYPE_ALL",
+        "selectedPackageTab": "SF",
+        "pnId": "5958",
+        "packs": "LT",
+        "planIndex": "2",
+        "calculateTargetList": [
+          0
+        ],
+        "treatyRequestCount": 27,
+        "changedTreatyRequestCount": 0,
+        "baseHeaderVo": {
+          "useChnlScCd": "PC",
+          "reqSrnUrl": "/fcare.eds"
+        }
+      },
+      "changedTreatyRequests": [],
+      "outputSummary": {
+        "resultCode": "S0000",
+        "message": "정상적으로 처리되었습니다.",
+        "arryDataLength": 1,
+        "matched": {
+          "premium": 53281,
+          "planSeq": "20260703211415085615",
+          "pnId": "5958",
+          "packs": "LT",
+          "selectedPackageTab": "SF",
+          "calculateType": "CALCULATE_TYPE_ALL",
+          "planType": "single",
+          "treatyRequestCount": 27,
+          "treatyOverviewCount": 27
+        }
+      }
+    },
+    {
+      "tier": "high",
+      "label": "비쌈",
+      "summary": "주요 진단/치료 증액 single 설계",
+      "endpoint": "/pd/pn/productCalc",
+      "requestSummary": {
+        "proType": "109",
+        "contBirth": "19860101",
+        "contGender": "1",
+        "planType": "single",
+        "calculateType": "CALCULATE_TYPE_ALL",
+        "selectedPackageTab": "SF",
+        "pnId": "5958",
+        "packs": "LT",
+        "planIndex": "2",
+        "calculateTargetList": [
+          0
+        ],
+        "treatyRequestCount": 27,
+        "changedTreatyRequestCount": 9,
+        "baseHeaderVo": {
+          "useChnlScCd": "PC",
+          "reqSrnUrl": "/fcare.eds"
+        }
+      },
+      "changedTreatyRequests": [
+        {
+          "id": 1,
+          "categoryCd": "cancerDiagnosis",
+          "trtySimpNm": "일반암",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "30000000",
+          "changed": true
+        },
+        {
+          "id": 13,
+          "categoryCd": "cancerTreatment",
+          "trtySimpNm": "항암 약물 치료",
+          "beforeJoinAmount": "10000000",
+          "afterJoinAmount": "30000000",
+          "changed": true
+        },
+        {
+          "id": 14,
+          "categoryCd": "cancerTreatment",
+          "trtySimpNm": "항암 방사선 치료",
+          "beforeJoinAmount": "10000000",
+          "afterJoinAmount": "30000000",
+          "changed": true
+        },
+        {
+          "id": 17,
+          "categoryCd": "cancerPremium",
+          "trtySimpNm": "항암 중입자 치료",
+          "beforeJoinAmount": "30000000",
+          "afterJoinAmount": "50000000",
+          "changed": true
+        },
+        {
+          "id": 21,
+          "categoryCd": "bheartDiagnosis",
+          "trtySimpNm": "뇌혈관질환",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "10000000",
+          "changed": true
+        },
+        {
+          "id": 22,
+          "categoryCd": "bheartDiagnosis",
+          "trtySimpNm": "심장질환",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "10000000",
+          "changed": true
+        },
+        {
+          "id": 36,
+          "categoryCd": "surgery",
+          "trtySimpNm": "질병·사고 수술(수술 종류 상관없이 동일 보장)",
+          "beforeJoinAmount": "20000",
+          "afterJoinAmount": "70000",
+          "changed": true
+        },
+        {
+          "id": 42,
+          "categoryCd": "dailyLife",
+          "trtySimpNm": "골절·깁스 치료",
+          "beforeJoinAmount": "5000000",
+          "afterJoinAmount": "10000000",
+          "changed": true
+        },
+        {
+          "id": 56,
+          "categoryCd": "dailyLife",
+          "trtySimpNm": "중장년 질환(골다공증, 통풍, 대상포진, 관절염)",
+          "beforeJoinAmount": "1000000",
+          "afterJoinAmount": "2000000",
+          "changed": true
+        }
+      ],
+      "outputSummary": {
+        "resultCode": "S0000",
+        "message": "정상적으로 처리되었습니다.",
+        "arryDataLength": 1,
+        "matched": {
+          "premium": 120864,
+          "planSeq": "20260703211422612016",
+          "pnId": "5958",
+          "packs": "LT",
+          "selectedPackageTab": "SF",
+          "calculateType": "CALCULATE_TYPE_ALL",
+          "planType": "single",
+          "treatyRequestCount": 27,
+          "treatyOverviewCount": 27
+        }
+      }
+    }
+  ]
+}

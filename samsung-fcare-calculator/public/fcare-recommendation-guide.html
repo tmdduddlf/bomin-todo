@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FCARE 보험료 추천 설계 로직 가이드</title>
+    <style>
+      :root {
+        color: #151515;
+        background: #f5f2e8;
+        font-family:
+          Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+
+      a {
+        color: inherit;
+        font-weight: 900;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 4px;
+      }
+
+      code,
+      pre {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 72px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 24px;
+        align-items: end;
+        min-height: 300px;
+        padding: 32px;
+        border: 4px solid #111;
+        background: #8ee5ff;
+        box-shadow: 12px 12px 0 #111;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #d0175d;
+        font-weight: 900;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(42px, 8vw, 84px);
+        line-height: 0.98;
+      }
+
+      .hero p:last-child {
+        max-width: 720px;
+        margin: 18px 0 0;
+        font-size: 20px;
+        line-height: 1.55;
+      }
+
+      .hero-card {
+        padding: 18px;
+        border: 3px solid #111;
+        background: #fff45f;
+        box-shadow: 7px 7px 0 #111;
+      }
+
+      .hero-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 24px;
+      }
+
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .nav a,
+      .source-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 8px 12px;
+        border: 2px solid #111;
+        background: #fff;
+        box-shadow: 4px 4px 0 #111;
+        text-decoration: none;
+      }
+
+      .section {
+        margin-top: 42px;
+        padding: 28px;
+        border: 3px solid #111;
+        background: #fff;
+        box-shadow: 8px 8px 0 #111;
+      }
+
+      .section.alt {
+        background: #ffe1ed;
+      }
+
+      .section h2 {
+        margin: 0 0 18px;
+        font-size: 32px;
+      }
+
+      .section h3 {
+        margin: 26px 0 12px;
+        font-size: 22px;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 900px;
+        font-size: 18px;
+        line-height: 1.65;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .file-card,
+      .event-row,
+      .case-card,
+      .step-card {
+        border: 2px solid #111;
+        background: #f8f8f8;
+      }
+
+      .file-card {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .file-card strong {
+        font-size: 18px;
+      }
+
+      .file-card p,
+      .case-card p,
+      .step-card p {
+        margin: 0;
+        color: #444;
+        line-height: 1.5;
+      }
+
+      .flow {
+        display: grid;
+        gap: 16px;
+      }
+
+      .step-card {
+        position: relative;
+        padding: 16px;
+        background: #fff;
+      }
+
+      .step-card::after {
+        content: "";
+        position: absolute;
+        left: 28px;
+        bottom: -18px;
+        width: 4px;
+        height: 18px;
+        background: #111;
+      }
+
+      .step-card:last-child::after {
+        display: none;
+      }
+
+      .step-card span {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        margin-right: 8px;
+        border: 2px solid #111;
+        background: #ff7a59;
+        font-weight: 900;
+      }
+
+      .step-card strong {
+        font-size: 18px;
+      }
+
+      .diagram {
+        overflow: auto;
+        margin-top: 18px;
+        padding: 18px;
+        border: 3px solid #111;
+        background: #f5f2e8;
+      }
+
+      .diagram svg {
+        min-width: 980px;
+      }
+
+      .node rect,
+      .node path {
+        stroke: #111;
+        stroke-width: 3;
+      }
+
+      .node text {
+        fill: #111;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .arrow {
+        stroke: #111;
+        stroke-width: 3;
+        fill: none;
+        marker-end: url(#arrow);
+      }
+
+      .event-table {
+        display: grid;
+        gap: 12px;
+      }
+
+      .event-row {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .event-row strong {
+        color: #d0175d;
+      }
+
+      .cases {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .case-card {
+        padding: 16px;
+        background: #fff45f;
+      }
+
+      .case-card code {
+        display: inline-block;
+        margin: 6px 0;
+        padding: 4px 6px;
+        border: 2px solid #111;
+        background: #fff;
+      }
+
+      .code-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .code-card {
+        overflow: hidden;
+        border: 2px solid #111;
+        background: #151515;
+        color: #e7ffd0;
+      }
+
+      .code-card header {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        padding: 12px;
+        border-bottom: 2px solid #111;
+        background: #b6ff7d;
+        color: #111;
+      }
+
+      .code-card pre {
+        overflow: auto;
+        min-height: 220px;
+        max-height: 360px;
+        margin: 0;
+        padding: 16px;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border: 2px solid #111;
+        background: #8ee5ff;
+        font-weight: 900;
+      }
+
+      .note {
+        margin-top: 18px;
+        padding: 14px;
+        border: 2px solid #111;
+        background: #fff45f;
+        line-height: 1.55;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .grid,
+        .cases,
+        .code-grid,
+        .event-row {
+          grid-template-columns: 1fr;
+        }
+
+        .hero {
+          min-height: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">FCARE 신규 로직 해설 문서</p>
+          <h1>보험료 추천 설계 흐름</h1>
+          <p>
+            상품페이지의 <strong>보험료 확인하기</strong> 클릭부터 추천 3안 계산, 모달 표시,
+            고객 선택, 결과 화면의 <strong>셀프 탭</strong> 반영까지 한 번에 따라갈 수 있게 정리했습니다.
+            함수명과 파일명은 클릭하면 실제 로컬 소스로 이동합니다.
+          </p>
+        </div>
+        <aside class="hero-card">
+          <span>현재 문서 URL</span>
+          <strong>/fcare-recommendation-guide.html</strong>
+        </aside>
+      </section>
+
+      <nav class="nav" aria-label="문서 목차">
+        <a href="#source-map">소스 지도</a>
+        <a href="#one-line">한 줄 요약</a>
+        <a href="#flow">로직 흐름</a>
+        <a href="#diagram">다이어그램</a>
+        <a href="#events">화면 이벤트</a>
+        <a href="#cases">케이스 예시</a>
+        <a href="#code">핵심 코드</a>
+      </nav>
+
+      <section id="source-map" class="section">
+        <h2>소스 지도</h2>
+        <p class="lead">
+          신규 추천 로직은 운영 API 포팅부와 추천 가설부를 분리했습니다. 회사 코드로 옮길 때는
+          아래 파일 단위로 보면 됩니다.
+        </p>
+        <div class="grid" style="margin-top: 20px">
+          <article class="file-card">
+            <strong>스토어/오케스트레이션</strong>
+            <a class="source-link" href="/src/stores/fcareStore.ts" target="_blank">
+              src/stores/fcareStore.ts
+            </a>
+            <p>
+              <a href="/src/stores/fcareStore.ts" target="_blank">calcReco()</a>가 전체 흐름을
+              관장합니다. 클릭, API 호출, 모달 오픈, 선택 후 결과 연결이 여기서 이어집니다.
+            </p>
+          </article>
+          <article class="file-card">
+            <strong>운영 FCARE 계산 포팅부</strong>
+            <a class="source-link" href="/src/services/productFcareService.ts" target="_blank">
+              src/services/productFcareService.ts
+            </a>
+            <p>
+              <a href="/src/services/productFcareService.ts" target="_blank">calculateFcareRecommendationPlan()</a>,
+              <a href="/src/services/productFcareService.ts" target="_blank">createTabCustomInfo()</a>가 있습니다.
+            </p>
+          </article>
+          <article class="file-card">
+            <strong>추천 데이터판/가입금액 가설</strong>
+            <a class="source-link" href="/src/services/fcareRecommendationService.ts" target="_blank">
+              src/services/fcareRecommendationService.ts
+            </a>
+            <p>
+              연령대/성별 기준으로 `저렴/보통/비쌈` 대상 플랜을 정하고 API 응답에서 맞는 결과를 고릅니다.
+            </p>
+          </article>
+          <article class="file-card">
+            <strong>상품 페이지</strong>
+            <a class="source-link" href="/src/components/ProductPage.vue" target="_blank">
+              src/components/ProductPage.vue
+            </a>
+            <p>버튼 클릭, 생년월일/성별 입력, API 대기 로딩바, 추천 모달 연결이 있습니다.</p>
+          </article>
+          <article class="file-card">
+            <strong>추천 모달</strong>
+            <a class="source-link" href="/src/components/FcareRecommendationModal.vue" target="_blank">
+              src/components/FcareRecommendationModal.vue
+            </a>
+            <p>실제 API 응답으로 계산된 추천안을 카드 형태로 보여주고 선택 이벤트를 올립니다.</p>
+          </article>
+          <article class="file-card">
+            <strong>결과 화면</strong>
+            <a class="source-link" href="/src/components/ResultPage.vue" target="_blank">
+              src/components/ResultPage.vue
+            </a>
+            <p>`셀프` 탭 선택 상태, `planTabList`, `tabCustomInfo`, 선택 추천 요약을 확인합니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="one-line" class="section alt">
+        <h2>한 줄 요약</h2>
+        <p class="lead">
+          <a href="/src/components/ProductPage.vue" target="_blank">보험료 확인하기</a>를 누르면
+          <a href="/src/stores/fcareStore.ts" target="_blank">calcReco()</a>가
+          `종합형(라이트)` 템플릿 결과를 seed로 잡고
+          <a href="/src/services/fcareRecommendationService.ts" target="_blank">createPlanDrafts()</a>로
+          특약별 가입금액을 바꾼 single 추천 입력 3건을 만들고,
+          <a href="/src/services/productFcareService.ts" target="_blank">calculateFcareRecommendationPlan()</a>으로
+          `/pd/pn/productCalc`를 3번 호출한 뒤 추천 모달을 엽니다.
+        </p>
+        <div class="note">
+          현재 구조에서는 모달의 3개 금액이 모두 `planType=single` 운영 API 응답값입니다.
+          각 응답의 `arryData`는 1건이며 request에는 `treatyRequestList`가 들어갑니다.
+        </div>
+      </section>
+
+      <section id="flow" class="section">
+        <h2>로직 흐름</h2>
+        <div class="flow">
+          <article class="step-card">
+            <span>1</span>
+            <strong>
+              <a href="/src/components/ProductPage.vue" target="_blank">ProductPage.vue</a>:
+              `@submit.prevent="submit"`
+            </strong>
+            <p>`보험료 확인하기` 버튼을 누르면 `submit()`이 실행되고, store의 `calculate()`를 호출합니다.</p>
+          </article>
+          <article class="step-card">
+            <span>2</span>
+            <strong>
+              <a href="/src/stores/fcareStore.ts" target="_blank">fcareStore.ts</a>:
+              `calculate()` → `calcReco()`
+            </strong>
+            <p>생년월일 유효성 검사, 로딩 상태 ON, 에러 초기화를 수행합니다.</p>
+          </article>
+          <article class="step-card">
+            <span>3</span>
+            <strong>
+              <a href="/src/services/fcareCalculator.ts" target="_blank">resolveFcareProType()</a>
+            </strong>
+            <p>보험나이 기준으로 `106` 또는 `109` 상품 코드를 결정합니다. 41세 이상이면 `109`입니다.</p>
+          </article>
+          <article class="step-card">
+            <span>4</span>
+            <strong>
+              <a href="/src/services/directApi.ts" target="_blank">getProductMaster()</a> +
+              <a href="/src/services/fcareCalculator.ts" target="_blank">buildFcareCalcInput()</a>
+            </strong>
+            <p>운영 상품 마스터와 연령별 기본 입력값을 조합해 계산 payload를 만듭니다.</p>
+          </article>
+          <article class="step-card">
+            <span>5</span>
+            <strong>
+              <a href="/src/services/fcareRecommendationService.ts" target="_blank">createPlanDrafts()</a>
+            </strong>
+            <p>`종합형(라이트)` 결과의 `treatyOverviewDtoList`를 기준으로 `treatyRequestList`를 만듭니다.</p>
+          </article>
+          <article class="step-card">
+            <span>6</span>
+            <strong>
+              <a href="/src/services/productFcareService.ts" target="_blank">calculateFcareRecommendationPlan()</a>
+            </strong>
+            <p>저렴/보통/비쌈 single 입력마다 `/pd/pn/productCalc`를 호출합니다. 총 3회 호출됩니다.</p>
+          </article>
+          <article class="step-card">
+            <span>7</span>
+            <strong>
+              <a href="/src/services/fcareRecommendationService.ts" target="_blank">fillPlanPrice()</a>
+            </strong>
+            <p>single 재계산 응답 1건에서 보험료와 `inputObj`를 선택합니다.</p>
+          </article>
+          <article class="step-card">
+            <span>8</span>
+            <strong>
+              <a href="/src/components/FcareRecommendationModal.vue" target="_blank">FcareRecommendationModal.vue</a>
+            </strong>
+            <p>3개 추천 카드의 보험료를 모두 실제 API 계산값으로 보여줍니다.</p>
+          </article>
+          <article class="step-card">
+            <span>9</span>
+            <strong>
+              <a href="/src/stores/fcareStore.ts" target="_blank">selectPlan()</a>
+            </strong>
+            <p>선택한 추천안을 `셀프` 탭에 병합하고 결과 화면으로 이동합니다.</p>
+          </article>
+          <article class="step-card">
+            <span>10</span>
+            <strong>
+              <a href="/src/services/productFcareService.ts" target="_blank">createTabCustomInfo()</a>
+            </strong>
+            <p>결과 화면에서 탭 이동이 가능하도록 현재 탭 정보와 입력 객체를 정리합니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="diagram" class="section alt">
+        <h2>다이어그램</h2>
+        <p class="lead">상자 안의 함수명은 실제 소스 링크입니다.</p>
+        <div class="diagram" aria-label="보험료 추천 설계 흐름 다이어그램">
+          <svg width="1060" height="560" viewBox="0 0 1060 560" role="img">
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#111"></path>
+              </marker>
+            </defs>
+
+            <a href="/src/components/ProductPage.vue" target="_blank" class="node">
+              <rect x="30" y="40" width="230" height="72" fill="#fff45f"></rect>
+              <text x="50" y="72">ProductPage.submit()</text>
+              <text x="50" y="94">보험료 확인하기 클릭</text>
+            </a>
+            <path class="arrow" d="M260 76 H335"></path>
+
+            <a href="/src/stores/fcareStore.ts" target="_blank" class="node">
+              <rect x="335" y="40" width="250" height="72" fill="#8ee5ff"></rect>
+              <text x="355" y="72">calcReco()</text>
+              <text x="355" y="94">검증 + 로딩 ON</text>
+            </a>
+            <path class="arrow" d="M585 76 H665"></path>
+
+            <a href="/src/services/fcareCalculator.ts" target="_blank" class="node">
+              <rect x="665" y="40" width="260" height="72" fill="#ffe1ed"></rect>
+              <text x="685" y="72">resolveFcareProType()</text>
+              <text x="685" y="94">106 / 109 결정</text>
+            </a>
+
+            <path class="arrow" d="M460 112 V165"></path>
+            <a href="/src/services/directApi.ts" target="_blank" class="node">
+              <rect x="160" y="165" width="250" height="72" fill="#fff"></rect>
+              <text x="180" y="197">getProductMaster()</text>
+              <text x="180" y="219">상품 마스터 조회</text>
+            </a>
+            <path class="arrow" d="M410 201 H485"></path>
+
+            <a href="/src/services/fcareCalculator.ts" target="_blank" class="node">
+              <rect x="485" y="165" width="250" height="72" fill="#fff"></rect>
+              <text x="505" y="197">buildFcareCalcInput()</text>
+              <text x="505" y="219">기본 payload 생성</text>
+            </a>
+            <path class="arrow" d="M610 237 V285"></path>
+
+            <a href="/src/services/fcareRecommendationService.ts" target="_blank" class="node">
+              <rect x="160" y="285" width="270" height="72" fill="#b6ff7d"></rect>
+              <text x="180" y="317">createPlanDrafts()</text>
+              <text x="180" y="339">treatyRequestList 생성</text>
+            </a>
+            <path class="arrow" d="M430 321 H500"></path>
+
+            <a href="/src/services/productFcareService.ts" target="_blank" class="node">
+              <rect x="500" y="285" width="300" height="72" fill="#fff45f"></rect>
+              <text x="520" y="317">calculateFcareRecommendationPlan()</text>
+              <text x="520" y="339">single productCalc 3회</text>
+            </a>
+            <path class="arrow" d="M650 357 V405"></path>
+
+            <a href="/src/components/FcareRecommendationModal.vue" target="_blank" class="node">
+              <rect x="160" y="405" width="300" height="72" fill="#8ee5ff"></rect>
+              <text x="180" y="437">Recommendation Modal</text>
+              <text x="180" y="459">3개 API 계산값 표시</text>
+            </a>
+            <path class="arrow" d="M460 441 H540"></path>
+
+            <a href="/src/components/FcareRecommendationModal.vue" target="_blank" class="node">
+              <rect x="540" y="405" width="230" height="72" fill="#ffe1ed"></rect>
+              <text x="560" y="437">selectPlan()</text>
+              <text x="560" y="459">셀프 탭 병합</text>
+            </a>
+            <path class="arrow" d="M770 441 H835"></path>
+
+            <a href="/src/stores/fcareStore.ts" target="_blank" class="node">
+              <rect x="835" y="405" width="200" height="72" fill="#b6ff7d"></rect>
+              <text x="855" y="437">selectPlan()</text>
+              <text x="855" y="459">셀프 탭 연결</text>
+            </a>
+          </svg>
+        </div>
+      </section>
+
+      <section id="events" class="section">
+        <h2>화면 이벤트</h2>
+        <div class="event-table">
+          <div class="event-row">
+            <strong>생년월일 input</strong>
+            <div>숫자만 8자리까지 반영합니다.</div>
+            <div>
+              연결 함수:
+              <a href="/src/stores/fcareStore.ts" target="_blank">setBirth()</a>,
+              <a href="/src/services/fcareCalculator.ts" target="_blank">getInsuranceAge()</a>
+            </div>
+          </div>
+          <div class="event-row">
+            <strong>성별 click</strong>
+            <div>남/여 라디오 상태를 바꿉니다.</div>
+            <div>연결 함수: <a href="/src/stores/fcareStore.ts" target="_blank">setGender()</a></div>
+          </div>
+          <div class="event-row">
+            <strong>보험료 확인하기 click</strong>
+            <div>특약별 가입금액을 바꾼 single 추천 입력 3건을 만들고 계산 API 3회 호출 동안 로딩바를 표시합니다.</div>
+            <div>
+              연결 함수:
+              <a href="/src/components/ProductPage.vue" target="_blank">submit()</a>,
+              <a href="/src/stores/fcareStore.ts" target="_blank">calcReco()</a>
+            </div>
+          </div>
+          <div class="event-row">
+            <strong>추천 카드 click</strong>
+            <div>선택 추천을 결과 화면의 `셀프` 탭으로 보냅니다.</div>
+            <div>연결 함수: <a href="/src/stores/fcareStore.ts" target="_blank">selectPlan()</a></div>
+          </div>
+          <div class="event-row">
+            <strong>결과 탭 click</strong>
+            <div>`종합형`, `종합형(라이트)`, `셀프` 탭의 상단 보험료와 `tabCustomInfo`를 바꿉니다.</div>
+            <div>연결 함수: <a href="/src/stores/fcareStore.ts" target="_blank">setActivePlanTab()</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cases" class="section alt">
+        <h2>케이스별 예시</h2>
+        <div class="cases">
+          <article class="case-card">
+            <h3>케이스 A: 정상 입력, 41세 남성</h3>
+            <p><code>birth = 19860101</code> <code>gender = 1</code></p>
+            <p>
+              보험나이 41세라 `resolveFcareProType()`이 `109`를 선택합니다. `종합형(라이트)` seed 결과의
+              특약별 가입금액을 바꿔 single API를 3번 호출하고 `23,190원`, `53,281원`, `120,864원`을 표시합니다.
+            </p>
+          </article>
+          <article class="case-card">
+            <h3>케이스 B: 생년월일 오류</h3>
+            <p><code>birth = 19861340</code></p>
+            <p>
+              `getBirthError()`에서 막히므로 상품 마스터/API 호출 전 `생년월일을 다시 확인해주세요.`를 보여줍니다.
+            </p>
+          </article>
+          <article class="case-card">
+            <h3>케이스 C: 가입나이 초과</h3>
+            <p><code>birth</code>로 계산한 보험나이가 상품 `strAge/endAge` 범위 밖</p>
+            <p>
+              `checkJoinAge()`에서 중단합니다. 이때 추천 계산 API는 호출하지 않습니다.
+            </p>
+          </article>
+          <article class="case-card">
+            <h3>케이스 D: 추천 API 한 건 실패</h3>
+            <p><code>arryData.length === 0</code></p>
+            <p>
+              해당 추천 라벨을 포함한 에러를 띄우고 모달을 열지 않습니다. 모달 금액은 3건 모두 실제 응답값일 때만 표시합니다.
+            </p>
+          </article>
+          <article class="case-card">
+            <h3>케이스 E: 고객이 `보통` 선택</h3>
+            <p><code>tier = standard</code></p>
+            <p>
+              `selectPlan()`이 추천 결과를 3번째 탭인 `셀프`에 병합하고 `tabIndex = 2`로 이동합니다.
+            </p>
+          </article>
+          <article class="case-card">
+            <h3>케이스 F: 결과에서 `종합형` 탭 클릭</h3>
+            <p><code>index = 0</code></p>
+            <p>
+              `setActivePlanTab(0)`이 `tabCustomInfo.activePackageTab = CC` 기준으로 갱신합니다.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="code" class="section">
+        <h2>핵심 코드 읽기</h2>
+        <div class="code-grid">
+          <article class="code-card">
+            <header>
+              <strong>추천 플로우 시작</strong>
+              <a href="/src/stores/fcareStore.ts" target="_blank">소스 열기</a>
+            </header>
+            <pre><code>async function calculate() {
+  return calcReco()
+}
+
+async function calcReco() {
+  const birthError = getBirthError(birth.value)
+  if (birthError) {
+    errorMessage.value = birthError
+    return false
+  }
+
+  loading.value = true
+  errorMessage.value = ''
+  ...
+}</code></pre>
+          </article>
+
+          <article class="code-card">
+            <header>
+              <strong>추천 입력 생성 후 3회 호출</strong>
+              <a href="/src/stores/fcareStore.ts" target="_blank">소스 열기</a>
+            </header>
+            <pre><code>const seed = findSeed(baseResults.value)
+const drafts = createPlanDrafts(
+  seed,
+  insuranceAge.value ?? 0,
+  gender.value
+)
+
+for (const draft of drafts) {
+  const data = await calculateFcareRecommendationPlan(
+    proType.value,
+    draft.input
+  )
+  const plan = fillPlanPrice(draft, _.get(data, 'arryData', []))
+  list.push(plan)
+}</code></pre>
+          </article>
+
+          <article class="code-card">
+            <header>
+              <strong>추천 결과 검증</strong>
+              <a href="/src/stores/fcareStore.ts" target="_blank">소스 열기</a>
+            </header>
+            <pre><code>if (_.isEmpty(plans.value)) {
+  errorMessage.value = '추천 가능한 API 계산 결과가 없습니다.'
+  return false
+}
+
+isRecoOpen.value = true</code></pre>
+          </article>
+
+          <article class="code-card">
+            <header>
+              <strong>추천 데이터판</strong>
+              <a href="/src/services/fcareRecommendationService.ts" target="_blank">소스 열기</a>
+            </header>
+            <pre><code>tiers: {
+  low: { label: '저렴', mode: 'low' },
+  standard: { label: '보통', mode: 'standard' },
+  high: { label: '비쌈', mode: 'high' }
+}</code></pre>
+          </article>
+
+          <article class="code-card">
+            <header>
+              <strong>single 요청 생성</strong>
+              <a href="/src/services/fcareRecommendationService.ts" target="_blank">소스 열기</a>
+            </header>
+            <pre><code>function createReqList(items, mode) {
+  const list = []
+
+  for (const item of items) {
+    list.push({
+      title: _.get(item, 'trtyNm'),
+      id: _.get(item, 'id'),
+      joinAmount: getJoinAmt(item, mode)
+    })
+  }
+
+  return list
+}</code></pre>
+          </article>
+
+          <article class="code-card">
+            <header>
+              <strong>선택 후 셀프 탭 연결</strong>
+              <a href="/src/stores/fcareStore.ts" target="_blank">소스 열기</a>
+            </header>
+            <pre><code>tabIndex.value = 2
+calcInput.value = recommendation.input
+calcResults.value = mergeSelfResult(baseResults.value, selfResult)
+planTabList.value = createPlanTabList(calcResults.value, product.value)
+tabCustomInfo.value = createTabCustomInfo(
+  calcResults.value,
+  planTabList.value,
+  tabIndex.value
+)</code></pre>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
