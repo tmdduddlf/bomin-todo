@@ -8,21 +8,6 @@ import type {
   RecommendationTier
 } from '../types/direct'
 
-interface Rule {
-  ageBand: string
-  minAge: number
-  maxAge: number
-  gender: GenderCode | 'ALL'
-  tiers: Record<RecommendationTier, TierInfo>
-}
-
-interface TierInfo {
-  label: string
-  summary: string
-  amountFactor: number
-  mode: 'low' | 'standard' | 'high'
-}
-
 // 비쌈 설계에서 선택 가능한 가입금액 중 최대값으로 올릴 특약 id 목록입니다.
 const HIGH_JOIN_AMOUNT_IDS = [1, 13, 14, 17, 21, 22, 36, 42, 56]
 
@@ -30,7 +15,7 @@ const HIGH_JOIN_AMOUNT_IDS = [1, 13, 14, 17, 21, 22, 36, 42, 56]
 const LOW_KEEP_CATEGORY_CODES = ['main', 'cancerDiagnosis', 'bheartDiagnosis']
 
 // 연령대별로 추천 카드 문구와 가입금액 변경 방식을 정의한 데이터판입니다.
-const RULES: Rule[] = [
+const RULES: Record<string, any>[] = [
   {
     ageBand: '20-39',
     minAge: 20,
@@ -77,18 +62,24 @@ export function createPlanDrafts(
   const list: FcareRecommendation[] = []
 
   for (const tier of tiers) {
-    const tierInfo = rule.tiers[tier]
+    const tierList = _.get(rule, 'tiers', {})
+    const tierInfo = _.get(tierList, tier, {})
+    const label = String(_.get(tierInfo, 'label', ''))
+    const summary = String(_.get(tierInfo, 'summary', ''))
+    const amountFactor = Number(_.get(tierInfo, 'amountFactor', 1))
+    const ageBand = String(_.get(rule, 'ageBand', ''))
+
     // LT seed 결과를 복사해 추천 등급별 single 재계산 입력으로 바꿉니다.
     const input = createInput(seedResult, tier, tierInfo)
 
     list.push({
       tier,
-      label: tierInfo.label,
-      summary: tierInfo.summary,
-      amountFactor: tierInfo.amountFactor,
+      label,
+      summary,
+      amountFactor,
       premium: null,
       pricingMessage: '운영 API single 재계산 대기',
-      ageBand: rule.ageBand,
+      ageBand,
       gender,
       input,
       results: []
@@ -114,19 +105,25 @@ export function fillPlanPrice(
     }
   }
 
+  const premium = extractPremium(result)
+  const copiedResult = copyData(result)
+
   return {
     ...plan,
-    premium: extractPremium(result),
+    premium,
     pricingMessage: '운영 API single 계산값',
-    results: [copyData(result)]
+    results: [copiedResult]
   }
 }
 
 function findRule(insuranceAge: number, gender: GenderCode) {
   // 현재 고객이 속한 연령대와 성별 조건에 맞는 추천 규칙을 찾습니다.
   for (const rule of RULES) {
-    const isAgeMatched = insuranceAge >= rule.minAge && insuranceAge <= rule.maxAge
-    const isGenderMatched = rule.gender === 'ALL' || rule.gender === gender
+    const minAge = Number(_.get(rule, 'minAge', 0))
+    const maxAge = Number(_.get(rule, 'maxAge', 0))
+    const ruleGender = String(_.get(rule, 'gender', 'ALL'))
+    const isAgeMatched = insuranceAge >= minAge && insuranceAge <= maxAge
+    const isGenderMatched = ruleGender === 'ALL' || ruleGender === gender
 
     if (isAgeMatched && isGenderMatched) {
       return rule
@@ -139,11 +136,16 @@ function findRule(insuranceAge: number, gender: GenderCode) {
 function createInput(
   seedResult: CalcResultItem,
   tier: RecommendationTier,
-  tierInfo: TierInfo
+  tierInfo: Record<string, any>
 ): CalcInput {
   // 운영 API 입력 원본이 망가지지 않도록 seed inputObj를 깊은 복사합니다.
-  const input = copyData(_.get(seedResult, 'inputObj', {}) as CalcInput)
+  const seedInput = _.get(seedResult, 'inputObj', {}) as CalcInput
+  const input = copyData(seedInput)
   const treatyList = listTreaty(input)
+  const amountFactor = Number(_.get(tierInfo, 'amountFactor', 1))
+  const mode = String(_.get(tierInfo, 'mode', 'standard'))
+  const originTreatyList = _.get(input, 'treatyList', []) as unknown[]
+  const copiedTreatyList = copyData(originTreatyList)
 
   // 추천설계는 템플릿이 아니라 셀프 탭 single 재계산으로 호출합니다.
   input.planType = 'single'
@@ -153,33 +155,39 @@ function createInput(
   input.calculateTargetList = [0]
   input.packageNm = '셀프'
   input.recommendationTier = tier
-  input.recommendationAmountFactor = tierInfo.amountFactor
-  input.treatyList = copyData(_.get(input, 'treatyList', []) as unknown[])
+  input.recommendationAmountFactor = amountFactor
+  input.treatyList = copiedTreatyList
   // 특약별 가입금액 변경 규칙을 적용해 API에 보낼 treatyRequestList를 만듭니다.
-  input.treatyRequestList = createReqList(treatyList, tierInfo.mode)
+  input.treatyRequestList = createReqList(treatyList, mode)
 
   return input
 }
 
-function createReqList(items: Record<string, unknown>[], mode: TierInfo['mode']) {
+function createReqList(items: Record<string, unknown>[], mode: string) {
   // 운영 API가 받는 최소 형태인 title, id, joinAmount 배열로 변환합니다.
   const list: Record<string, unknown>[] = []
 
   for (const item of items) {
+    const title = _.get(item, 'trtyNm')
+    const id = _.get(item, 'id')
+    const joinAmount = getJoinAmt(item, mode)
+
     list.push({
-      title: _.get(item, 'trtyNm'),
-      id: _.get(item, 'id'),
-      joinAmount: getJoinAmt(item, mode)
+      title,
+      id,
+      joinAmount
     })
   }
 
   return list
 }
 
-function getJoinAmt(item: Record<string, unknown>, mode: TierInfo['mode']) {
+function getJoinAmt(item: Record<string, unknown>, mode: string) {
   // 저렴은 핵심 카테고리 외 특약을 0원으로 낮춥니다.
   const category = String(_.get(item, 'categoryCd', ''))
-  const id = Number(_.get(item, 'id'))
+  const rawId = _.get(item, 'id')
+  const id = Number(rawId)
+  const joinAmount = _.get(item, 'joinAmount', '0')
 
   if (mode === 'low' && !LOW_KEEP_CATEGORY_CODES.includes(category)) {
     return '0'
@@ -190,13 +198,14 @@ function getJoinAmt(item: Record<string, unknown>, mode: TierInfo['mode']) {
     return getMaxAmt(item)
   }
 
-  return String(_.get(item, 'joinAmount', '0'))
+  return String(joinAmount)
 }
 
 function getMaxAmt(item: Record<string, unknown>) {
   // selectableJoinAmounts 안에서 숫자로 비교 가능한 가장 큰 가입금액을 찾습니다.
   const values = _.get(item, 'selectableJoinAmounts', [])
-  let max = Number(_.get(item, 'joinAmount', 0))
+  const joinAmount = _.get(item, 'joinAmount', 0)
+  let max = Number(joinAmount)
 
   if (!Array.isArray(values)) {
     return String(max)
@@ -220,10 +229,12 @@ function listTreaty(input: CalcInput) {
     return []
   }
 
-  return copyData(list as Record<string, unknown>[])
+  const treatyList = list as Record<string, unknown>[]
+  return copyData(treatyList)
 }
 
 function copyData<T>(value: T): T {
   // API 응답 객체를 직접 수정하지 않기 위해 JSON 기반으로 단순 깊은 복사합니다.
-  return JSON.parse(JSON.stringify(value)) as T
+  const json = JSON.stringify(value)
+  return JSON.parse(json) as T
 }

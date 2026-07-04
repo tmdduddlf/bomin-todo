@@ -55,7 +55,7 @@ function submit() {
           <div>
             <span>03</span>
             <strong>추천 설계 3건 API 계산</strong>
-            <p>`저렴`, `보통`, `비쌈` 입력을 만들고 `productCalc`를 각각 호출합니다.</p>
+            <p>`저렴`, `보통`, `비쌈` 입력을 만들고 `productCalc`를 병렬 호출합니다.</p>
           </div>
         </div>
       </article>

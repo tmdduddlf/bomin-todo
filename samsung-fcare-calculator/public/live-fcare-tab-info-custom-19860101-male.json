@@ -1,0 +1,1429 @@
+{
+  "meta": {
+    "sourceUrl": "https://direct.samsunglife.com/product/plan/ProductPlanCalculateResultView/109",
+    "capturedAt": "2026-07-04T03:56:55.532Z",
+    "scenario": {
+      "birth": "19860101",
+      "gender": "1",
+      "genderText": "남",
+      "proType": "109",
+      "firstCalcType": "template"
+    },
+    "variableNameConfirmedByUser": "tabInfoCustom",
+    "note": "운영 production Vue ref 자체는 직접 노출되지 않지만, 운영 번들에서 CalculateResultFcareComponent가 Ie.getFcareData()의 tabInfoCustom을 gt로 받아 categoryMain/uiDropDownList를 화면에 전달하는 흐름을 확인했다."
+  },
+  "liveCodeMap": {
+    "component": "CalculateResultFcareComponent",
+    "sourceBundle": "PopupComponent.vue_vue_type_script_setup_true_lang-DdtsgqtA.js",
+    "serviceCall": "Ie.getFcareData()",
+    "destructuring": "const { compareList, returnPlanList, planTabList, totPremium, totDscntPremium, basInpt, form, selectedPackageTab, selectedCcPackageIndex, tabInfoCustom, toolTipValues } = Ie.getFcareData()",
+    "minifiedNames": {
+      "tabInfoCustom": "gt",
+      "selectedPackageTab": "xt",
+      "selectedCcPackageIndex": "st",
+      "activePlanIndex": "C",
+      "planTabList": "rt",
+      "totPremium": "it",
+      "totDscntPremium": "yt",
+      "basInpt": "lt",
+      "form": "Ut",
+      "categoryGroupList": "F"
+    }
+  },
+  "tabInfoCustom": {
+    "selectedPackageTab": "CC",
+    "selectedCcPackageIndex": "0",
+    "activePlanIndex": 0,
+    "packageTabs": [
+      {
+        "index": 0,
+        "code": "CC",
+        "title": "인기 Hot",
+        "message": "가장 많은 고객들이 선택한 핵심 보장만 모았어요!",
+        "resultIndex": 0,
+        "premium": "97753",
+        "inputObjSummary": {
+          "planSeq": "20260704120758481538",
+          "pnId": "5955",
+          "packs": "CC",
+          "packageNm": "",
+          "planType": "template",
+          "calculateType": "CALCULATE_TYPE_ALL",
+          "selectedPackageTab": "",
+          "selectedCcPackageIndex": "",
+          "premium": "97753",
+          "insuPeriod": "100",
+          "payPeriod": "20",
+          "treatyListCount": 32,
+          "treatyOverviewCount": 33
+        }
+      },
+      {
+        "index": 1,
+        "code": "LT",
+        "title": "인기 Lite",
+        "message": "가장 많은 고객들이 선택한 보장을 더 가볍게!",
+        "resultIndex": 1,
+        "premium": "53281",
+        "inputObjSummary": {
+          "planSeq": "20260704120758489243",
+          "pnId": "5958",
+          "packs": "LT",
+          "packageNm": "",
+          "planType": "template",
+          "calculateType": "CALCULATE_TYPE_ALL",
+          "selectedPackageTab": "",
+          "selectedCcPackageIndex": "",
+          "premium": "53281",
+          "insuPeriod": "100",
+          "payPeriod": "20",
+          "treatyListCount": 26,
+          "treatyOverviewCount": 27
+        }
+      },
+      {
+        "index": 2,
+        "code": "SF",
+        "title": "셀프",
+        "message": "내가 직접 설계하는 나만의 보험",
+        "resultIndex": null,
+        "premium": null,
+        "inputObjSummary": null
+      }
+    ],
+    "planTabListFromProductMaster": [
+      {
+        "index": 0,
+        "pnId": "5955",
+        "pnNm": "종합형",
+        "srnTypCd": "S",
+        "calculateType": "CALCULATE_TYPE_ALL",
+        "planRank": "PLAN_RANK_MAIN",
+        "packs": "CC",
+        "category": [
+          "main",
+          "cancerDiagnosis",
+          "cancerTreatment",
+          "cancerPremium",
+          "bheartDiagnosis",
+          "bheartTreatment",
+          "hospitalization",
+          "care",
+          "surgery",
+          "dailyLife",
+          "dementia",
+          "ciPaySupport"
+        ]
+      },
+      {
+        "index": 1,
+        "pnId": "5956",
+        "pnNm": "스탠다드",
+        "srnTypCd": "S",
+        "calculateType": "CALCULATE_TYPE_PLAN",
+        "planRank": "PLAN_RANK_MAIN",
+        "packs": "PACKS_LIGHT",
+        "category": [
+          "cancerDiagnosis",
+          "bheartDiagnosis",
+          "main"
+        ]
+      },
+      {
+        "index": 2,
+        "pnId": "5957",
+        "pnNm": "프리미엄",
+        "srnTypCd": "S",
+        "calculateType": "CALCULATE_TYPE_PLAN",
+        "planRank": "PLAN_RANK_MAIN",
+        "packs": "PACKS_STANDARD",
+        "category": [
+          "cancerDiagnosis",
+          "treatmentPlan",
+          "bheartDiagnosis",
+          "bheartTreatment",
+          "main"
+        ]
+      },
+      {
+        "index": 3,
+        "pnId": "5958",
+        "pnNm": "종합형(라이트)",
+        "srnTypCd": "S",
+        "calculateType": "CALCULATE_TYPE_ALL",
+        "planRank": "PLAN_RANK_MAIN",
+        "packs": "LT",
+        "category": [
+          "main",
+          "cancerDiagnosis",
+          "cancerTreatment",
+          "cancerPremium",
+          "bheartDiagnosis",
+          "bheartTreatment",
+          "hospitalization",
+          "care",
+          "surgery",
+          "dailyLife",
+          "dementia",
+          "ciPaySupport"
+        ]
+      },
+      {
+        "index": 4,
+        "pnId": "5959",
+        "pnNm": "추가플랜",
+        "srnTypCd": "S",
+        "calculateType": "CALCULATE_TYPE_ALL_TEST",
+        "planRank": "PLAN_RANK_ADD",
+        "packs": "",
+        "category": [
+          "cast_add",
+          "flu_add",
+          "dementia_add"
+        ]
+      }
+    ],
+    "categoryMain": [
+      {
+        "categoryCd": "main",
+        "categoryNm": "사망보장",
+        "categoryTrtyList": [
+          {
+            "id": 0,
+            "trtyCd": "D085401AK02NNNN",
+            "trtyNm": "주보험[일반고지형]",
+            "trtySimpNm": "사망보험금",
+            "joinAmount": "5000000",
+            "trtyPremium": "7600",
+            "selectableJoinAmounts": [
+              0,
+              30000000,
+              5000000,
+              10000000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "사망보험금",
+            "value": "5000000",
+            "text": "5000000",
+            "trtyCd": "D085401AK02NNNN",
+            "trtyNm": "주보험[일반고지형]",
+            "trtyPremium": "7600",
+            "selectableJoinAmounts": [
+              0,
+              30000000,
+              5000000,
+              10000000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "cancerDiagnosis",
+        "categoryNm": "암 진단",
+        "categoryTrtyList": [
+          {
+            "id": 1,
+            "trtyCd": "I249102AK01NNNN",
+            "trtyNm": "암진단특약ⅥLC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "일반암",
+            "joinAmount": "10000000",
+            "trtyPremium": "12610",
+            "selectableJoinAmounts": [
+              0,
+              10000000,
+              15000000,
+              30000000
+            ]
+          },
+          {
+            "id": 2,
+            "trtyCd": "I249302ANNNNNNN",
+            "trtyNm": "소액질병보장특약ⅧLC(무배당)_사망시적립액미지급형",
+            "trtySimpNm": "소액질병(초기 유방암, 중증 이외 갑상선암 등)",
+            "joinAmount": "2000000",
+            "trtyPremium": "940",
+            "selectableJoinAmounts": [
+              0
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "일반암",
+            "value": "10000000",
+            "text": "10000000",
+            "trtyCd": "I249102AK01NNNN",
+            "trtyNm": "암진단특약ⅥLC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "12610",
+            "selectableJoinAmounts": [
+              0,
+              10000000,
+              15000000,
+              30000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "소액질병(초기 유방암, 중증 이외 갑상선암 등)",
+            "value": "2000000",
+            "text": "2000000",
+            "trtyCd": "I249302ANNNNNNN",
+            "trtyNm": "소액질병보장특약ⅧLC(무배당)_사망시적립액미지급형",
+            "trtyPremium": "940",
+            "selectableJoinAmounts": [
+              0
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "cancerTreatment",
+        "categoryNm": "암 치료/수술",
+        "categoryTrtyList": [
+          {
+            "id": 3,
+            "trtyCd": "I253102AK01NNNN",
+            "trtyNm": "암통합치료(종합병원이상)특약LC(무배당,무해약환급금형)_연간5천만원한도_사망시적립액미지급형",
+            "trtySimpNm": "암 통합 치료",
+            "joinAmount": "50000000",
+            "trtyPremium": "22348",
+            "selectableJoinAmounts": [
+              0,
+              50000000,
+              0,
+              0
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "암 통합 치료",
+            "value": "50000000",
+            "text": "50000000",
+            "trtyCd": "I253102AK01NNNN",
+            "trtyNm": "암통합치료(종합병원이상)특약LC(무배당,무해약환급금형)_연간5천만원한도_사망시적립액미지급형",
+            "trtyPremium": "22348",
+            "selectableJoinAmounts": [
+              0,
+              50000000,
+              0,
+              0
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "cancerPremium",
+        "categoryNm": "프리미엄 암 치료",
+        "categoryTrtyList": [
+          {
+            "id": 17,
+            "trtyCd": "I253002ANNNNNNN",
+            "trtyNm": "항암중입자방사선치료특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "항암 중입자 치료",
+            "joinAmount": "50000000",
+            "trtyPremium": "1740",
+            "selectableJoinAmounts": [
+              0,
+              10000000,
+              30000000,
+              50000000
+            ]
+          },
+          {
+            "id": 18,
+            "trtyCd": "R204301ANNNNNNN",
+            "trtyNm": "표적항암약물·특정표적방사선허가치료특약L10(갱신형,무배당)",
+            "trtySimpNm": "항암 표적 약물·방사선 치료(리간드 치료 등)",
+            "joinAmount": "50000000",
+            "trtyPremium": "6150",
+            "selectableJoinAmounts": [
+              0,
+              50000000
+            ]
+          },
+          {
+            "id": 64,
+            "trtyCd": "R210001ANNNNNNN",
+            "trtyNm": "표적항암약물·특정표적방사선허가치료특약Ⅱ L10(갱신형,무배당)_특정표적방사선허가치료",
+            "trtySimpNm": "항암 표적 약물·방사선 치료(리간드 치료 등)",
+            "joinAmount": "10000000",
+            "trtyPremium": "30",
+            "selectableJoinAmounts": [
+              0,
+              20000000
+            ]
+          },
+          {
+            "id": 65,
+            "trtyCd": "R210101ANNNNNNN",
+            "trtyNm": "표적항암약물ㆍ특정표적방사선허가치료특약ⅡL10(갱신형,무배당)_표적항암약물ㆍ특정표적방사선허가치료",
+            "trtySimpNm": "항암 표적 약물·방사선 치료(리간드 치료 등)",
+            "joinAmount": "10000000",
+            "trtyPremium": "1230",
+            "selectableJoinAmounts": [
+              0,
+              10000000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "항암 중입자 치료",
+            "value": "50000000",
+            "text": "50000000",
+            "trtyCd": "I253002ANNNNNNN",
+            "trtyNm": "항암중입자방사선치료특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "1740",
+            "selectableJoinAmounts": [
+              0,
+              10000000,
+              30000000,
+              50000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "항암 표적 약물·방사선 치료(리간드 치료 등)",
+            "value": "50000000",
+            "text": "50000000",
+            "trtyCd": "R204301ANNNNNNN",
+            "trtyNm": "표적항암약물·특정표적방사선허가치료특약L10(갱신형,무배당)",
+            "trtyPremium": "6150",
+            "selectableJoinAmounts": [
+              0,
+              50000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "항암 표적 약물·방사선 치료(리간드 치료 등)",
+            "value": "10000000",
+            "text": "10000000",
+            "trtyCd": "R210001ANNNNNNN",
+            "trtyNm": "표적항암약물·특정표적방사선허가치료특약Ⅱ L10(갱신형,무배당)_특정표적방사선허가치료",
+            "trtyPremium": "30",
+            "selectableJoinAmounts": [
+              0,
+              20000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "항암 표적 약물·방사선 치료(리간드 치료 등)",
+            "value": "10000000",
+            "text": "10000000",
+            "trtyCd": "R210101ANNNNNNN",
+            "trtyNm": "표적항암약물ㆍ특정표적방사선허가치료특약ⅡL10(갱신형,무배당)_표적항암약물ㆍ특정표적방사선허가치료",
+            "trtyPremium": "1230",
+            "selectableJoinAmounts": [
+              0,
+              10000000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "bheartDiagnosis",
+        "categoryNm": "뇌·심장 진단",
+        "categoryTrtyList": [
+          {
+            "id": 21,
+            "trtyCd": "I249502AK01NNNN",
+            "trtyNm": "뇌혈관질환진단특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "뇌혈관질환",
+            "joinAmount": "10000000",
+            "trtyPremium": "10130",
+            "selectableJoinAmounts": [
+              0,
+              5000000,
+              10000000
+            ]
+          },
+          {
+            "id": 22,
+            "trtyCd": "I249702AK01NNNN",
+            "trtyNm": "허혈심장질환진단특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "심장질환",
+            "joinAmount": "10000000",
+            "trtyPremium": "7500",
+            "selectableJoinAmounts": [
+              0,
+              5000000,
+              10000000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "뇌혈관질환",
+            "value": "10000000",
+            "text": "10000000",
+            "trtyCd": "I249502AK01NNNN",
+            "trtyNm": "뇌혈관질환진단특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "10130",
+            "selectableJoinAmounts": [
+              0,
+              5000000,
+              10000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "심장질환",
+            "value": "10000000",
+            "text": "10000000",
+            "trtyCd": "I249702AK01NNNN",
+            "trtyNm": "허혈심장질환진단특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "7500",
+            "selectableJoinAmounts": [
+              0,
+              5000000,
+              10000000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "hospitalization",
+        "categoryNm": "입원",
+        "categoryTrtyList": [
+          {
+            "id": 28,
+            "trtyCd": "I251702ANNNNNNN",
+            "trtyNm": "상급병실(1인실)입원(종합병원이상)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "1인실 입원",
+            "joinAmount": "30000",
+            "trtyPremium": "216",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              50000
+            ]
+          },
+          {
+            "id": 29,
+            "trtyCd": "I251801ANNNNNNN",
+            "trtyNm": "상급병실(1인실)입원(상급종합병원)특약L(무배당,무해약환급금형)",
+            "trtySimpNm": "1인실 입원",
+            "joinAmount": "70000",
+            "trtyPremium": "140",
+            "selectableJoinAmounts": [
+              0,
+              70000,
+              100000
+            ]
+          },
+          {
+            "id": 30,
+            "trtyCd": "I251502AK01NNNN",
+            "trtyNm": "2-3인실입원(종합병원이상)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "2-3인실 입원",
+            "joinAmount": "10000",
+            "trtyPremium": "255",
+            "selectableJoinAmounts": [
+              0,
+              10000,
+              20000
+            ]
+          },
+          {
+            "id": 31,
+            "trtyCd": "I251602AK01NNNN",
+            "trtyNm": "2-3인실입원(상급종합병원)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "2-3인실 입원",
+            "joinAmount": "40000",
+            "trtyPremium": "348",
+            "selectableJoinAmounts": [
+              0,
+              40000,
+              50000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "1인실 입원",
+            "value": "30000",
+            "text": "30000",
+            "trtyCd": "I251702ANNNNNNN",
+            "trtyNm": "상급병실(1인실)입원(종합병원이상)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "216",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              50000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "1인실 입원",
+            "value": "70000",
+            "text": "70000",
+            "trtyCd": "I251801ANNNNNNN",
+            "trtyNm": "상급병실(1인실)입원(상급종합병원)특약L(무배당,무해약환급금형)",
+            "trtyPremium": "140",
+            "selectableJoinAmounts": [
+              0,
+              70000,
+              100000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "2-3인실 입원",
+            "value": "10000",
+            "text": "10000",
+            "trtyCd": "I251502AK01NNNN",
+            "trtyNm": "2-3인실입원(종합병원이상)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "255",
+            "selectableJoinAmounts": [
+              0,
+              10000,
+              20000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "2-3인실 입원",
+            "value": "40000",
+            "text": "40000",
+            "trtyCd": "I251602AK01NNNN",
+            "trtyNm": "2-3인실입원(상급종합병원)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "348",
+            "selectableJoinAmounts": [
+              0,
+              40000,
+              50000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "care",
+        "categoryNm": "간병(일당)",
+        "categoryTrtyList": [
+          {
+            "id": 32,
+            "trtyCd": "I252101AK01NNNN",
+            "trtyNm": "입원간병인사용(181일이상,요양/정신/한방병원제외)특약LT(무배당,무해약환급금형)",
+            "trtySimpNm": "간병인(181일 이후)",
+            "joinAmount": "70000",
+            "trtyPremium": "42",
+            "selectableJoinAmounts": [
+              0,
+              40000,
+              70000
+            ]
+          },
+          {
+            "id": 33,
+            "trtyCd": "I252002AK01NNNN",
+            "trtyNm": "입원간병인사용(180일한도,요양병원제외)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "간병인(180일 이전)",
+            "joinAmount": "70000",
+            "trtyPremium": "4879",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              70000
+            ]
+          },
+          {
+            "id": 34,
+            "trtyCd": "I251902AK01NNNN",
+            "trtyNm": "입원간병인사용(180일한도,요양병원)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "간병인(180일 이전)",
+            "joinAmount": "30000",
+            "trtyPremium": "4077",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              30000
+            ]
+          },
+          {
+            "id": 35,
+            "trtyCd": "I252202AK01NNNN",
+            "trtyNm": "입원간호간병통합서비스보장(180일한도,요양병원제외)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "간호간병서비스(180일 이전)",
+            "joinAmount": "70000",
+            "trtyPremium": "6083",
+            "selectableJoinAmounts": [
+              0,
+              70000,
+              100000
+            ]
+          },
+          {
+            "id": 85,
+            "trtyCd": "I275601AK01NNNN",
+            "trtyNm": "입원간호간병통합서비스보장(181일이상,요양/정신/한방병원제외)특약L(무배당)",
+            "trtySimpNm": "간호간병서비스(181일 이후)",
+            "joinAmount": "70000",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              70000,
+              100000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "간병인(181일 이후)",
+            "value": "70000",
+            "text": "70000",
+            "trtyCd": "I252101AK01NNNN",
+            "trtyNm": "입원간병인사용(181일이상,요양/정신/한방병원제외)특약LT(무배당,무해약환급금형)",
+            "trtyPremium": "42",
+            "selectableJoinAmounts": [
+              0,
+              40000,
+              70000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "간병인(180일 이전)",
+            "value": "70000",
+            "text": "70000",
+            "trtyCd": "I252002AK01NNNN",
+            "trtyNm": "입원간병인사용(180일한도,요양병원제외)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "4879",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              70000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "간병인(180일 이전)",
+            "value": "30000",
+            "text": "30000",
+            "trtyCd": "I251902AK01NNNN",
+            "trtyNm": "입원간병인사용(180일한도,요양병원)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "4077",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              30000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "간호간병서비스(180일 이전)",
+            "value": "70000",
+            "text": "70000",
+            "trtyCd": "I252202AK01NNNN",
+            "trtyNm": "입원간호간병통합서비스보장(180일한도,요양병원제외)특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "6083",
+            "selectableJoinAmounts": [
+              0,
+              70000,
+              100000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "간호간병서비스(181일 이후)",
+            "value": "70000",
+            "text": "70000",
+            "trtyCd": "I275601AK01NNNN",
+            "trtyNm": "입원간호간병통합서비스보장(181일이상,요양/정신/한방병원제외)특약L(무배당)",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              70000,
+              100000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "surgery",
+        "categoryNm": "수술",
+        "categoryTrtyList": [
+          {
+            "id": 36,
+            "trtyCd": "I250102ANNNNNNN",
+            "trtyNm": "질병ㆍ재해수술보장특약ⅢLC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "질병·사고 수술(수술 종류 상관없이 동일 보장)",
+            "joinAmount": "70000",
+            "trtyPremium": "1624",
+            "selectableJoinAmounts": [
+              0,
+              20000,
+              40000,
+              70000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "질병·사고 수술(수술 종류 상관없이 동일 보장)",
+            "value": "70000",
+            "text": "70000",
+            "trtyCd": "I250102ANNNNNNN",
+            "trtyNm": "질병ㆍ재해수술보장특약ⅢLC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "1624",
+            "selectableJoinAmounts": [
+              0,
+              20000,
+              40000,
+              70000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "dailyLife",
+        "categoryNm": "일상생활",
+        "categoryTrtyList": [
+          {
+            "id": 42,
+            "trtyCd": "I254501ANNNNNNN",
+            "trtyNm": "재해추상골절(치아파절제외)ㆍ깁스(부목제외)치료비특약L(무배당,무해약환급금형)",
+            "trtySimpNm": "골절·깁스 치료",
+            "joinAmount": "10000000",
+            "trtyPremium": "4200",
+            "selectableJoinAmounts": [
+              0,
+              1000000,
+              5000000,
+              10000000
+            ]
+          },
+          {
+            "id": 43,
+            "trtyCd": "R214801ANNNNNNN",
+            "trtyNm": "독감(인플루엔자)항바이러스제치료특약ⅢL20(갱신형,무배당)",
+            "trtySimpNm": "독감 치료",
+            "joinAmount": "100000",
+            "trtyPremium": "290",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              100000
+            ]
+          },
+          {
+            "id": 56,
+            "trtyCd": "I254902ANNNNNNN",
+            "trtyNm": "웰에이징질병보장[골다공증ㆍ대상포진ㆍ통풍ㆍ관절염수술]특약LC(무배당)_사망시적립액미지급형",
+            "trtySimpNm": "중장년 질환(골다공증, 통풍, 대상포진, 관절염)",
+            "joinAmount": "1000000",
+            "trtyPremium": "3437",
+            "selectableJoinAmounts": [
+              0,
+              1000000,
+              2000000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "골절·깁스 치료",
+            "value": "10000000",
+            "text": "10000000",
+            "trtyCd": "I254501ANNNNNNN",
+            "trtyNm": "재해추상골절(치아파절제외)ㆍ깁스(부목제외)치료비특약L(무배당,무해약환급금형)",
+            "trtyPremium": "4200",
+            "selectableJoinAmounts": [
+              0,
+              1000000,
+              5000000,
+              10000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "독감 치료",
+            "value": "100000",
+            "text": "100000",
+            "trtyCd": "R214801ANNNNNNN",
+            "trtyNm": "독감(인플루엔자)항바이러스제치료특약ⅢL20(갱신형,무배당)",
+            "trtyPremium": "290",
+            "selectableJoinAmounts": [
+              0,
+              30000,
+              100000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "중장년 질환(골다공증, 통풍, 대상포진, 관절염)",
+            "value": "1000000",
+            "text": "1000000",
+            "trtyCd": "I254902ANNNNNNN",
+            "trtyNm": "웰에이징질병보장[골다공증ㆍ대상포진ㆍ통풍ㆍ관절염수술]특약LC(무배당)_사망시적립액미지급형",
+            "trtyPremium": "3437",
+            "selectableJoinAmounts": [
+              0,
+              1000000,
+              2000000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      },
+      {
+        "categoryCd": "dementia",
+        "categoryNm": "치매",
+        "categoryTrtyList": [
+          {
+            "id": 47,
+            "trtyCd": "R204701ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_1회이상 투약",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "5000000",
+            "trtyPremium": "85",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ]
+          },
+          {
+            "id": 48,
+            "trtyCd": "R204801ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_7회이상 투약",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "5000000",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ]
+          },
+          {
+            "id": 49,
+            "trtyCd": "R204901ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_13회이상 투약",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "5000000",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ]
+          },
+          {
+            "id": 50,
+            "trtyCd": "R205001ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_19회이상 투약",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "5000000",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ]
+          },
+          {
+            "id": 55,
+            "trtyCd": "I254802ANNNNNNN",
+            "trtyNm": "경증이상치매진단특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtySimpNm": "치매 진단",
+            "joinAmount": "1000000",
+            "trtyPremium": "1350",
+            "selectableJoinAmounts": [
+              0,
+              1000000
+            ]
+          },
+          {
+            "id": 57,
+            "trtyCd": "R205301ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_급여치매검사비",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "200000",
+            "trtyPremium": "4",
+            "selectableJoinAmounts": [
+              0,
+              200000
+            ]
+          },
+          {
+            "id": 58,
+            "trtyCd": "R205401ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_급여치매치료제",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "500000",
+            "trtyPremium": "125",
+            "selectableJoinAmounts": [
+              0,
+              500000
+            ]
+          },
+          {
+            "id": 59,
+            "trtyCd": "R205501ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_급여치매전문재활치료 및 급여치매정신요법치료",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "50000",
+            "trtyPremium": "10",
+            "selectableJoinAmounts": [
+              0,
+              50000
+            ]
+          },
+          {
+            "id": 60,
+            "trtyCd": "R205701ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_치매CDR척도검사",
+            "trtySimpNm": "치매 통합 치료(레켐비 등)",
+            "joinAmount": "100000",
+            "trtyPremium": "5",
+            "selectableJoinAmounts": [
+              0,
+              100000
+            ]
+          },
+          {
+            "id": 61,
+            "trtyCd": "R205801ANNNNNNN",
+            "trtyNm": "치매직접치료(요양병원제외)통원특약L20(갱신형,무배당)",
+            "trtySimpNm": "치매 통원 치료",
+            "joinAmount": "10000",
+            "trtyPremium": "25",
+            "selectableJoinAmounts": [
+              0,
+              10000
+            ]
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "5000000",
+            "text": "5000000",
+            "trtyCd": "R204701ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_1회이상 투약",
+            "trtyPremium": "85",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "5000000",
+            "text": "5000000",
+            "trtyCd": "R204801ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_7회이상 투약",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "5000000",
+            "text": "5000000",
+            "trtyCd": "R204901ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_13회이상 투약",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "5000000",
+            "text": "5000000",
+            "trtyCd": "R205001ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_19회이상 투약",
+            "trtyPremium": "70",
+            "selectableJoinAmounts": [
+              0,
+              5000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 진단",
+            "value": "1000000",
+            "text": "1000000",
+            "trtyCd": "I254802ANNNNNNN",
+            "trtyNm": "경증이상치매진단특약LC(무배당,무해약환급금형)_사망시적립액미지급형",
+            "trtyPremium": "1350",
+            "selectableJoinAmounts": [
+              0,
+              1000000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "200000",
+            "text": "200000",
+            "trtyCd": "R205301ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_급여치매검사비",
+            "trtyPremium": "4",
+            "selectableJoinAmounts": [
+              0,
+              200000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "500000",
+            "text": "500000",
+            "trtyCd": "R205401ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_급여치매치료제",
+            "trtyPremium": "125",
+            "selectableJoinAmounts": [
+              0,
+              500000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "50000",
+            "text": "50000",
+            "trtyCd": "R205501ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_급여치매전문재활치료 및 급여치매정신요법치료",
+            "trtyPremium": "10",
+            "selectableJoinAmounts": [
+              0,
+              50000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통합 치료(레켐비 등)",
+            "value": "100000",
+            "text": "100000",
+            "trtyCd": "R205701ANNNNNNN",
+            "trtyNm": "치매통합치료비특약L20(갱신형,무배당)_치매CDR척도검사",
+            "trtyPremium": "5",
+            "selectableJoinAmounts": [
+              0,
+              100000
+            ],
+            "isToggled": true,
+            "change": false
+          },
+          {
+            "title": "치매 통원 치료",
+            "value": "10000",
+            "text": "10000",
+            "trtyCd": "R205801ANNNNNNN",
+            "trtyNm": "치매직접치료(요양병원제외)통원특약L20(갱신형,무배당)",
+            "trtyPremium": "25",
+            "selectableJoinAmounts": [
+              0,
+              10000
+            ],
+            "isToggled": true,
+            "change": false
+          }
+        ]
+      }
+    ],
+    "categoryGroupList": [
+      {
+        "key": "cancer",
+        "title": "암",
+        "cate": "진단, 치료",
+        "desc": "대한민국 사망률 1위 암! 대비 특약을 모았어요!",
+        "indices": [
+          1,
+          2,
+          3
+        ],
+        "visible": true
+      },
+      {
+        "key": "bheart",
+        "title": "뇌심장",
+        "cate": "진단",
+        "desc": "예고 없는 혈관질환! 골든타임 사수하기",
+        "indices": [
+          4
+        ],
+        "visible": true
+      },
+      {
+        "key": "hospit",
+        "title": "입원",
+        "cate": "1인실, 2~3인실",
+        "desc": "입원 첫날부터 30일까지 입원비 걱정 끝!",
+        "indices": [
+          5
+        ],
+        "visible": true
+      },
+      {
+        "key": "care",
+        "title": "간병",
+        "cate": "요양병원, 일반병원",
+        "desc": "간병인 걱정 끝! 가족의 일상을 지켜드려요!",
+        "indices": [
+          6
+        ],
+        "visible": true
+      },
+      {
+        "key": "surger",
+        "title": "수술",
+        "cate": "질병·재해수술",
+        "desc": "갑작스러운 수술! 너무 걱정마세요",
+        "indices": [
+          7
+        ],
+        "visible": true
+      },
+      {
+        "key": "dement",
+        "title": "치매",
+        "cate": "진단, 치료, 통원",
+        "desc": "가족까지 걱정되는 치매 진단 보장",
+        "indices": [
+          9
+        ],
+        "visible": true
+      },
+      {
+        "key": "dailyL",
+        "title": "일상생활",
+        "cate": "독감, 골절, 세대별 질환",
+        "desc": "운동하다 삐끗? 환절기 감기? 생활속 보장 준비",
+        "indices": [
+          8
+        ],
+        "visible": true
+      },
+      {
+        "key": "main",
+        "title": "사망보장",
+        "cate": "",
+        "desc": "보험기간 중 사망시 보험금을 드려요",
+        "indices": [
+          0
+        ],
+        "visible": true
+      }
+    ],
+    "defaultTerm": {
+      "inputDataByAge": {
+        "staAge": "40",
+        "endAge": "80",
+        "insTerm": [
+          {
+            "value": 100,
+            "insrPrdTypCd": "02",
+            "defaultYn": "Y",
+            "recommendYn": "Y"
+          }
+        ],
+        "napTerm": [
+          {
+            "value": 10,
+            "insrPrdTypCd": "01"
+          },
+          {
+            "value": 20,
+            "insrPrdTypCd": "01",
+            "defaultYn": "Y",
+            "recommendYn": "Y"
+          },
+          {
+            "value": 30,
+            "insrPrdTypCd": "01"
+          }
+        ],
+        "defaultData": {
+          "insTerm": 100,
+          "napTerm": 20
+        }
+      },
+      "selectedInsTerm": {
+        "value": 100,
+        "insrPrdTypCd": "02",
+        "defaultYn": "Y",
+        "recommendYn": "Y"
+      },
+      "selectedNapTerm": {
+        "value": 20,
+        "insrPrdTypCd": "01",
+        "defaultYn": "Y",
+        "recommendYn": "Y"
+      }
+    }
+  },
+  "selfTabBridgeFlow": [
+    "사용자가 셀프 탭을 누르면 clickListenerPackageTab(SF)가 실행된다.",
+    "selectedPackageTab이 SF가 되고 activePlanIndex는 2번 셀프 기준으로 바뀐다.",
+    "화면은 tabInfoCustom.categoryMain[*].uiDropDownList를 UiInsDropdownListMixedToggle에 items로 전달한다.",
+    "셀프 탭에서는 tswitchBtn 조건이 true가 되어 main을 제외한 카테고리/특약 토글 UI가 열린다.",
+    "특약 변경 시 onChangeItem에서 변경된 title을 기준으로 categoryTrtyList를 찾고 onChangeToggleItem(..., tabInfoCustom)으로 가입금액/선택상태를 반영한다.",
+    "보험기간/납입기간 변경 또는 셀프 입력값 재계산 시 basInpt가 compound/single 성격으로 바뀌고 productCalc가 다시 호출된다.",
+    "가입하기 시 defaultPlanIndex가 0이면 CC, 1이면 LT, 그 외는 SF로 selectedPackageTab을 세팅해서 updateFcarePlanSimpleInput에 전달한다."
+  ],
+  "apiMapping": {
+    "firstTemplateRequest": {
+      "proType": "109",
+      "insrVcd": "001",
+      "contName": "고객님",
+      "insuPeriod": 100,
+      "insrPrdTypCd": "02",
+      "payPeriod": 20,
+      "padPrdTypCd": "01",
+      "payMethod": "",
+      "premium": "",
+      "planSeq": "",
+      "eventId": "",
+      "eventUrl": "",
+      "planType": "template",
+      "mainContAmt": 5000000,
+      "contAmt": 5000000,
+      "freeCont": 5000000,
+      "planSubType": 0,
+      "designType": 100,
+      "calculateTargetList": [
+        0
+      ],
+      "treatyContAmt": "",
+      "mdcrRcbfrYn": "",
+      "reCalcId": "1",
+      "stats": "Y",
+      "recmCharList": [
+        "보험기간_납입기간",
+        "보험기간",
+        "납입기간"
+      ],
+      "category": [
+        "main",
+        "cancerDiagnosis",
+        "cancerTreatment",
+        "cancerPremium",
+        "bheartDiagnosis",
+        "bheartTreatment",
+        "hospitalization",
+        "care",
+        "surgery",
+        "dailyLife",
+        "dementia",
+        "ciPaySupport"
+      ],
+      "calculateType": "CALCULATE_TYPE_ALL",
+      "planRank": "PLAN_RANK_MAIN",
+      "packs": "CC",
+      "insTerm": 100,
+      "napTerm": 20,
+      "contBirth": "19860101",
+      "contGender": "1",
+      "prcdId": "10001964",
+      "prcd": "D085401AK02NNNN",
+      "repCd": "LQ_1F60YJ5L0000_G01_D",
+      "prdtnm": "삼성 팩 건강보험(2607)(무배당,무해약환급금형)",
+      "insCd": "LA0854002",
+      "prdtVcd": "001",
+      "queryInfo": {},
+      "baseHeaderVo": {
+        "useChnlScCd": "PC",
+        "reqSrnUrl": "/fcare.eds"
+      }
+    },
+    "firstTemplateResultSummary": {
+      "templateResultCount": 2,
+      "productPlanCount": 5,
+      "currentPremium": "97753",
+      "currentPnId": "5955",
+      "currentPacks": "CC",
+      "currentPlanType": "template",
+      "currentPlanSeq": "20260704120758481538",
+      "currentTreatyListCount": 32,
+      "currentTreatyOverviewCount": 33,
+      "templatePremiums": [
+        {
+          "index": 0,
+          "pnId": "5955",
+          "packs": "CC",
+          "premium": "97753",
+          "treatyListCount": 32,
+          "treatyOverviewCount": 33
+        },
+        {
+          "index": 1,
+          "pnId": "5958",
+          "packs": "LT",
+          "premium": "53281",
+          "treatyListCount": 26,
+          "treatyOverviewCount": 27
+        }
+      ]
+    },
+    "calculateResultListSummary": [
+      {
+        "index": 0,
+        "planSeq": "20260704120758481538",
+        "pnId": "5955",
+        "packs": "CC",
+        "planType": "template",
+        "premium": "97753",
+        "treatyOverviewCount": 33
+      },
+      {
+        "index": 1,
+        "planSeq": "20260704120758489243",
+        "pnId": "5958",
+        "packs": "LT",
+        "planType": "template",
+        "premium": "53281",
+        "treatyOverviewCount": 27
+      }
+    ]
+  }
+}

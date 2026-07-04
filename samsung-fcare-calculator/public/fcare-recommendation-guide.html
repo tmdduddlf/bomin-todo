@@ -435,7 +435,7 @@
           <a href="/src/services/fcareRecommendationService.ts" target="_blank">createPlanDrafts()</a>로
           특약별 가입금액을 바꾼 single 추천 입력 3건을 만들고,
           <a href="/src/services/productFcareService.ts" target="_blank">calculateFcareRecommendationPlan()</a>으로
-          `/pd/pn/productCalc`를 3번 호출한 뒤 추천 모달을 엽니다.
+          `/pd/pn/productCalc`를 병렬로 3번 호출한 뒤 추천 모달을 엽니다.
         </p>
         <div class="note">
           현재 구조에서는 모달의 3개 금액이 모두 `planType=single` 운영 API 응답값입니다.
@@ -489,7 +489,7 @@
             <strong>
               <a href="/src/services/productFcareService.ts" target="_blank">calculateFcareRecommendationPlan()</a>
             </strong>
-            <p>저렴/보통/비쌈 single 입력마다 `/pd/pn/productCalc`를 호출합니다. 총 3회 호출됩니다.</p>
+            <p>저렴/보통/비쌈 single 입력마다 `/pd/pn/productCalc`를 병렬 호출합니다. 총 3회 호출됩니다.</p>
           </article>
           <article class="step-card">
             <span>7</span>
@@ -578,7 +578,7 @@
             <a href="/src/services/productFcareService.ts" target="_blank" class="node">
               <rect x="500" y="285" width="300" height="72" fill="#fff45f"></rect>
               <text x="520" y="317">calculateFcareRecommendationPlan()</text>
-              <text x="520" y="339">single productCalc 3회</text>
+              <text x="520" y="339">single productCalc 병렬 3회</text>
             </a>
             <path class="arrow" d="M650 357 V405"></path>
 

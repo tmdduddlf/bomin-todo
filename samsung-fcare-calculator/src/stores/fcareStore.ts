@@ -78,7 +78,10 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     const raw = _.get(result, 'premium')
       ?? _.get(result, 'totPremium')
       ?? _.get(result, 'inputObj.premium')
-    const numeric = Number(String(raw ?? '').replace(/,/g, ''))
+    const rawText = String(raw ?? '')
+    const cleanText = rawText.replace(/,/g, '')
+    const numeric = Number(cleanText)
+
     return Number.isFinite(numeric) && numeric > 0 ? numeric : null
   }
 
@@ -90,7 +93,8 @@ export const useFcareStore = defineStore('fcare', function createStore() {
       productGroup.value = await getProductGroup()
       product.value = await getProductMaster('106')
     } catch (error) {
-      errorMessage.value = getMessage(error)
+      const message = getMessage(error)
+      errorMessage.value = message
     } finally {
       loading.value = false
     }
@@ -98,7 +102,8 @@ export const useFcareStore = defineStore('fcare', function createStore() {
 
   async function calculate() {
     // 보험료 확인하기 버튼에서 호출되는 진입점입니다.
-    return calcReco()
+    const result = await calcReco()
+    return result
   }
 
   async function calcReco() {
@@ -114,23 +119,29 @@ export const useFcareStore = defineStore('fcare', function createStore() {
 
     try {
       // 보험나이에 맞는 상품코드와 상품 마스터를 다시 결정합니다.
-      proType.value = resolveFcareProType(birth.value)
-      product.value = await getProductMaster(proType.value, birth.value)
+      const birthValue = birth.value
+      const genderValue = gender.value
+      const nextProType = resolveFcareProType(birthValue)
+      const nextProduct = await getProductMaster(nextProType, birthValue)
+
+      proType.value = nextProType
+      product.value = nextProduct
 
       // 운영 상품 마스터 기준 가입 가능 나이를 확인합니다.
-      const ageCheck = checkJoinAge(product.value, birth.value)
+      const ageCheck = checkJoinAge(nextProduct, birthValue)
       if (!ageCheck.ok) {
         errorMessage.value = `가입 가능한 나이는 ${ageCheck.minAge}세~${ageCheck.maxAge}세입니다. 현재 보험나이는 ${ageCheck.age}세입니다.`
         return false
       }
 
       // 기존 운영 계산 API가 받을 기본 입력을 만듭니다.
-      const input = buildFcareCalcInput(product.value, birth.value, gender.value)
+      const input = buildFcareCalcInput(nextProduct, birthValue, genderValue)
       calcInput.value = input
 
       // 먼저 템플릿 계산을 1회 호출해 종합형/종합형(라이트) 기준 결과를 받습니다.
-      const data = await calculateFcareBasicPlan(proType.value, input)
-      baseResults.value = _.get(data, 'arryData', [])
+      const data = await calculateFcareBasicPlan(nextProType, input)
+      const dataList = _.get(data, 'arryData', [])
+      baseResults.value = dataList
 
       if (_.isEmpty(baseResults.value)) {
         errorMessage.value = '계산 결과가 비어 있습니다.'
@@ -139,27 +150,13 @@ export const useFcareStore = defineStore('fcare', function createStore() {
 
       // 추천설계는 LT 결과를 seed로 삼아 저렴/보통/비쌈 single 입력 3건을 만듭니다.
       const seed = findSeed(baseResults.value)
+      const age = insuranceAge.value ?? 0
       const drafts = createPlanDrafts(
         seed,
-        insuranceAge.value ?? 0,
-        gender.value
+        age,
+        genderValue
       )
-      const list: FcareRecommendation[] = []
-
-      for (const draft of drafts) {
-        // 추천 입력 1건마다 운영 재계산 API를 single로 호출합니다.
-        const apiData = await calculateFcareRecommendationPlan(proType.value, draft.input)
-        const apiResults = _.get(apiData, 'arryData', [])
-        // API 응답 보험료를 추천 카드에 표시할 형태로 합칩니다.
-        const plan = fillPlanPrice(draft, apiResults)
-
-        if (_.isEmpty(plan.results) || _.isNil(plan.premium)) {
-          errorMessage.value = `${plan.label} 추천 설계의 API 계산 결과가 없습니다.`
-          return false
-        }
-
-        list.push(plan)
-      }
+      const list = await calcPlans(drafts)
 
       plans.value = list
 
@@ -170,16 +167,48 @@ export const useFcareStore = defineStore('fcare', function createStore() {
 
       // 추천 선택 전에는 기존 템플릿 탭 기준으로 계산기 상태를 세팅합니다.
       calcResults.value = baseResults.value
-      planTabList.value = createPlanTabList(baseResults.value, product.value)
-      tabCustomInfo.value = createTabCustomInfo(baseResults.value, planTabList.value, 0)
+      const nextPlanTabList = createPlanTabList(baseResults.value, nextProduct)
+      const nextTabInfo = createTabCustomInfo(baseResults.value, nextPlanTabList, 0)
+
+      planTabList.value = nextPlanTabList
+      tabCustomInfo.value = nextTabInfo
       isRecoOpen.value = true
       return true
     } catch (error) {
-      errorMessage.value = getMessage(error)
+      const message = getMessage(error)
+      errorMessage.value = message
       return false
     } finally {
       loading.value = false
     }
+  }
+
+  async function calcPlans(drafts: FcareRecommendation[]) {
+    // 추천설계 3건은 서로 의존하지 않으므로 동시에 계산합니다.
+    const jobs: Promise<FcareRecommendation>[] = []
+
+    for (const draft of drafts) {
+      jobs.push(calcPlan(draft))
+    }
+
+    const list = await Promise.all(jobs)
+    return list
+  }
+
+  async function calcPlan(draft: FcareRecommendation) {
+    // 추천 입력 1건을 운영 single 재계산 API로 계산합니다.
+    const currentProType = proType.value
+    const input = draft.input
+    const apiData = await calculateFcareRecommendationPlan(currentProType, input)
+    const apiResults = _.get(apiData, 'arryData', [])
+    const plan = fillPlanPrice(draft, apiResults)
+
+    if (_.isEmpty(plan.results) || _.isNil(plan.premium)) {
+      const message = `${plan.label} 추천 설계의 API 계산 결과가 없습니다.`
+      throw new Error(message)
+    }
+
+    return plan
   }
 
   function resetToProduct() {
@@ -190,7 +219,8 @@ export const useFcareStore = defineStore('fcare', function createStore() {
 
   function setBirth(value: string) {
     // 생년월일은 숫자만 8자리까지 보관합니다.
-    birth.value = value.replace(/\D/g, '').slice(0, 8)
+    const numberText = value.replace(/\D/g, '')
+    birth.value = numberText.slice(0, 8)
   }
 
   function setGender(value: GenderCode) {
@@ -216,20 +246,26 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     tabIndex.value = 2
     calcInput.value = plan.input
     // 기존 템플릿 결과 2건 뒤에 선택한 single 결과를 붙여 셀프 탭을 만듭니다.
-    calcResults.value = mergeSelfResult(baseResults.value, selfResult)
-    planTabList.value = createPlanTabList(calcResults.value, product.value)
-    tabCustomInfo.value = createTabCustomInfo(
-      calcResults.value,
-      planTabList.value,
+    const nextResults = mergeSelfResult(baseResults.value, selfResult)
+    const nextPlanTabList = createPlanTabList(nextResults, product.value)
+    const nextTabInfo = createTabCustomInfo(
+      nextResults,
+      nextPlanTabList,
       tabIndex.value
     )
+
+    calcResults.value = nextResults
+    planTabList.value = nextPlanTabList
+    tabCustomInfo.value = nextTabInfo
     currentView.value = 'result'
   }
 
   function setActivePlanTab(index: number) {
     // 결과 화면 탭 클릭 시 현재 탭 기준으로 tabCustomInfo를 다시 계산합니다.
+    const nextTabInfo = createTabCustomInfo(calcResults.value, planTabList.value, index)
+
     tabIndex.value = index
-    tabCustomInfo.value = createTabCustomInfo(calcResults.value, planTabList.value, index)
+    tabCustomInfo.value = nextTabInfo
   }
 
   return {

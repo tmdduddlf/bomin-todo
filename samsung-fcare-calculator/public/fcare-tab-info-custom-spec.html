@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCARE tabInfoCustom 실제 명세</title>
+  <style>
+    :root {
+      --bg: #f6f3ea;
+      --ink: #171717;
+      --paper: #fffef8;
+      --line: #171717;
+      --yellow: #ffdc42;
+      --green: #92e6bd;
+      --blue: #a9d0ff;
+      --pink: #ffadcb;
+      --gray: #ededed;
+      --muted: #5e5e5e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.64;
+    }
+
+    a {
+      color: inherit;
+      font-weight: 900;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 22px 0 70px;
+    }
+
+    .hero,
+    .box,
+    .table-wrap,
+    .flow,
+    pre,
+    .demo {
+      border: 3px solid var(--line);
+      background: var(--paper);
+      box-shadow: 6px 6px 0 var(--line);
+    }
+
+    .hero {
+      background: var(--yellow);
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 7vw, 58px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 900px;
+      font-size: 17px;
+      font-weight: 850;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 0 14px;
+      background: var(--bg);
+    }
+
+    .nav a,
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      padding: 5px 10px;
+      box-shadow: 3px 3px 0 var(--line);
+      text-decoration: none;
+      font-weight: 900;
+    }
+
+    section {
+      margin: 28px 0;
+      scroll-margin-top: 84px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    code {
+      border: 1px solid #bdbdbd;
+      background: #efefef;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      margin: 12px 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.52;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .box {
+      padding: 15px;
+    }
+
+    .box h3 {
+      margin-top: 0;
+    }
+
+    .ok {
+      background: var(--green);
+    }
+
+    .warn {
+      background: var(--pink);
+    }
+
+    .info {
+      background: var(--blue);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 2px solid var(--line);
+      padding: 9px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--blue);
+      font-size: 15px;
+    }
+
+    .flow {
+      background: var(--gray);
+      padding: 14px;
+    }
+
+    .flow ol {
+      margin: 0;
+      padding-left: 22px;
+      font-weight: 850;
+    }
+
+    .flow li {
+      margin: 8px 0;
+    }
+
+    .demo {
+      padding: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      border: 2px solid var(--line);
+      background: #fff;
+      padding: 9px 4px;
+      text-align: center;
+      font-weight: 950;
+    }
+
+    .tab.active {
+      background: var(--yellow);
+      box-shadow: inset 0 -5px 0 var(--line);
+    }
+
+    .panel {
+      border: 2px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .price {
+      font-size: 30px;
+      font-weight: 950;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border-top: 2px solid var(--line);
+      padding: 10px 0;
+    }
+
+    .select {
+      border: 2px solid var(--line);
+      background: var(--paper);
+      padding: 6px 8px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 760px) {
+      .wrap {
+        width: min(100% - 18px, 1120px);
+      }
+
+      .hero,
+      .box,
+      .table-wrap,
+      .flow,
+      pre,
+      .demo {
+        box-shadow: 4px 4px 0 var(--line);
+      }
+
+      .grid,
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        position: static;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      table {
+        min-width: 760px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1>tabInfoCustom 실제 명세</h1>
+      <p>
+        운영 번들 기준으로 다시 검증한 문서다. 핵심은
+        <code>tabInfoCustom</code>이 별도 DTO가 아니라 현재 선택 플랜인
+        <code>planTabList[defaultPlanIndex]</code>이고,
+        <code>categoryMain[*].uiDropDownList</code>가
+        <code>UiInsDropdownListMixedToggle</code>에 그대로 들어간다는 점이다.
+      </p>
+    </header>
+
+    <nav class="nav">
+      <a href="#check">검증 결과</a>
+      <a href="#json">실제 JSON</a>
+      <a href="#shape">큰 구조</a>
+      <a href="#fields">필드 명세</a>
+      <a href="#ui">UI 영향</a>
+      <a href="#edit">조작 규칙</a>
+      <a href="#helper">헬퍼 함수</a>
+      <a href="#flow">흐름</a>
+    </nav>
+
+    <section id="check">
+      <h2>검증 결과</h2>
+      <div class="grid">
+        <article class="box ok">
+          <h3>맞게 고친 부분</h3>
+          <p>
+            이전 문서에서 <code>uiDropDownList.value</code>를 가입금액처럼 설명한 부분은 틀렸다.
+            실제 값은 <code>values</code> 배열에서 선택된 <b>index 문자열</b>이다.
+          </p>
+          <p>
+            예: <code>value: "2"</code>는 가입금액 2원이 아니라
+            <code>values[2]</code>가 선택됐다는 뜻이다.
+          </p>
+        </article>
+        <article class="box info">
+          <h3>운영 번들에서 본 연결</h3>
+          <p>
+            <code>getFcareData()</code>가 <code>tabInfoCustom</code> ref를 반환하고,
+            계산 결과 화면은 이 값을 <code>gt</code>라는 축약 변수로 받아 쓴다.
+          </p>
+          <p>
+            셀프탭 UI에서는 <code>tabInfoCustom.categoryMain[G].uiDropDownList</code>가
+            <code>UiInsDropdownListMixedToggle</code>의 <code>items</code>로 전달된다.
+          </p>
+        </article>
+      </div>
+
+      <h3>운영 코드 흐름 요약</h3>
+      <pre><code>const {
+  planTabList,
+  selectedPackageTab,
+  selectedCcPackageIndex,
+  tabInfoCustom
+} = getFcareData()
+
+// 실제 세팅 흐름
+tabInfoCustom.value = planTabList.value[defaultPlanIndex.value]
+tabInfoCustom.value.inputObj.packageNm = getPackageTabName(selectedPackageTab.value)
+
+// 실제 컴포넌트 전달 흐름
+&lt;UiInsDropdownListMixedToggle
+  tswitchBtn={selectedPackageTab === 'SF' && category.categoryCd !== 'main'}
+  title={category.categoryCd !== 'main' ? category.categoryNm : null}
+  items={category.uiDropDownList}
+  key={category.categoryCd}
+  onChangeItem={onChangeItem}
+/&gt;</code></pre>
+
+      <p class="box warn">
+        주의: 운영 번들의 원본 source map은 접근이 막혀 있어 minified bundle 기준으로 확인했다.
+        그래도 변수 할당, 컴포넌트 props, 생성 함수 흐름은 실제 고객 서비스에서 내려오는 코드 기준이다.
+      </p>
+    </section>
+
+    <section id="json">
+      <h2>실제 JSON</h2>
+      <p>
+        전체 원문은 아래 파일에 JSON 형태로 정리했다.
+        크기가 커서 이 문서에는 핵심 구조와 첫 번째 카테고리 샘플만 넣었다.
+      </p>
+      <p>
+        <a href="./live-fcare-tab-info-custom-runtime-19860101-male.json">live-fcare-tab-info-custom-runtime-19860101-male.json</a>
+      </p>
+      <p>
+        <a href="./live-fcare-tab-info-custom-actual-19860101-male.json">live-fcare-tab-info-custom-actual-19860101-male.json</a>
+      </p>
+
+      <h3>실제 데이터 핵심 샘플</h3>
+      <pre><code>{
+  "refsFromGetFcareData": {
+    "compareList": "ref",
+    "returnPlanList": "ref",
+    "planTabList": "ref",
+    "tabInfoCustom": "ref",
+    "totPremium": "ref",
+    "totDscntPremium": "ref",
+    "subPlanList": "ref",
+    "addPlanList": "ref",
+    "basInpt": "ref",
+    "form": "ref",
+    "selectedPackageTab": "ref",
+    "selectedCcPackageIndex": "ref",
+    "toolTipValues": "ref"
+  },
+  "packageState": {
+    "selectedPackageTab": "CC",
+    "selectedCcPackageIndex": "0",
+    "defaultPlanIndex": 0
+  },
+  "planTabListSummary": [
+    { "index": 0, "selectedPackageTab": "CC", "title": "인기 HOT", "pnId": "5955", "premium": "97753" },
+    { "index": 1, "selectedPackageTab": "LT", "title": "인기 LITE", "pnId": "5954", "premium": "31203" },
+    { "index": 2, "selectedPackageTab": "SF", "title": "셀프", "pnId": "5955", "premium": "97753" }
+  ],
+  "tabInfoCustom": {
+    "title": "인기 HOT",
+    "pnId": "5955",
+    "amount": "97753",
+    "shortTitle": "100세만기 20년납",
+    "inputObj": {
+      "planType": "template",
+      "selectedPackageTab": "CC",
+      "selectedCcPackageIndex": "0",
+      "packageNm": "인기 HOT"
+    },
+    "categoryMain": [
+      {
+        "categoryCd": "main",
+        "categoryNm": "사망보장",
+        "type": "MAIN",
+        "selected": true,
+        "premium": 7600,
+        "categoryTrtyList": [
+          {
+            "id": 64,
+            "trtyNm": "일반사망보험금",
+            "trtySimpNm": "사망보험금",
+            "joinAmount": "2500000",
+            "items": [0, 15000000, 2500000, 5000000]
+          }
+        ],
+        "groupData": [
+          {
+            "title": "사망보험금",
+            "amt": 5000000,
+            "text": "500만원",
+            "amountList": [0, 30000000, 5000000, 10000000],
+            "premium": 7600
+          }
+        ],
+        "uiDropDownList": [
+          {
+            "title": "사망보험금",
+            "drpTitle": "사망보험금 보장금액",
+            "inptLabel": "납입금액",
+            "btnYn": "N",
+            "unit": "만원",
+            "value": "2",
+            "text": "500만원",
+            "values": [
+              { "value": "0", "text": "미가입" },
+              { "value": "1", "text": "3,000만원" },
+              { "value": "2", "text": "500만원" },
+              { "value": "3", "text": "1,000만원" }
+            ],
+            "drpBest": "2"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+      <p class="box ok">
+        셀프탭 예시에서는 같은 dropdown에 <code>desciption: "월 7,600원"</code>이 추가된다.
+        운영 코드의 실제 키가 오타 형태인 <code>desciption</code>이라 문서도 그대로 맞췄다.
+      </p>
+    </section>
+
+    <section id="shape">
+      <h2>큰 구조</h2>
+      <div class="flow">
+        <ol>
+          <li><code>calculateResultList</code>는 API가 준 계산 결과 원본이다.</li>
+          <li><code>planTabList</code>는 화면 탭용 계산 결과 배열이다. <code>CC=0</code>, <code>LT=1</code>, <code>SF=2</code>다.</li>
+          <li><code>tabInfoCustom</code>은 현재 탭의 <code>planTabList[index]</code>를 바라본다.</li>
+          <li><code>categoryMain</code>은 상품 마스터의 카테고리와 계산 결과 특약을 합친 화면용 목록이다.</li>
+          <li><code>uiDropDownList</code>는 <code>UiInsDropdownListMixedToggle</code>에 넘기는 드롭다운 행 목록이다.</li>
+        </ol>
+      </div>
+
+      <h3>데이터 성격별 분류</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>그룹</th>
+              <th>대표 필드</th>
+              <th>성격</th>
+              <th>조작 가능 여부</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>탭/설계 상태</td>
+              <td><code>title</code>, <code>pnId</code>, <code>amount</code>, <code>inputObj.selectedPackageTab</code></td>
+              <td>현재 고객이 보는 설계가 HOT/LITE/셀프 중 무엇인지 나타낸다.</td>
+              <td>셀프 추천 설계를 만들 때 <code>SF</code> 기준으로 맞춘다.</td>
+            </tr>
+            <tr>
+              <td>원본 계산 입력</td>
+              <td><code>inputObj</code>, <code>treatyList</code></td>
+              <td>재계산 API에 다시 넘길 때 기준이 되는 입력 데이터다.</td>
+              <td>조심해서 변경한다. 특히 <code>planType</code>, <code>selectedPackageTab</code>, 가입금액 목록이 중요하다.</td>
+            </tr>
+            <tr>
+              <td>카테고리</td>
+              <td><code>categoryMain[*]</code></td>
+              <td>사망보장, 암 진단, 뇌·심장 진단 같은 화면 묶음이다.</td>
+              <td>저렴/비쌈 추천 설계의 카테고리 단위 변경 기준으로 쓰기 좋다.</td>
+            </tr>
+            <tr>
+              <td>특약 원본</td>
+              <td><code>categoryTrtyList[*]</code></td>
+              <td>실제 특약 id, 특약명, 선택 가능 금액, 현재 가입금액을 가진다.</td>
+              <td>재계산 API input을 만들 때 반드시 맞춰야 한다.</td>
+            </tr>
+            <tr>
+              <td>그룹 요약</td>
+              <td><code>groupData[*]</code></td>
+              <td>같은 간단명 특약을 화면에 한 줄로 보여주기 위한 요약이다.</td>
+              <td>드롭다운 표시 텍스트와 금액 요약을 맞출 때 함께 갱신한다.</td>
+            </tr>
+            <tr>
+              <td>드롭다운 UI</td>
+              <td><code>uiDropDownList[*]</code></td>
+              <td>컴포넌트에 직접 전달되는 화면 제어 데이터다.</td>
+              <td>고객이 보는 선택값을 바꾸려면 여기의 <code>value</code>, <code>text</code>, <code>drpBest</code>를 바꾼다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fields">
+      <h2>필드 명세</h2>
+
+      <h3>1. tabInfoCustom 상위 필드</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>형식</th>
+              <th>뜻</th>
+              <th>예시</th>
+              <th>UI 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>title</code></td>
+              <td><code>string</code></td>
+              <td>현재 플랜 탭명이다.</td>
+              <td><code>"인기 HOT"</code>, <code>"인기 LITE"</code>, <code>"셀프"</code></td>
+              <td>상단 탭/플랜명 표시가 바뀐다.</td>
+            </tr>
+            <tr>
+              <td><code>pnId</code></td>
+              <td><code>string</code></td>
+              <td>상품 플랜 id다.</td>
+              <td><code>"5955"</code></td>
+              <td>가입 진행이나 저장 시 어떤 플랜인지 식별한다.</td>
+            </tr>
+            <tr>
+              <td><code>amount</code></td>
+              <td><code>string | number</code></td>
+              <td>현재 플랜의 월 보험료다.</td>
+              <td><code>"97753"</code></td>
+              <td>상단 보험료 영역에 <code>97,753원</code>처럼 표시된다.</td>
+            </tr>
+            <tr>
+              <td><code>shortTitle</code></td>
+              <td><code>string</code></td>
+              <td>보험기간/납입기간 요약 문구다.</td>
+              <td><code>"100세만기 20년납"</code></td>
+              <td>보험료 아래 조건 요약에 보인다.</td>
+            </tr>
+            <tr>
+              <td><code>inputObj</code></td>
+              <td><code>object</code></td>
+              <td>계산 API 입력 원본에 가까운 객체다.</td>
+              <td><code>{ "planType": "template" }</code></td>
+              <td>재계산을 호출할 때 수정해서 넘기는 핵심 입력이다.</td>
+            </tr>
+            <tr>
+              <td><code>categoryMain</code></td>
+              <td><code>array</code></td>
+              <td>카테고리별 특약 UI 데이터다.</td>
+              <td><code>[{ "categoryCd": "main" }]</code></td>
+              <td>드롭다운, 토글, 카테고리 제목이 여기서 나온다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>2. categoryMain 항목</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>형식</th>
+              <th>뜻</th>
+              <th>예시</th>
+              <th>UI 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>categoryCd</code></td>
+              <td><code>string</code></td>
+              <td>카테고리 코드다.</td>
+              <td><code>"main"</code>, <code>"cancerDiagnosis"</code></td>
+              <td><code>main</code>이면 토글 버튼 없이 기본 보장처럼 보인다.</td>
+            </tr>
+            <tr>
+              <td><code>categoryNm</code></td>
+              <td><code>string</code></td>
+              <td>카테고리 이름이다.</td>
+              <td><code>"암 진단"</code></td>
+              <td>드롭다운 묶음 제목으로 표시된다.</td>
+            </tr>
+            <tr>
+              <td><code>type</code></td>
+              <td><code>string</code></td>
+              <td>운영에서 추가한 카테고리 타입이다.</td>
+              <td><code>"MAIN"</code></td>
+              <td>UI 분기나 스타일 구분에 쓸 수 있다.</td>
+            </tr>
+            <tr>
+              <td><code>selected</code></td>
+              <td><code>boolean</code></td>
+              <td>카테고리 선택 상태다.</td>
+              <td><code>true</code></td>
+              <td>선택/펼침 상태 표현에 사용할 수 있다.</td>
+            </tr>
+            <tr>
+              <td><code>premium</code></td>
+              <td><code>number</code></td>
+              <td>카테고리 안 특약 보험료 합계다.</td>
+              <td><code>7600</code></td>
+              <td>셀프탭에서 특약별 <code>월 7,600원</code> 문구를 만들 때 참고된다.</td>
+            </tr>
+            <tr>
+              <td><code>categoryTrtyList</code></td>
+              <td><code>array</code></td>
+              <td>실제 특약 원본 목록이다.</td>
+              <td><code>[{ "id": 64, "joinAmount": "2500000" }]</code></td>
+              <td>가입금액 변경 후 재계산 input으로 되돌릴 때 핵심이다.</td>
+            </tr>
+            <tr>
+              <td><code>groupData</code></td>
+              <td><code>array</code></td>
+              <td>같은 <code>trtySimpNm</code>을 화면 한 줄로 묶은 데이터다.</td>
+              <td><code>[{ "title": "사망보험금", "amt": 5000000 }]</code></td>
+              <td>현재 보장금액 텍스트와 월 보험료 설명에 영향을 준다.</td>
+            </tr>
+            <tr>
+              <td><code>uiDropDownList</code></td>
+              <td><code>array</code></td>
+              <td>드롭다운 컴포넌트로 직접 전달되는 항목 목록이다.</td>
+              <td><code>[{ "title": "사망보험금", "value": "2" }]</code></td>
+              <td>고객이 실제로 보는 선택 행이다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. categoryTrtyList 항목</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>형식</th>
+              <th>뜻</th>
+              <th>예시</th>
+              <th>UI/API 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>id</code></td>
+              <td><code>number</code></td>
+              <td>특약 식별 id다.</td>
+              <td><code>64</code></td>
+              <td>추천 설계에서 특정 특약을 지정할 때 가장 안전한 키다.</td>
+            </tr>
+            <tr>
+              <td><code>trtyCd</code></td>
+              <td><code>string</code></td>
+              <td>특약 코드다.</td>
+              <td><code>"I249..."</code></td>
+              <td>운영 재계산 API에서 코드 매핑이 필요하면 이 값을 넘긴다.</td>
+            </tr>
+            <tr>
+              <td><code>trtyNm</code></td>
+              <td><code>string</code></td>
+              <td>특약 원래 이름이다.</td>
+              <td><code>"일반사망보험금"</code></td>
+              <td>상세/로그/디버깅에서 고객이 보는 이름보다 정확하다.</td>
+            </tr>
+            <tr>
+              <td><code>trtySimpNm</code></td>
+              <td><code>string</code></td>
+              <td>화면 간단명이다.</td>
+              <td><code>"사망보험금"</code></td>
+              <td><code>uiDropDownList.title</code>, <code>groupData.title</code>과 매칭된다.</td>
+            </tr>
+            <tr>
+              <td><code>items</code></td>
+              <td><code>number[]</code></td>
+              <td>선택 가능한 가입금액 후보 배열이다.</td>
+              <td><code>[0, 15000000, 2500000, 5000000]</code></td>
+              <td><code>uiDropDownList.value</code> index로 실제 가입금액을 찾는다.</td>
+            </tr>
+            <tr>
+              <td><code>joinAmount</code></td>
+              <td><code>string | number</code></td>
+              <td>현재 선택된 실제 가입금액이다.</td>
+              <td><code>"2500000"</code></td>
+              <td>재계산 API input으로 들어갈 실질 값이다.</td>
+            </tr>
+            <tr>
+              <td><code>amountDisplayBaseTreaty</code></td>
+              <td><code>boolean</code></td>
+              <td>그룹 표시 금액의 기준 특약인지 여부다.</td>
+              <td><code>true</code></td>
+              <td>그룹 금액 목록을 만들 때 기준으로 쓰인다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>4. groupData 항목</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>형식</th>
+              <th>뜻</th>
+              <th>예시</th>
+              <th>UI 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>title</code></td>
+              <td><code>string</code></td>
+              <td>묶음 이름이다.</td>
+              <td><code>"사망보험금"</code></td>
+              <td>드롭다운 행 이름과 맞춰진다.</td>
+            </tr>
+            <tr>
+              <td><code>amt</code></td>
+              <td><code>number</code></td>
+              <td>현재 표시용 가입금액 합계다.</td>
+              <td><code>5000000</code></td>
+              <td>화면 표시 금액을 계산하는 기준이다.</td>
+            </tr>
+            <tr>
+              <td><code>text</code></td>
+              <td><code>string</code></td>
+              <td>표시용 금액 문구다.</td>
+              <td><code>"500만원"</code></td>
+              <td>고객이 보는 현재 선택 금액 문구가 된다.</td>
+            </tr>
+            <tr>
+              <td><code>amountList</code></td>
+              <td><code>number[]</code></td>
+              <td>드롭다운 표시용 가입금액 목록이다.</td>
+              <td><code>[0, 30000000, 5000000, 10000000]</code></td>
+              <td><code>values</code> 옵션 텍스트를 만들 때 쓰인다.</td>
+            </tr>
+            <tr>
+              <td><code>premium</code></td>
+              <td><code>number</code></td>
+              <td>해당 묶음의 월 보험료다.</td>
+              <td><code>7600</code></td>
+              <td>셀프탭 설명 문구 <code>월 7,600원</code>의 원천이다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5. uiDropDownList 항목</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>필드</th>
+              <th>형식</th>
+              <th>뜻</th>
+              <th>예시</th>
+              <th>UI 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>title</code></td>
+              <td><code>string</code></td>
+              <td>드롭다운 행 이름이다.</td>
+              <td><code>"사망보험금"</code></td>
+              <td>행 왼쪽 제목으로 보인다.</td>
+            </tr>
+            <tr>
+              <td><code>drpTitle</code></td>
+              <td><code>string</code></td>
+              <td>드롭다운 팝업 제목이다.</td>
+              <td><code>"사망보험금 보장금액"</code></td>
+              <td>옵션 목록을 열었을 때 제목으로 보인다.</td>
+            </tr>
+            <tr>
+              <td><code>inptLabel</code></td>
+              <td><code>string</code></td>
+              <td>입력 라벨이다.</td>
+              <td><code>"납입금액"</code></td>
+              <td>컴포넌트 내부 라벨로 쓰인다.</td>
+            </tr>
+            <tr>
+              <td><code>btnYn</code></td>
+              <td><code>"Y" | "N"</code></td>
+              <td>셀프탭에서 변경 버튼/토글을 보일지 여부다.</td>
+              <td><code>"Y"</code></td>
+              <td><code>Y</code>면 고객이 선택 변경할 수 있는 행처럼 보인다.</td>
+            </tr>
+            <tr>
+              <td><code>unit</code></td>
+              <td><code>string</code></td>
+              <td>금액 단위다.</td>
+              <td><code>"만원"</code></td>
+              <td>옵션 표시 단위에 사용된다.</td>
+            </tr>
+            <tr>
+              <td><code>value</code></td>
+              <td><code>string</code></td>
+              <td><b>선택된 옵션 index</b>다.</td>
+              <td><code>"2"</code></td>
+              <td><code>values[2]</code>가 현재 선택값으로 표시된다.</td>
+            </tr>
+            <tr>
+              <td><code>text</code></td>
+              <td><code>string</code></td>
+              <td>현재 선택값 표시 문구다.</td>
+              <td><code>"500만원"</code></td>
+              <td>닫힌 드롭다운 상태에서 보이는 금액 문구다.</td>
+            </tr>
+            <tr>
+              <td><code>values</code></td>
+              <td><code>array</code></td>
+              <td>선택 가능한 옵션 목록이다.</td>
+              <td><code>[{ "value": "0", "text": "미가입" }]</code></td>
+              <td>드롭다운 안의 옵션 목록이 된다.</td>
+            </tr>
+            <tr>
+              <td><code>drpBest</code></td>
+              <td><code>string</code></td>
+              <td>추천/기본 선택 index다.</td>
+              <td><code>"2"</code></td>
+              <td>현재 선택된 추천값을 강조하는 데 쓰일 수 있다.</td>
+            </tr>
+            <tr>
+              <td><code>desciption</code></td>
+              <td><code>string</code></td>
+              <td>운영 코드의 실제 오타 키다. 월 보험료 설명이다.</td>
+              <td><code>"월 7,600원"</code></td>
+              <td>셀프탭에서 항목 아래 보조 문구로 보인다.</td>
+            </tr>
+            <tr>
+              <td><code>onChangeItem</code></td>
+              <td><code>function</code></td>
+              <td>운영 런타임에서 붙는 변경 이벤트 함수다.</td>
+              <td><code>async function(...)</code></td>
+              <td>JSON으로 저장하면 사라진다. 문서용 JSON에는 넣지 않는다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ui">
+      <h2>UI 영향 예시</h2>
+      <div class="demo">
+        <div class="tabs">
+          <div class="tab active">인기 HOT</div>
+          <div class="tab">인기 LITE</div>
+          <div class="tab">셀프</div>
+        </div>
+        <div class="panel">
+          <span class="tag">title: 인기 HOT</span>
+          <p>월 <span class="price">97,753</span> 원</p>
+          <p class="small">shortTitle: 100세만기 20년납</p>
+        </div>
+        <div class="panel">
+          <b>categoryNm: 사망보장</b>
+          <div class="row">
+            <span>uiDropDownList[0].title: 사망보험금</span>
+            <span class="select">text: 500만원</span>
+          </div>
+          <p class="small">value가 "2"라서 values[2].text인 "500만원"이 보인다.</p>
+        </div>
+      </div>
+
+      <h3>케이스별 변화</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>변경</th>
+              <th>데이터 예시</th>
+              <th>화면 변화</th>
+              <th>API 관점</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>미가입 처리</td>
+              <td><code>value: "0"</code>, <code>text: "미가입"</code>, <code>joinAmount: "0"</code></td>
+              <td>드롭다운 표시가 <code>미가입</code>으로 바뀐다.</td>
+              <td>재계산 input에서 해당 특약 가입금액이 0이 된다.</td>
+            </tr>
+            <tr>
+              <td>금액 변경</td>
+              <td><code>value: "3"</code>, <code>text: "1,000만원"</code>, <code>joinAmount: "5000000"</code></td>
+              <td>선택 금액이 1,000만원처럼 바뀐다.</td>
+              <td><code>categoryTrtyList.items[3]</code> 값이 재계산 input으로 들어간다.</td>
+            </tr>
+            <tr>
+              <td>셀프탭 전환</td>
+              <td><code>inputObj.selectedPackageTab: "SF"</code>, <code>title: "셀프"</code></td>
+              <td>셀프 탭이 활성화되고 변경 가능한 행에 버튼/설명이 보인다.</td>
+              <td><code>planType</code>을 <code>single</code>로 바꿔 재계산하는 흐름이 맞다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="edit">
+      <h2>조작 규칙</h2>
+      <div class="grid">
+        <article class="box ok">
+          <h3>반드시 같이 바꿀 값</h3>
+          <p>
+            화면만 바꾸려면 <code>uiDropDownList.value/text/drpBest</code>가 필요하고,
+            실제 재계산까지 맞추려면 <code>categoryTrtyList.joinAmount</code>도 같이 바꿔야 한다.
+          </p>
+        </article>
+        <article class="box warn">
+          <h3>헷갈리기 쉬운 값</h3>
+          <p>
+            <code>value</code>는 금액이 아니다. 항상 <code>values</code>와
+            <code>items</code>의 같은 위치를 가리키는 index라고 생각하면 된다.
+          </p>
+        </article>
+      </div>
+
+      <h3>추천 설계 기준</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>설계</th>
+              <th>조작 기준</th>
+              <th>데이터 변경</th>
+              <th>재계산</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>저렴</td>
+              <td>정의한 유지 카테고리 외 항목을 미가입 처리</td>
+              <td>대상 dropdown <code>value = "0"</code>, treaty <code>joinAmount = "0"</code></td>
+              <td>변경된 treaty 목록으로 재계산 API 1회 호출</td>
+            </tr>
+            <tr>
+              <td>보통</td>
+              <td>기존 LITE 설계 유지</td>
+              <td>LT 탭 결과를 기준으로 사용</td>
+              <td>필요하면 LT 기준으로 재계산 API 1회 호출</td>
+            </tr>
+            <tr>
+              <td>비쌈</td>
+              <td>정의한 특약 id를 선택 가능 금액 중 최대값으로 변경</td>
+              <td>대상 dropdown <code>value = 최대 index</code>, treaty <code>joinAmount = items[최대 index]</code></td>
+              <td>변경된 treaty 목록으로 재계산 API 1회 호출</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="helper">
+      <h2>헬퍼 함수 제안</h2>
+      <p>
+        조작 코드는 한 곳에 모아두는 게 좋다.
+        이 문서 기준 샌드박스 함수는 아래 파일에 작성했다.
+      </p>
+      <p>
+        <a href="../src/services/fcareTabInfoCustomService.ts">src/services/fcareTabInfoCustomService.ts</a>
+      </p>
+
+      <h3>사용 예시: 저렴 설계</h3>
+      <pre><code>import { changeTabInfo } from '../services/fcareTabInfoCustomService'
+
+const result = changeTabInfo(tabInfoCustom.value, {
+  tab: 'SF',
+  mode: 'cheap',
+  keepCategoryCodes: ['main', 'cancerDiagnosis', 'bheartDiagnosis']
+})
+
+tabInfoCustom.value = result.tabInfoCustom
+
+// 운영 코드에 옮길 때는 이 목록을 재계산 API input에 맞춰 넣으면 된다.
+const treatyRequestList = result.treatyRequestList</code></pre>
+
+      <h3>사용 예시: 비쌈 설계</h3>
+      <pre><code>const result = changeTabInfo(tabInfoCustom.value, {
+  tab: 'SF',
+  mode: 'expensive',
+  highTreatyIds: [64, 101, 203]
+})</code></pre>
+
+      <h3>사용 예시: 특정 항목 직접 변경</h3>
+      <pre><code>const result = changeTabInfo(tabInfoCustom.value, {
+  tab: 'SF',
+  mode: 'custom',
+  changes: [
+    { categoryCd: 'main', title: '사망보험금', value: '0' },
+    { id: 64, value: '3' }
+  ]
+})</code></pre>
+
+      <p class="box info">
+        반환값의 <code>tabInfoCustom</code>은 화면 반영용이고,
+        <code>treatyRequestList</code>는 재계산 API input으로 옮기기 쉽게 정리한 목록이다.
+        회사 코드에 이식할 때 실제 API 파라미터명이 다르면 이 반환부만 바꾸면 된다.
+      </p>
+    </section>
+
+    <section id="flow">
+      <h2>흐름</h2>
+      <pre><code>상품페이지 보험료 확인하기 클릭
+  |
+  v
+기본 계산 API 호출(template)
+  |
+  v
+calculateResultList 수신
+  |
+  v
+planTabList 생성
+  - CC: API 첫 번째 결과
+  - LT: API 두 번째 결과
+  - SF: 최초에는 CC 복사본
+  |
+  v
+setPlanCategoryData()
+  - categoryTrtyList 생성
+  - groupData 생성
+  - uiDropDownList 생성
+  |
+  v
+setTabDropData()
+  - tabInfoCustom = planTabList[defaultPlanIndex]
+  - SF 탭이면 btnYn/desciption 보정
+  |
+  v
+UiInsDropdownListMixedToggle(items = category.uiDropDownList)
+  |
+  v
+고객이 드롭다운 변경
+  |
+  v
+uiDropDownList.value/text + categoryTrtyList.joinAmount 변경
+  |
+  v
+재계산 API 호출(single)
+  |
+  v
+재계산 결과로 planTabList[SF]와 tabInfoCustom 갱신</code></pre>
+    </section>
+
+    <p class="footer">
+      작성 기준: direct.samsunglife.com 운영 번들, 19860101/남 계산 결과 샌드박스 JSON.
+      이 문서는 회사 소스 이식 전 이해와 검증을 위한 로컬 프로토타입 문서다.
+    </p>
+  </main>
+</body>
+</html>
