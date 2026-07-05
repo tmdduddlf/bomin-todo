@@ -9,11 +9,13 @@ export function changeTabInfo(tabInfo: Record<string, any>, option: Record<strin
   setTab(next, tab)
 
   if (mode === 'cheap') {
-    setCheap(next, _.get(option, 'keepCategoryCodes', ['main', 'cancerDiagnosis', 'bheartDiagnosis']))
+    const keepCategoryCodes = _.get(option, 'keepCategoryCodes', ['main', 'cancerDiagnosis', 'bheartDiagnosis'])
+    setCheap(next, keepCategoryCodes)
   }
 
   if (mode === 'expensive') {
-    setExpensive(next, _.get(option, 'highTreatyIds', []))
+    const highTreatyIds = _.get(option, 'highTreatyIds', [])
+    setExpensive(next, highTreatyIds)
   }
 
   const changes = _.get(option, 'changes', [])
@@ -29,6 +31,27 @@ export function changeTabInfo(tabInfo: Record<string, any>, option: Record<strin
     tabInfoCustom: next,
     treatyRequestList: listReq(next)
   }
+}
+
+export function changeMixToggle(tabInfo: Record<string, any>, event: Record<string, any>) {
+  // mixed toggle 변경 이벤트를 tabInfoCustom 조작 옵션으로 바꿉니다.
+  const item = _.get(event, 'item', {})
+  const category = _.get(event, 'category', {})
+  const categoryCd = _.get(event, 'categoryCd', _.get(category, 'categoryCd'))
+  const title = _.get(event, 'title', _.get(item, 'title'))
+  const value = _.get(event, 'value', _.get(item, 'value', '0'))
+  const option = {
+    tab: 'SF',
+    changes: [
+      {
+        categoryCd,
+        title,
+        value
+      }
+    ]
+  }
+
+  return changeTabInfo(tabInfo, option)
 }
 
 function setTab(tabInfo: Record<string, any>, tab: string) {

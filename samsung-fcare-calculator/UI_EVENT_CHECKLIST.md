@@ -9,3 +9,7 @@
 | Recommendation select | 고객이 추천 설계를 선택하면 결과 화면으로 이동하고 선택 설계가 `셀프` 탭에 반영된다. | 통과: `비쌈` 선택 후 결과 화면 `셀프 월 보험료 120,864원` 표시. 운영 API 입력에 `planType: "single"`과 `treatyRequestList` 표시 |
 | Plan tab click | 플랜 탭 클릭 시 상단 보험료와 `tabCustomInfo.activePackageTab` 기준 데이터가 바뀐다. | 통과: `종합형` 탭 클릭 후 상단 `97,753원`으로 변경 |
 | Back to product | 결과 화면에서 상품 페이지로 돌아간다. | 미실행: 이번 변경 검증은 추천 모달/셀프 탭 연결을 우선 확인 |
+| Masterclass link click | 상품 페이지에서 `tabInfoCustom 일타강의`를 눌러 운영 스냅샷 학습/조작 페이지를 연다. | 통과: `/fcare-tab-info-custom-masterclass.html`에서 `19860101/남 운영 스냅샷 로딩 완료`, 카테고리 12건, 드롭다운 56건 표시 |
+| Masterclass category click | 카테고리 버튼을 누르면 해당 카테고리의 `uiDropDownList` 행이 표시된다. | 통과: 최초 `main` 카테고리의 드롭다운 행 표시 확인 |
+| Masterclass mixed toggle change | 드롭다운 선택값을 바꾸면 `uiDropDownList.value/text`, `categoryTrtyList.joinAmount`, `groupData.amt/text`, `treatyRequestList` 후보가 함께 바뀐다. | 통과: `사망보험금` 선택값 `3` 변경 시 `joinAmount=10000000`으로 동기화 |
+| Masterclass preset click | `저렴`, `보통 원복`, `비쌈` 버튼으로 운영 스냅샷을 추천설계 가정에 맞게 바꿔본다. | 통과: `저렴` 적용 시 재계산 후보 17건, `비쌈` 적용 시 지정 특약 id의 최대 가입금액 반영 |

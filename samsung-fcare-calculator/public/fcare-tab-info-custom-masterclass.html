@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCARE tabInfoCustom 일타강의</title>
+  <style>
+    :root {
+      --bg: #f7f1df;
+      --ink: #151515;
+      --paper: #fffdf3;
+      --line: #151515;
+      --yellow: #ffe04b;
+      --green: #9af0c3;
+      --blue: #9fd0ff;
+      --pink: #ffabc9;
+      --gray: #ece7dc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.58;
+    }
+
+    a {
+      color: inherit;
+      font-weight: 900;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 18px 0 72px;
+    }
+
+    .hero,
+    .card,
+    .table-box,
+    .lab,
+    pre {
+      border: 3px solid var(--line);
+      background: var(--paper);
+      box-shadow: 6px 6px 0 var(--line);
+    }
+
+    .hero {
+      padding: 20px;
+      background: var(--yellow);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 8vw, 62px);
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 920px;
+      font-size: 17px;
+      font-weight: 850;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      background: var(--bg);
+    }
+
+    .nav a,
+    .pill,
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 6px 10px;
+      box-shadow: 3px 3px 0 var(--line);
+      text-decoration: none;
+      font-weight: 900;
+    }
+
+    .btn {
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--green);
+    }
+
+    .btn.warn {
+      background: var(--pink);
+    }
+
+    section {
+      margin: 28px 0;
+      scroll-margin-top: 84px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 28px;
+      letter-spacing: 0;
+      line-height: 1.2;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 8px 0;
+    }
+
+    code {
+      border: 1px solid #b7b7b7;
+      background: #efefef;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      margin: 12px 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 15px;
+    }
+
+    .card.yellow {
+      background: var(--yellow);
+    }
+
+    .card.green {
+      background: var(--green);
+    }
+
+    .card.blue {
+      background: var(--blue);
+    }
+
+    .card.pink {
+      background: var(--pink);
+    }
+
+    .table-box {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 2px solid var(--line);
+      padding: 9px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--blue);
+      font-size: 15px;
+    }
+
+    .flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      border: 2px solid var(--line);
+      background: var(--paper);
+      padding: 10px;
+    }
+
+    .step strong {
+      display: block;
+      font-size: 17px;
+    }
+
+    .lab {
+      padding: 14px;
+    }
+
+    .lab-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      border: 2px solid var(--line);
+      background: var(--gray);
+      padding: 10px;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .category-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .category-list button {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .category-list button.active {
+      background: var(--blue);
+    }
+
+    .drop-row {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) 160px minmax(130px, 0.6fr);
+      gap: 8px;
+      align-items: center;
+      border-bottom: 2px solid var(--line);
+      padding: 8px 0;
+    }
+
+    .drop-row:last-child {
+      border-bottom: 0;
+    }
+
+    .drop-title {
+      font-weight: 900;
+    }
+
+    .drop-meta {
+      display: block;
+      color: #555;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    select {
+      width: 100%;
+      min-height: 36px;
+      border: 2px solid var(--line);
+      background: #fff;
+      padding: 4px 8px;
+      font-weight: 800;
+    }
+
+    .mini-json {
+      max-height: 360px;
+      overflow: auto;
+      background: #161616;
+      color: #f7f7f7;
+      box-shadow: none;
+    }
+
+    @media (max-width: 860px) {
+      .grid,
+      .lab-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .drop-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>tabInfoCustom 눈감고 코딩하기</h1>
+      <p>
+        운영 스냅샷 기준으로 구조를 다시 압축했다. 외울 것은 5개 블록,
+        조작 함수는 1개, mixed toggle 이벤트는 콜백 1개로 보면 된다.
+      </p>
+    </header>
+
+    <nav class="nav">
+      <a href="#one-page">한 장 요약</a>
+      <a href="#recommend">추천설계</a>
+      <a href="#tab-info">tabInfoCustom</a>
+      <a href="#event">mixed toggle</a>
+      <a href="#lab">조작 Lab</a>
+      <a href="#code">소스 위치</a>
+    </nav>
+
+    <section id="one-page">
+      <h2>한 장 요약</h2>
+      <div class="grid">
+        <article class="card yellow">
+          <h3>추천설계는 4번 계산한다</h3>
+          <p>첫 호출은 <code>template</code> 기본 계산이다. 여기서 LT 결과를 seed로 잡는다.</p>
+          <p>그 다음 <code>저렴</code>, <code>보통</code>, <code>비쌈</code> 입력을 만들고 <code>single</code> 재계산 API를 병렬 호출한다.</p>
+        </article>
+        <article class="card green">
+          <h3>tabInfoCustom은 현재 탭 UI 재료다</h3>
+          <p><code>planTabList[index]</code>에 계산 결과와 카테고리 UI 데이터가 붙은 객체라고 보면 쉽다.</p>
+          <p>셀프탭을 만질 때는 <code>inputObj</code>, <code>categoryMain</code>, <code>uiDropDownList</code>만 따라가면 된다.</p>
+        </article>
+        <article class="card blue">
+          <h3>드롭다운 value는 금액이 아니다</h3>
+          <p><code>uiDropDownList.value</code>는 선택 index다. 실제 가입금액은 <code>categoryTrtyList.items[value]</code> 또는 <code>groupData.amountList[value]</code>다.</p>
+        </article>
+        <article class="card pink">
+          <h3>재계산 input은 categoryTrtyList에서 뽑는다</h3>
+          <p>화면만 바꾸면 <code>uiDropDownList</code>이고, API까지 맞추려면 <code>categoryTrtyList.joinAmount</code>를 같이 바꿔야 한다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="recommend">
+      <h2>추천설계 호출 로직</h2>
+      <div class="flow">
+        <div class="step">
+          <strong>1. 보험료 확인하기</strong>
+          <code>ProductPage.vue → store.calculate() → calcReco()</code>
+        </div>
+        <div class="step">
+          <strong>2. 기본 계산</strong>
+          <code>buildFcareCalcInput()</code>로 <code>template</code> 입력 생성 후 <code>calculateFcareBasicPlan()</code> 호출
+        </div>
+        <div class="step">
+          <strong>3. 추천 초안 생성</strong>
+          <code>createPlanDrafts(seed, age, gender)</code>에서 LT seed를 복사해 <code>low/standard/high</code> single 입력 3개 생성
+        </div>
+        <div class="step">
+          <strong>4. 추천 3건 병렬 계산</strong>
+          <code>calcPlans()</code>가 <code>Promise.all()</code>로 <code>calcPlan()</code> 3개를 동시에 실행
+        </div>
+        <div class="step">
+          <strong>5. 고객 선택</strong>
+          <code>selectPlan()</code>이 선택한 single 결과를 셀프 탭 위치에 붙이고 결과 화면으로 이동
+        </div>
+      </div>
+
+      <pre>추천설계 암기식
+
+template 1회로 기준 결과 확보
+LT 결과를 seed로 복사
+low    : 핵심 카테고리 외 가입금액 0
+standard : LT와 동일
+high   : 지정 특약 id의 선택 index를 최대값으로
+single 3회 병렬 재계산
+선택한 결과만 셀프 탭에 연결</pre>
+    </section>
+
+    <section id="tab-info">
+      <h2>tabInfoCustom 5개 블록</h2>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>블록</th>
+              <th>뜻</th>
+              <th>조작할 때 보는 필드</th>
+              <th>UI 영향</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>inputObj</code></td>
+              <td>현재 플랜을 재계산 API로 보낼 때 쓰는 입력 원본</td>
+              <td><code>planType</code>, <code>selectedPackageTab</code>, <code>selectedCcPackageIndex</code>, <code>treatyRequestList</code></td>
+              <td>셀프탭 재계산 시 <code>single/SF</code>로 바뀌어야 한다.</td>
+            </tr>
+            <tr>
+              <td><code>categoryMain[]</code></td>
+              <td>보장 카테고리 묶음</td>
+              <td><code>categoryCd</code>, <code>categoryNm</code>, <code>categoryTrtyList</code>, <code>uiDropDownList</code>, <code>groupData</code></td>
+              <td>화면 섹션 단위다. 암진단, 암치료, 뇌심진단 같은 판이다.</td>
+            </tr>
+            <tr>
+              <td><code>categoryTrtyList[]</code></td>
+              <td>실제 특약 데이터</td>
+              <td><code>id</code>, <code>trtyCd</code>, <code>trtySimpNm</code>, <code>items</code>, <code>joinAmount</code></td>
+              <td>재계산 API로 나갈 가입금액의 기준이다.</td>
+            </tr>
+            <tr>
+              <td><code>uiDropDownList[]</code></td>
+              <td><code>UiInsDropdownListMixedToggle</code>에 넘기는 행 데이터</td>
+              <td><code>title</code>, <code>value</code>, <code>text</code>, <code>values</code>, <code>btnYn</code>, <code>desciption</code></td>
+              <td>사용자가 보는 드롭다운/토글 상태다.</td>
+            </tr>
+            <tr>
+              <td><code>groupData[]</code></td>
+              <td>UI 요약과 월보험료 표시 데이터</td>
+              <td><code>title</code>, <code>amt</code>, <code>text</code>, <code>amountList</code>, <code>premium</code></td>
+              <td>카드 요약, 보장금액 문구, 월 보험료 설명에 쓰인다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <pre>실제 운영 스냅샷 첫 카테고리 예시
+
+categoryCd: main
+categoryTrtyList[0].trtySimpNm: 사망보험금
+categoryTrtyList[0].items: [0, 30000000, 5000000, 10000000]
+categoryTrtyList[0].joinAmount: "5000000"
+
+uiDropDownList[0].title: 사망보험금
+uiDropDownList[0].value: "2"
+uiDropDownList[0].text: "500만원"
+
+groupData[0].title: 사망보험금
+groupData[0].amt: 5000000
+groupData[0].premium: 7600</pre>
+    </section>
+
+    <section id="event">
+      <h2>mixed toggle 이벤트</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>운영 흐름</h3>
+          <pre>setCategoryDropDownData()
+  - uiDropDownList 행 생성
+  - l.onChangeItem = async function(c) { ... }
+
+UiInsDropdownListMixedToggle
+  - items = category.uiDropDownList
+  - onChangeItem 실행
+
+onChangeDropDownItem()
+  - 선택 index 반영
+  - tab을 SF로 전환
+  - setChangeItem debounce
+
+calcPlanOption()
+  - categoryMain[].categoryTrtyList에서
+    joinAmount > 0인 특약을 treatyRequestList로 생성
+  - productCalc single 재계산</pre>
+        </article>
+        <article class="card">
+          <h3>로컬에서는 이렇게 단순화</h3>
+          <pre>changeMixToggle(tabInfoCustom, {
+  categoryCd: 'main',
+  title: '사망보험금',
+  value: '3'
+})
+
+// 내부 처리
+1. tabInfoCustom 복사
+2. selectedPackageTab = 'SF'
+3. uiDropDownList.value/text 변경
+4. categoryTrtyList.joinAmount 변경
+5. groupData.amt/text 변경
+6. treatyRequestList 반환</pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="lab">
+      <h2>운영 스냅샷 조작 Lab</h2>
+      <div class="lab">
+        <div class="lab-head">
+          <div>
+            <span class="pill" id="loadText">스냅샷 로딩 전</span>
+            <p>아래 조작은 운영 스냅샷 JSON을 로컬에서 복사해 바꾸는 실험이다. 실제 API 호출은 하지 않는다.</p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button" id="cheapBtn">저렴 적용</button>
+            <button class="btn" type="button" id="standardBtn">보통 원복</button>
+            <button class="btn warn" type="button" id="highBtn">비쌈 적용</button>
+            <button class="btn" type="button" id="copyBtn">JSON 복사</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat">
+            <span>패키지</span>
+            <strong id="packText">-</strong>
+          </div>
+          <div class="stat">
+            <span>카테고리</span>
+            <strong id="categoryCount">-</strong>
+          </div>
+          <div class="stat">
+            <span>드롭다운</span>
+            <strong id="dropCount">-</strong>
+          </div>
+          <div class="stat">
+            <span>재계산 특약</span>
+            <strong id="reqCount">-</strong>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <aside>
+            <h3>카테고리</h3>
+            <div class="category-list" id="categoryList"></div>
+          </aside>
+          <main>
+            <h3 id="currentCategory">카테고리 선택</h3>
+            <div id="dropRows"></div>
+          </main>
+        </div>
+
+        <h3>마지막 이벤트</h3>
+        <pre class="mini-json" id="eventView">{}</pre>
+
+        <h3>재계산 API로 넘길 treatyRequestList 후보</h3>
+        <pre class="mini-json" id="requestView">[]</pre>
+      </div>
+    </section>
+
+    <section id="code">
+      <h2>소스 위치</h2>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>파일</th>
+              <th>봐야 할 함수</th>
+              <th>역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="/src/stores/fcareStore.ts" target="_blank">fcareStore.ts</a></td>
+              <td><code>calcReco</code>, <code>calcPlans</code>, <code>calcPlan</code>, <code>selectPlan</code></td>
+              <td>추천설계 전체 흐름과 병렬 API 호출, 셀프탭 연결</td>
+            </tr>
+            <tr>
+              <td><a href="/src/services/fcareRecommendationService.ts" target="_blank">fcareRecommendationService.ts</a></td>
+              <td><code>createPlanDrafts</code>, <code>createInput</code>, <code>createReqList</code>, <code>getJoinAmt</code></td>
+              <td>저렴/보통/비쌈 설계 입력 생성</td>
+            </tr>
+            <tr>
+              <td><a href="/src/services/fcareTabInfoCustomService.ts" target="_blank">fcareTabInfoCustomService.ts</a></td>
+              <td><code>changeTabInfo</code>, <code>changeMixToggle</code>, <code>setDrop</code>, <code>listReq</code></td>
+              <td>운영형 <code>tabInfoCustom</code>를 쉽게 조작하는 단일 진입점</td>
+            </tr>
+            <tr>
+              <td><a href="/live-fcare-tab-info-custom-runtime-19860101-male.json" target="_blank">운영 스냅샷 JSON</a></td>
+              <td><code>tabInfoCustom</code>, <code>planTabList</code></td>
+              <td>19860101/남 기준 실제 계산 완료 후 데이터</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SNAPSHOT_URL = '/live-fcare-tab-info-custom-runtime-19860101-male.json'
+    const KEEP_CODES = ['main', 'cancerDiagnosis', 'bheartDiagnosis']
+    const HIGH_IDS = [1, 13, 14, 17, 21, 22, 36, 42, 56]
+
+    const state = {
+      base: null,
+      tab: null,
+      categoryCd: '',
+      event: {}
+    }
+
+    function getValue(obj, path, fallback) {
+      const keys = path.split('.')
+      let current = obj
+
+      for (const key of keys) {
+        if (current === null || current === undefined) {
+          return fallback
+        }
+
+        current = current[key]
+      }
+
+      if (current === null || current === undefined) {
+        return fallback
+      }
+
+      return current
+    }
+
+    function cloneData(value) {
+      const json = JSON.stringify(value)
+      return JSON.parse(json)
+    }
+
+    function listCategory(tab) {
+      const list = getValue(tab, 'categoryMain', [])
+      return Array.isArray(list) ? list : []
+    }
+
+    function listDrop(category) {
+      const list = getValue(category, 'uiDropDownList', [])
+      return Array.isArray(list) ? list : []
+    }
+
+    function listTreaty(category) {
+      const list = getValue(category, 'categoryTrtyList', [])
+      return Array.isArray(list) ? list : []
+    }
+
+    function listGroup(category) {
+      const list = getValue(category, 'groupData', [])
+      return Array.isArray(list) ? list : []
+    }
+
+    function findCategory(categoryCd) {
+      const categories = listCategory(state.tab)
+
+      for (const category of categories) {
+        if (getValue(category, 'categoryCd', '') === categoryCd) {
+          return category
+        }
+      }
+
+      return null
+    }
+
+    function findDrop(category, title) {
+      const list = listDrop(category)
+
+      for (const item of list) {
+        if (getValue(item, 'title', '') === title) {
+          return item
+        }
+      }
+
+      return null
+    }
+
+    function findTreaty(category, title) {
+      const list = listTreaty(category)
+
+      for (const item of list) {
+        if (getValue(item, 'trtySimpNm', '') === title) {
+          return item
+        }
+      }
+
+      return null
+    }
+
+    function findGroup(category, title) {
+      const list = listGroup(category)
+
+      for (const item of list) {
+        if (getValue(item, 'title', '') === title) {
+          return item
+        }
+      }
+
+      return null
+    }
+
+    function findValue(drop, value) {
+      const values = getValue(drop, 'values', [])
+
+      if (!Array.isArray(values)) {
+        return null
+      }
+
+      for (const item of values) {
+        if (String(getValue(item, 'value', '')) === String(value)) {
+          return item
+        }
+      }
+
+      return null
+    }
+
+    function setTabToSelf(tab) {
+      tab.title = '셀프'
+      tab.inputObj = tab.inputObj || {}
+      tab.inputObj.packageNm = '셀프'
+      tab.inputObj.planType = 'single'
+      tab.inputObj.selectedPackageTab = 'SF'
+      tab.inputObj.selectedCcPackageIndex = '2'
+      tab.inputObj.planIndex = '2'
+    }
+
+    function setDrop(category, drop, value) {
+      const title = getValue(drop, 'title', '')
+      const selected = findValue(drop, value)
+      const text = getValue(selected, 'text', value === '0' ? '미가입' : String(value))
+      const treaty = findTreaty(category, title)
+      const group = findGroup(category, title)
+      const items = getValue(treaty, 'items', [])
+      const amountList = getValue(group, 'amountList', [])
+      const amount = Array.isArray(items) ? Number(items[Number(value)] || 0) : 0
+      const groupAmount = Array.isArray(amountList) ? Number(amountList[Number(value)] || amount) : amount
+
+      drop.value = String(value)
+      drop.text = text
+
+      if (value === '0') {
+        delete drop.drpBest
+      } else {
+        drop.drpBest = String(value)
+      }
+
+      if (treaty) {
+        treaty.joinAmount = String(amount)
+      }
+
+      if (group) {
+        group.amt = groupAmount
+        group.text = groupAmount > 0 ? text : '미가입'
+      }
+    }
+
+    function getMaxIndex(drop) {
+      const values = getValue(drop, 'values', [])
+      let maxIndex = '0'
+      let maxAmount = -1
+
+      if (!Array.isArray(values)) {
+        return maxIndex
+      }
+
+      for (const item of values) {
+        const text = String(getValue(item, 'text', ''))
+        const amount = Number(text.replace(/[^0-9]/g, ''))
+
+        if (amount > maxAmount) {
+          maxAmount = amount
+          maxIndex = String(getValue(item, 'value', '0'))
+        }
+      }
+
+      return maxIndex
+    }
+
+    function changeMixToggle(event) {
+      const categoryCd = getValue(event, 'categoryCd', '')
+      const title = getValue(event, 'title', '')
+      const value = String(getValue(event, 'value', '0'))
+      const category = findCategory(categoryCd)
+
+      if (!category) {
+        return
+      }
+
+      const drop = findDrop(category, title)
+
+      if (!drop) {
+        return
+      }
+
+      setTabToSelf(state.tab)
+      setDrop(category, drop, value)
+
+      state.event = {
+        eventName: 'changeMixToggle',
+        categoryCd,
+        title,
+        value,
+        selectedText: getValue(drop, 'text', ''),
+        joinAmount: getValue(findTreaty(category, title), 'joinAmount', '0')
+      }
+
+      renderAll()
+    }
+
+    function listReq() {
+      const result = []
+      const categories = listCategory(state.tab)
+
+      for (const category of categories) {
+        const treaties = listTreaty(category)
+
+        for (const treaty of treaties) {
+          const joinAmount = String(getValue(treaty, 'joinAmount', '0'))
+
+          if (Number(joinAmount) <= 0) {
+            continue
+          }
+
+          result.push({
+            id: getValue(treaty, 'id', null),
+            trtyCd: getValue(treaty, 'trtyCd', ''),
+            trtyNm: getValue(treaty, 'trtyNm', ''),
+            trtySimpNm: getValue(treaty, 'trtySimpNm', ''),
+            joinAmount
+          })
+        }
+      }
+
+      return result
+    }
+
+    function applyCheap() {
+      const categories = listCategory(state.tab)
+
+      for (const category of categories) {
+        const categoryCd = getValue(category, 'categoryCd', '')
+
+        if (KEEP_CODES.includes(categoryCd)) {
+          continue
+        }
+
+        const drops = listDrop(category)
+
+        for (const drop of drops) {
+          setDrop(category, drop, '0')
+        }
+      }
+
+      setTabToSelf(state.tab)
+      state.event = {
+        eventName: 'applyCheap',
+        keepCategoryCodes: KEEP_CODES
+      }
+      renderAll()
+    }
+
+    function applyHigh() {
+      const categories = listCategory(state.tab)
+
+      for (const category of categories) {
+        const treaties = listTreaty(category)
+
+        for (const treaty of treaties) {
+          const id = Number(getValue(treaty, 'id', -1))
+
+          if (!HIGH_IDS.includes(id)) {
+            continue
+          }
+
+          const title = getValue(treaty, 'trtySimpNm', '')
+          const drop = findDrop(category, title)
+
+          if (!drop) {
+            continue
+          }
+
+          const maxIndex = getMaxIndex(drop)
+          setDrop(category, drop, maxIndex)
+        }
+      }
+
+      setTabToSelf(state.tab)
+      state.event = {
+        eventName: 'applyHigh',
+        highTreatyIds: HIGH_IDS
+      }
+      renderAll()
+    }
+
+    function resetStandard() {
+      state.tab = cloneData(state.base)
+      state.event = {
+        eventName: 'resetStandard',
+        note: '운영 스냅샷 상태로 되돌림'
+      }
+      renderAll()
+    }
+
+    function renderSummary() {
+      const categories = listCategory(state.tab)
+      let dropCount = 0
+
+      for (const category of categories) {
+        dropCount += listDrop(category).length
+      }
+
+      document.getElementById('packText').textContent = getValue(state.tab, 'inputObj.packageNm', '-')
+      document.getElementById('categoryCount').textContent = String(categories.length)
+      document.getElementById('dropCount').textContent = String(dropCount)
+      document.getElementById('reqCount').textContent = String(listReq().length)
+    }
+
+    function renderCategoryList() {
+      const box = document.getElementById('categoryList')
+      const categories = listCategory(state.tab)
+      box.innerHTML = ''
+
+      for (const category of categories) {
+        const categoryCd = getValue(category, 'categoryCd', '')
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'btn'
+
+        if (categoryCd === state.categoryCd) {
+          button.classList.add('active')
+        }
+
+        button.innerHTML = '<span>' + categoryCd + '</span><strong>' + listDrop(category).length + '</strong>'
+        button.addEventListener('click', function onClick() {
+          state.categoryCd = categoryCd
+          renderAll()
+        })
+        box.appendChild(button)
+      }
+    }
+
+    function renderDropRows() {
+      const box = document.getElementById('dropRows')
+      const title = document.getElementById('currentCategory')
+      const category = findCategory(state.categoryCd)
+
+      box.innerHTML = ''
+
+      if (!category) {
+        title.textContent = '카테고리 선택'
+        return
+      }
+
+      title.textContent = state.categoryCd
+
+      const drops = listDrop(category)
+
+      for (const drop of drops) {
+        const row = document.createElement('div')
+        const titleText = getValue(drop, 'title', '')
+        const value = String(getValue(drop, 'value', '0'))
+        const values = getValue(drop, 'values', [])
+        const treaty = findTreaty(category, titleText)
+        const group = findGroup(category, titleText)
+        const joinAmount = getValue(treaty, 'joinAmount', '0')
+        const premium = getValue(group, 'premium', 0)
+
+        row.className = 'drop-row'
+        row.appendChild(createTitle(titleText, joinAmount, premium))
+        row.appendChild(createSelect(values, value, drop))
+        row.appendChild(createMeta(drop))
+        box.appendChild(row)
+      }
+    }
+
+    function createTitle(title, joinAmount, premium) {
+      const div = document.createElement('div')
+      div.innerHTML =
+        '<span class="drop-title">' + title + '</span>' +
+        '<span class="drop-meta">joinAmount: ' + joinAmount + ' / premium: ' + premium + '</span>'
+      return div
+    }
+
+    function createSelect(values, value, drop) {
+      const select = document.createElement('select')
+      let hasCurrentValue = false
+
+      if (Array.isArray(values)) {
+        for (const item of values) {
+          const option = document.createElement('option')
+          const optionValue = String(getValue(item, 'value', ''))
+          option.value = optionValue
+          option.textContent = optionValue + ' : ' + getValue(item, 'text', '')
+
+          if (optionValue === value) {
+            hasCurrentValue = true
+          }
+
+          select.appendChild(option)
+        }
+      }
+
+      if (!hasCurrentValue) {
+        const option = document.createElement('option')
+        option.value = value
+        option.textContent = value + ' : ' + getValue(drop, 'text', '')
+        select.appendChild(option)
+      }
+
+      select.value = value
+      select.addEventListener('change', function onChange() {
+        changeMixToggle({
+          categoryCd: state.categoryCd,
+          title: getValue(drop, 'title', ''),
+          value: select.value
+        })
+      })
+
+      return select
+    }
+
+    function createMeta(drop) {
+      const div = document.createElement('div')
+      div.innerHTML =
+        '<span class="drop-meta">value: ' + getValue(drop, 'value', '') + '</span>' +
+        '<span class="drop-meta">text: ' + getValue(drop, 'text', '') + '</span>' +
+        '<span class="drop-meta">btnYn: ' + getValue(drop, 'btnYn', '') + '</span>'
+      return div
+    }
+
+    function renderDebug() {
+      const eventJson = JSON.stringify(state.event, null, 2)
+      const requestJson = JSON.stringify(listReq(), null, 2)
+      document.getElementById('eventView').textContent = eventJson
+      document.getElementById('requestView').textContent = requestJson
+    }
+
+    function renderAll() {
+      renderSummary()
+      renderCategoryList()
+      renderDropRows()
+      renderDebug()
+    }
+
+    async function copyJson() {
+      const json = JSON.stringify(state.tab, null, 2)
+      await navigator.clipboard.writeText(json)
+      state.event = {
+        eventName: 'copyJson',
+        message: 'tabInfoCustom JSON copied'
+      }
+      renderDebug()
+    }
+
+    async function loadSnapshot() {
+      const response = await fetch(SNAPSHOT_URL)
+      const data = await response.json()
+      const tabInfoCustom = getValue(data, 'tabInfoCustom', {})
+      const categories = listCategory(tabInfoCustom)
+
+      state.base = cloneData(tabInfoCustom)
+      state.tab = cloneData(tabInfoCustom)
+      state.categoryCd = getValue(categories[0], 'categoryCd', '')
+      state.event = {
+        eventName: 'loadSnapshot',
+        source: SNAPSHOT_URL
+      }
+
+      document.getElementById('loadText').textContent = '19860101/남 운영 스냅샷 로딩 완료'
+      renderAll()
+    }
+
+    document.getElementById('cheapBtn').addEventListener('click', applyCheap)
+    document.getElementById('standardBtn').addEventListener('click', resetStandard)
+    document.getElementById('highBtn').addEventListener('click', applyHigh)
+    document.getElementById('copyBtn').addEventListener('click', copyJson)
+
+    loadSnapshot().catch(function onError(error) {
+      document.getElementById('loadText').textContent = '스냅샷 로딩 실패'
+      document.getElementById('eventView').textContent = String(error)
+    })
+  </script>
+</body>
+</html>

@@ -35,6 +35,9 @@ function submit() {
         <a class="guide-link" href="/fcare-recommendation-porting.html" target="_blank">
           모바일 이식 노트
         </a>
+        <a class="guide-link" href="/fcare-tab-info-custom-masterclass.html" target="_blank">
+          tabInfoCustom 일타강의
+        </a>
       </div>
     </section>
 
