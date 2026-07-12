@@ -186,3 +186,34 @@ create table if not exists premium_ccsf_snapshots (
 
 create index if not exists idx_premium_ccsf_snapshot_timestamp
   on premium_ccsf_snapshots (snapshot_timestamp);
+create sequence if not exists fc_recommend_plan_seq start with 1 increment by 1;
+
+create table if not exists fc_recommend_plan (
+  plan_row_id bigint primary key,
+  version_no varchar(50) not null,
+  use_yn char(1) not null,
+  product_type varchar(3) not null,
+  gender char(1) not null,
+  age_from integer not null,
+  age_to integer not null,
+  pay_type varchar(10) not null,
+  focus_type varchar(20) not null,
+  plan_no integer not null,
+  plan_name varchar(100),
+  sort_no integer not null,
+  treaty_code varchar(50) not null,
+  treaty_name varchar(200),
+  join_amount bigint not null,
+  created_at timestamp default current_timestamp not null,
+  updated_at timestamp default current_timestamp not null,
+  constraint uq_fc_recommend_treaty unique (
+    version_no, product_type, gender, age_from, age_to,
+    pay_type, focus_type, plan_no, treaty_code
+  ),
+  constraint uq_fc_recommend_sort unique (
+    version_no, product_type, gender, age_from, age_to,
+    pay_type, focus_type, plan_no, sort_no
+  ),
+  constraint ck_fc_recommend_amount check (join_amount > 0),
+  constraint ck_fc_recommend_plan_no check (plan_no in (1, 2))
+);

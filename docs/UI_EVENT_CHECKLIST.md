@@ -45,3 +45,18 @@
 | Open treaty amount popup after lodash refactor in `/premium-calculator` | 클릭한 특약 코드 기준으로 팝업 타이틀/선택지/현재 선택금액이 정확히 동기화되어야 함 | Not verified (no browser/runtime UI available) |
 | Apply amount from bottom sheet option buttons after lodash refactor | 선택 옵션 금액이 해당 특약에 반영되고 즉시 재계산 호출되어 결과 카드가 갱신되어야 함 | Not verified (no browser/runtime UI available) |
 | Open popup when existing joinAmount is missing from selectable options | 잘못된 값 유지 없이 "첫 선택지 또는 0"으로 자동 보정되어 팝업 상태가 깨지지 않아야 함 | Not verified (no browser/runtime UI available) |
+# Fcare 추천 데이터판 어드민
+
+| 이벤트 | 기대 결과 | 확인 결과 |
+|---|---|---|
+| 어드민 진입 | 상품 106/109 추천 케이스 수 표시 | 초기 0/84 표시 확인 |
+| 고객 조건 조회 | 설계 1·2 또는 명확한 없음 오류 표시 | 데이터 없음 오류 표시 확인 |
+| 신규 등록 | 특약 행 저장 후 목록·케이스 수 갱신 | 1행 저장 및 1/84 갱신 확인 |
+| 수정 | 변경값 저장 후 목록 반영 | 특약명 변경 반영 확인 |
+| 마지막 특약 삭제 | 설계가 비므로 삭제 거부 | HTTP 409와 보호 메시지 확인 |
+| 샘플 엑셀 업로드 | 84개 미달 시 전체 저장 중단 | HTTP 400, 행·컬럼·사유 확인 |
+| 전체 엑셀 업로드 | 상품별 84개 저장·동일 버전 교체·오류 롤백 | H2 통합 테스트 통과 |
+| 검색 | 입력한 조건만 목록 SQL에 적용 | 빈 조건 전체 조회 확인 |
+| 정합성 검사 | 84개·설계 1/2·중복 오류 표시 | API와 오류 영역 렌더링 확인 |
+| 계산기 보험료 확인 | DB 추천 조회 후 기존 계산 호출 | 실제 84개 운영 데이터가 없어 미확인 |
+| 상세설계·셀프설계 | 기존 결과 흐름 유지 | 실제 추천 계산 결과가 없어 회귀 화면 미확인 |

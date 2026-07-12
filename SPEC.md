@@ -175,3 +175,10 @@
 - 각 캐릭터 카드는 플레이스홀더 이미지(색상 + 이니셜) 헤더, 1~3줄 요약, 상세 보기 버튼을 포함하고, 클릭 시 모달로 자세한 설명과 태그를 노출한다.
 - 캐릭터 데이터 스키마는 `id`, `name`, `summary`, `detail`, `highlightPoints`, `tags`, `accent`, `imageHint`으로 정의하며, 프론트/백엔드에 동일하게 유지해 seed 데이터와 API를 동기화한다.
 - 백엔드 API `/api/exhibition/characters` 및 `/api/exhibition/characters/{id}`에서 위 스키마로 데이터를 제공하고, 향후 이미지 URL이 추가돼도 대응 가능해야 한다.
+# Fcare 추천 데이터판
+
+- 추천 케이스는 `versionNo/productType/gender/ageFrom/ageTo/payType/focusType` 유일 조합이다.
+- 활성 추천 케이스는 상품 106과 109 각각 84개여야 한다.
+- 한 추천 케이스에는 planNo 1과 2가 모두 있고, 각 설계에는 양수 가입금액 특약이 한 건 이상 있어야 한다.
+- 고객 성별 M/F 조회 결과가 없을 때만 A를 조회한다.
+- DB 조회 결과는 기존 보험료 계산 API의 `productType/treatyList` 입력으로 변환한다.

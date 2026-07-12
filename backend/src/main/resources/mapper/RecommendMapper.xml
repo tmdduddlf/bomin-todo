@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bomin.todo.recommend.mapper.RecommendMapper">
+    <resultMap id="RecommendPlanMap" type="com.bomin.todo.recommend.model.RecommendPlan">
+        <id property="planRowId" column="plan_row_id"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="useYn" column="use_yn"/>
+        <result property="productType" column="product_type"/>
+        <result property="gender" column="gender"/>
+        <result property="ageFrom" column="age_from"/>
+        <result property="ageTo" column="age_to"/>
+        <result property="payType" column="pay_type"/>
+        <result property="focusType" column="focus_type"/>
+        <result property="planNo" column="plan_no"/>
+        <result property="planName" column="plan_name"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="treatyCode" column="treaty_code"/>
+        <result property="treatyName" column="treaty_name"/>
+        <result property="joinAmount" column="join_amount"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <sql id="columns">
+        plan_row_id, version_no, use_yn, product_type, gender,
+        age_from, age_to, pay_type, focus_type, plan_no, plan_name,
+        sort_no, treaty_code, treaty_name, join_amount, created_at, updated_at
+    </sql>
+
+    <select id="listMatch" resultMap="RecommendPlanMap">
+        select <include refid="columns"/>
+        from fc_recommend_plan
+        where use_yn = 'Y'
+          and product_type = #{productType}
+          and gender = #{gender}
+          and #{age} between age_from and age_to
+          and pay_type = #{payType}
+          and focus_type = #{focusType}
+        order by version_no, age_from, age_to, plan_no, sort_no
+    </select>
+
+    <select id="listAdmin" resultMap="RecommendPlanMap">
+        select <include refid="columns"/>
+        from fc_recommend_plan
+        <where>
+            <if test="versionNo != null and versionNo != ''">and version_no = #{versionNo}</if>
+            <if test="useYn != null and useYn != ''">and use_yn = #{useYn}</if>
+            <if test="productType != null and productType != ''">and product_type = #{productType}</if>
+            <if test="gender != null and gender != ''">and gender = #{gender}</if>
+            <if test="age != null">and #{age} between age_from and age_to</if>
+            <if test="ageFrom != null">and age_from &gt;= #{ageFrom}</if>
+            <if test="ageTo != null">and age_to &lt;= #{ageTo}</if>
+            <if test="payType != null and payType != ''">and pay_type = #{payType}</if>
+            <if test="focusType != null and focusType != ''">and focus_type = #{focusType}</if>
+            <if test="planNo != null">and plan_no = #{planNo}</if>
+            <if test="treatyCode != null and treatyCode != ''">and treaty_code like '%' || #{treatyCode} || '%'</if>
+            <if test="treatyName != null and treatyName != ''">and treaty_name like '%' || #{treatyName} || '%'</if>
+        </where>
+        order by version_no desc, product_type, gender, age_from, pay_type, focus_type, plan_no, sort_no
+    </select>
+
+    <select id="findById" resultMap="RecommendPlanMap">
+        select <include refid="columns"/>
+        from fc_recommend_plan
+        where plan_row_id = #{planRowId}
+    </select>
+
+    <insert id="insert" parameterType="com.bomin.todo.recommend.model.RecommendPlan">
+        <selectKey keyProperty="planRowId" resultType="long" order="BEFORE">
+            select fc_recommend_plan_seq.nextval from dual
+        </selectKey>
+        insert into fc_recommend_plan (
+            plan_row_id, version_no, use_yn, product_type, gender,
+            age_from, age_to, pay_type, focus_type, plan_no, plan_name,
+            sort_no, treaty_code, treaty_name, join_amount, created_at, updated_at
+        ) values (
+            #{planRowId}, #{versionNo}, #{useYn}, #{productType}, #{gender},
+            #{ageFrom}, #{ageTo}, #{payType}, #{focusType}, #{planNo}, #{planName},
+            #{sortNo}, #{treatyCode}, #{treatyName}, #{joinAmount}, current_timestamp, current_timestamp
+        )
+    </insert>
+
+    <update id="update" parameterType="com.bomin.todo.recommend.model.RecommendPlan">
+        update fc_recommend_plan
+        set version_no = #{versionNo},
+            use_yn = #{useYn},
+            product_type = #{productType},
+            gender = #{gender},
+            age_from = #{ageFrom},
+            age_to = #{ageTo},
+            pay_type = #{payType},
+            focus_type = #{focusType},
+            plan_no = #{planNo},
+            plan_name = #{planName},
+            sort_no = #{sortNo},
+            treaty_code = #{treatyCode},
+            treaty_name = #{treatyName},
+            join_amount = #{joinAmount},
+            updated_at = current_timestamp
+        where plan_row_id = #{planRowId}
+    </update>
+
+    <delete id="delete">
+        delete from fc_recommend_plan where plan_row_id = #{planRowId}
+    </delete>
+
+    <delete id="deleteVersion">
+        delete from fc_recommend_plan where version_no = #{versionNo}
+    </delete>
+
+    <select id="countPlanRow" resultType="int">
+        select count(*)
+        from fc_recommend_plan
+        where version_no = #{versionNo}
+          and product_type = #{productType}
+          and gender = #{gender}
+          and age_from = #{ageFrom}
+          and age_to = #{ageTo}
+          and pay_type = #{payType}
+          and focus_type = #{focusType}
+          and plan_no = #{planNo}
+    </select>
+</mapper>
