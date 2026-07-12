@@ -76,6 +76,16 @@ class RecommendUploadIntegrationTest {
         assertEquals(true, savedRows.get(0).getTreatyCode().endsWith("NEW"));
     }
 
+    @Test
+    void uploadSavesRowsWithoutBusinessValidation() throws Exception {
+        MockMultipartFile file = createSmallFile();
+
+        UploadResult result = adminService.upload(file);
+
+        assertEquals(1, result.getSavedCount());
+        assertEquals(1, listVersion().size());
+    }
+
     private List<RecommendPlan> listVersion() {
         AdminSearch search = new AdminSearch();
         search.setVersionNo(VERSION);
@@ -90,6 +100,23 @@ class RecommendUploadIntegrationTest {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 bytes
         );
+    }
+
+    private MockMultipartFile createSmallFile() throws Exception {
+        try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("RECOMMEND_PLAN");
+            writeHeader(sheet);
+            int[] age = {15, 40};
+            writePlan(sheet, 1, "106", age, "MID", "CANCER", 1, 1, "SMALL");
+            workbook.write(output);
+
+            return new MockMultipartFile(
+                    "file",
+                    "recommend.xlsx",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    output.toByteArray()
+            );
+        }
     }
 
     private byte[] createWorkbook(String suffix, boolean breakLastRow) throws Exception {

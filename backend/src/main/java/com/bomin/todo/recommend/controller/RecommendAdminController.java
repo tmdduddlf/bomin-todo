@@ -5,7 +5,6 @@ import com.bomin.todo.recommend.dto.RecommendDto.CaseCount;
 import com.bomin.todo.recommend.dto.RecommendDto.PlanResponse;
 import com.bomin.todo.recommend.dto.RecommendDto.SearchRequest;
 import com.bomin.todo.recommend.dto.RecommendDto.UploadResult;
-import com.bomin.todo.recommend.dto.RecommendDto.ValidationResult;
 import com.bomin.todo.recommend.model.RecommendPlan;
 import com.bomin.todo.recommend.service.RecommendAdminService;
 import com.bomin.todo.recommend.service.RecommendService;
@@ -77,8 +76,4 @@ public class RecommendAdminController {
         return recommendService.getPlan(request);
     }
 
-    @PostMapping("/validate")
-    public ValidationResult validateData() {
-        return adminService.validateData();
-    }
 }

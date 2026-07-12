@@ -40,7 +40,7 @@ versionNo + productType + gender + ageFrom + ageTo + payType + focusType
 - 프론트 추천 연동: `/Users/tmdduddlf/wdir/calculator1/src/features/recommend/recommend.ts`
 - 프론트 어드민: `/Users/tmdduddlf/wdir/calculator1/src/features/recommend/RecommendAdmin.vue`
 - 프론트 어드민 API: `/Users/tmdduddlf/wdir/calculator1/src/features/recommend/recommendAdmin.ts`
-- 샘플 엑셀: `/Users/tmdduddlf/wdir/calculator1/public/fcare-recommend-plan-sample.xlsx`
+- 전체 엑셀: `/Users/tmdduddlf/wdir/calculator1/public/fcare-recommend-plan-84-cases.xlsx`
 
 ## API
 
@@ -54,14 +54,16 @@ PUT    /api/recommend/admin/plans/{id}
 DELETE /api/recommend/admin/plans/{id}
 GET    /api/recommend/admin/conditions/count
 POST   /api/recommend/admin/conditions/search
-POST   /api/recommend/admin/validate
 ```
 
 ## 현재 데이터 상태
 
-저장소에는 상품별 정확한 84개 업무 조건과 운영 특약코드 원본이 없다.
-샘플 파일은 컬럼, 선택값, 숫자 형식, 예시 4행을 검증하기 위한 양식이다.
-실제 전체 업로드는 상품 106과 109의 활성 추천 케이스가 각각 84개일 때만 성공한다.
+로컬 데이터판은 상품별 7개 연령구간, 3개 보험료구간, 4개 집중보장을 조합해 84개씩 구성한다.
+상품 106·109의 운영 LT 계산 응답에 포함된 실제 특약코드와 가입금액을 사용한다.
+각 케이스에는 LT 가입금액의 기본형과 집중보장 가입금액을 높인 강화형이 있다.
+이 데이터는 로컬 동작 검증용이며 회사 현업의 최종 승인을 받은 데이터판은 아니다.
+84개 여부, 나이 범위, 설계 1·2, 중복 특약 등 업무 데이터는 엑셀 작성자가 확인한다.
+서버는 xlsx 파일, RECOMMEND_PLAN 시트, 14개 컬럼, 단일 versionNo만 확인한다.
 
 ## 회사 소스로 옮길 부분
 

@@ -4,7 +4,6 @@ import com.bomin.todo.recommend.mapper.RecommendMapper;
 import com.bomin.todo.recommend.model.RecommendPlan;
 import com.bomin.todo.recommend.service.RecommendAdminService;
 import com.bomin.todo.recommend.service.RecommendExcelService;
-import com.bomin.todo.recommend.service.RecommendValidator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -41,9 +40,8 @@ class RecommendAdminServiceTest {
     }
 
     private RecommendAdminService createService(RecommendMapper mapper) {
-        RecommendValidator validator = new RecommendValidator();
         RecommendExcelService excelService = new RecommendExcelService();
-        return new RecommendAdminService(mapper, validator, excelService);
+        return new RecommendAdminService(mapper, excelService);
     }
 
     private RecommendPlan createPlan() {

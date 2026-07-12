@@ -1,7 +1,5 @@
 package com.bomin.todo.recommend.dto;
 
-import com.bomin.todo.recommend.model.RecommendPlan;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -151,30 +149,20 @@ public final class RecommendDto {
         public void setReason(String reason) { this.reason = reason; }
     }
 
-    public static class ValidationResult {
-        private boolean valid;
-        private int rowCount;
-        private CaseCount caseCount = new CaseCount();
-        private List<ValidationError> errors = new ArrayList<ValidationError>();
-
-        public boolean isValid() { return valid; }
-        public void setValid(boolean valid) { this.valid = valid; }
-        public int getRowCount() { return rowCount; }
-        public void setRowCount(int rowCount) { this.rowCount = rowCount; }
-        public CaseCount getCaseCount() { return caseCount; }
-        public void setCaseCount(CaseCount caseCount) { this.caseCount = caseCount; }
-        public List<ValidationError> getErrors() { return errors; }
-        public void setErrors(List<ValidationError> errors) { this.errors = errors; }
-    }
-
-    public static class UploadResult extends ValidationResult {
+    public static class UploadResult {
         private String versionNo;
+        private int rowCount;
         private int savedCount;
+        private CaseCount caseCount = new CaseCount();
 
         public String getVersionNo() { return versionNo; }
         public void setVersionNo(String versionNo) { this.versionNo = versionNo; }
+        public int getRowCount() { return rowCount; }
+        public void setRowCount(int rowCount) { this.rowCount = rowCount; }
         public int getSavedCount() { return savedCount; }
         public void setSavedCount(int savedCount) { this.savedCount = savedCount; }
+        public CaseCount getCaseCount() { return caseCount; }
+        public void setCaseCount(CaseCount caseCount) { this.caseCount = caseCount; }
     }
 
     public static class ErrorResponse {
@@ -190,16 +178,4 @@ public final class RecommendDto {
         public List<ValidationError> getErrors() { return errors; }
     }
 
-    public static ValidationResult createResult(List<RecommendPlan> rows, List<ValidationError> errors, int count106, int count109) {
-        CaseCount count = new CaseCount();
-        count.setProduct106(count106);
-        count.setProduct109(count109);
-
-        ValidationResult result = new ValidationResult();
-        result.setValid(errors.isEmpty());
-        result.setRowCount(rows.size());
-        result.setCaseCount(count);
-        result.setErrors(errors);
-        return result;
-    }
 }

@@ -4,7 +4,6 @@ import com.bomin.todo.recommend.dto.RecommendDto.AdminSearch;
 import com.bomin.todo.recommend.dto.RecommendDto.CaseCount;
 import com.bomin.todo.recommend.dto.RecommendDto.UploadResult;
 import com.bomin.todo.recommend.dto.RecommendDto.ValidationError;
-import com.bomin.todo.recommend.dto.RecommendDto.ValidationResult;
 import com.bomin.todo.recommend.mapper.RecommendMapper;
 import com.bomin.todo.recommend.model.RecommendPlan;
 import org.springframework.stereotype.Service;
@@ -19,14 +18,11 @@ import java.util.Set;
 @Service
 public class RecommendAdminService {
     private final RecommendMapper mapper;
-    private final RecommendValidator validator;
     private final RecommendExcelService excelService;
 
     public RecommendAdminService(RecommendMapper mapper,
-                                 RecommendValidator validator,
                                  RecommendExcelService excelService) {
         this.mapper = mapper;
-        this.validator = validator;
         this.excelService = excelService;
     }
 
@@ -46,7 +42,6 @@ public class RecommendAdminService {
     @Transactional
     public RecommendPlan savePlan(RecommendPlan plan) {
         normalize(plan);
-        checkOne(plan);
         mapper.insert(plan);
         return mapper.findById(plan.getPlanRowId());
     }
@@ -56,7 +51,6 @@ public class RecommendAdminService {
         getPlan(planRowId);
         plan.setPlanRowId(planRowId);
         normalize(plan);
-        checkOne(plan);
         mapper.update(plan);
         return mapper.findById(planRowId);
     }
@@ -74,26 +68,14 @@ public class RecommendAdminService {
     public CaseCount countCase() {
         List<RecommendPlan> rows = mapper.listAdmin(new AdminSearch());
         CaseCount count = new CaseCount();
-        count.setProduct106(validator.countCase(rows, "106"));
-        count.setProduct109(validator.countCase(rows, "109"));
+        count.setProduct106(countCase(rows, "106"));
+        count.setProduct109(countCase(rows, "109"));
         return count;
-    }
-
-    public ValidationResult validateData() {
-        List<RecommendPlan> rows = mapper.listAdmin(new AdminSearch());
-        List<ValidationError> errors = validator.validate(rows, true);
-        int count106 = validator.countCase(rows, "106");
-        int count109 = validator.countCase(rows, "109");
-        return com.bomin.todo.recommend.dto.RecommendDto.createResult(rows, errors, count106, count109);
     }
 
     @Transactional
     public UploadResult upload(MultipartFile file) {
         List<RecommendPlan> rows = excelService.read(file);
-        List<ValidationError> errors = validator.validate(rows, true);
-        if (!errors.isEmpty()) {
-            throw new RecommendValidationException("엑셀 전체 검증에 실패했습니다.", errors);
-        }
         String versionNo = getVersion(rows);
         mapper.deleteVersion(versionNo);
         for (RecommendPlan row : rows) {
@@ -101,11 +83,10 @@ public class RecommendAdminService {
         }
 
         CaseCount count = new CaseCount();
-        count.setProduct106(validator.countCase(rows, "106"));
-        count.setProduct109(validator.countCase(rows, "109"));
+        count.setProduct106(countCase(rows, "106"));
+        count.setProduct109(countCase(rows, "109"));
 
         UploadResult result = new UploadResult();
-        result.setValid(true);
         result.setVersionNo(versionNo);
         result.setRowCount(rows.size());
         result.setSavedCount(rows.size());
@@ -113,14 +94,28 @@ public class RecommendAdminService {
         return result;
     }
 
-    private void checkOne(RecommendPlan plan) {
-        AdminSearch search = new AdminSearch();
-        search.setVersionNo(plan.getVersionNo());
-        List<RecommendPlan> oldRows = mapper.listAdmin(search);
-        List<ValidationError> errors = validator.validateOne(plan, oldRows);
-        if (!errors.isEmpty()) {
-            throw new RecommendValidationException("추천 데이터 검증에 실패했습니다.", errors);
+    private int countCase(List<RecommendPlan> rows, String productType) {
+        Set<String> keys = new LinkedHashSet<String>();
+        for (RecommendPlan row : rows) {
+            if (!productType.equals(row.getProductType())) {
+                continue;
+            }
+            if (!"Y".equals(row.getUseYn())) {
+                continue;
+            }
+            keys.add(getCaseKey(row));
         }
+        return keys.size();
+    }
+
+    private String getCaseKey(RecommendPlan row) {
+        return row.getVersionNo() + "|"
+                + row.getProductType() + "|"
+                + row.getGender() + "|"
+                + row.getAgeFrom() + "|"
+                + row.getAgeTo() + "|"
+                + row.getPayType() + "|"
+                + row.getFocusType();
     }
 
     private String getVersion(List<RecommendPlan> rows) {
