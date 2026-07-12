@@ -29,7 +29,7 @@ function formatWon(value: number | null) {
         <div class="recommend-list">
           <button
             v-for="item in plans"
-            :key="item.tier"
+            :key="item.planNo"
             type="button"
             class="recommend-card"
             :class="{ disabled: item.results.length === 0 }"
@@ -38,11 +38,8 @@ function formatWon(value: number | null) {
           >
             <span class="recommend-label">{{ item.label }}</span>
             <strong>{{ formatWon(item.premium) }}</strong>
-            <span>{{ item.summary }}</span>
-            <small>
-              {{ item.pricingMessage }} · {{ item.ageBand }} · 설계강도
-              {{ Math.round(item.amountFactor * 100) }}
-            </small>
+            <span>특약 {{ item.treatyCount }}개</span>
+            <small>{{ item.pricingMessage }} · planNo {{ item.planNo }}</small>
           </button>
         </div>
       </section>

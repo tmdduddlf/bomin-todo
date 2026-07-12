@@ -1,7 +1,8 @@
 export type GenderCode = '1' | '2'
 export type FcareProType = '106' | '109'
 export type PlanTabCode = 'CC' | 'LT' | 'SF'
-export type RecommendationTier = 'low' | 'standard' | 'high'
+export type PayType = 'LOW' | 'MID' | 'HIGH'
+export type FocusType = 'CANCER' | 'BRAIN_HEART' | 'CARE' | 'BALANCED'
 
 export interface DirectApiResponse<T> {
   code: string
@@ -133,14 +134,35 @@ export interface TabCustomInfo {
 }
 
 export interface FcareRecommendation {
-  tier: RecommendationTier
+  planNo: number
+  planName: string
   label: string
-  summary: string
-  amountFactor: number
   premium: number | null
   pricingMessage: string
-  ageBand: string
-  gender: GenderCode
   input: CalcInput
   results: CalcResultItem[]
+  treatyList: RecommendTreaty[]
+  treatyCount: number
+}
+
+export interface RecommendTreaty {
+  treatyCode: string
+  joinAmount: number
+}
+
+export interface RecommendPlan {
+  planNo: number
+  planName?: string
+  treatyList?: RecommendTreaty[]
+}
+
+export interface RecommendPlanResponse {
+  versionNo: string
+  productType: FcareProType
+  gender: string
+  ageFrom: number
+  ageTo: number
+  payType: PayType
+  focusType: FocusType
+  planList: RecommendPlan[]
 }

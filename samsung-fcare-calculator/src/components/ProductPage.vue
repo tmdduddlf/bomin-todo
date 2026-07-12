@@ -57,8 +57,8 @@ function submit() {
           </div>
           <div>
             <span>03</span>
-            <strong>추천 설계 3건 API 계산</strong>
-            <p>`저렴`, `보통`, `비쌈` 입력을 만들고 `productCalc`를 병렬 호출합니다.</p>
+            <strong>DB 추천 설계 2건 API 계산</strong>
+            <p>백엔드 추천 데이터판을 조회한 뒤 `productCalc`를 병렬 호출합니다.</p>
           </div>
         </div>
       </article>
@@ -104,6 +104,84 @@ function submit() {
           </label>
         </fieldset>
 
+        <fieldset class="gender-field">
+          <legend>보험료 구간</legend>
+          <label :class="{ selected: store.payType === 'LOW' }">
+            <input
+              type="radio"
+              name="payType"
+              value="LOW"
+              :checked="store.payType === 'LOW'"
+              @change="store.setPayType('LOW')"
+            />
+            낮은 보험료
+          </label>
+          <label :class="{ selected: store.payType === 'MID' }">
+            <input
+              type="radio"
+              name="payType"
+              value="MID"
+              :checked="store.payType === 'MID'"
+              @change="store.setPayType('MID')"
+            />
+            적정 보험료
+          </label>
+          <label :class="{ selected: store.payType === 'HIGH' }">
+            <input
+              type="radio"
+              name="payType"
+              value="HIGH"
+              :checked="store.payType === 'HIGH'"
+              @change="store.setPayType('HIGH')"
+            />
+            높은 보험료
+          </label>
+        </fieldset>
+
+        <fieldset class="gender-field">
+          <legend>집중 보장</legend>
+          <label :class="{ selected: store.focusType === 'CANCER' }">
+            <input
+              type="radio"
+              name="focusType"
+              value="CANCER"
+              :checked="store.focusType === 'CANCER'"
+              @change="store.setFocusType('CANCER')"
+            />
+            암
+          </label>
+          <label :class="{ selected: store.focusType === 'BRAIN_HEART' }">
+            <input
+              type="radio"
+              name="focusType"
+              value="BRAIN_HEART"
+              :checked="store.focusType === 'BRAIN_HEART'"
+              @change="store.setFocusType('BRAIN_HEART')"
+            />
+            뇌·심장
+          </label>
+          <label :class="{ selected: store.focusType === 'CARE' }">
+            <input
+              type="radio"
+              name="focusType"
+              value="CARE"
+              :checked="store.focusType === 'CARE'"
+              @change="store.setFocusType('CARE')"
+            />
+            케어
+          </label>
+          <label :class="{ selected: store.focusType === 'BALANCED' }">
+            <input
+              type="radio"
+              name="focusType"
+              value="BALANCED"
+              :checked="store.focusType === 'BALANCED'"
+              @change="store.setFocusType('BALANCED')"
+            />
+            균형
+          </label>
+        </fieldset>
+
         <div class="meta-line">
           <span>보험나이</span>
           <strong>{{ store.insuranceAge ?? '-' }}세</strong>
@@ -127,7 +205,7 @@ function submit() {
     <div v-if="store.loading" class="calc-loading" role="status" aria-live="polite">
       <div class="calc-loading-box">
         <p>운영 API로 추천 설계를 계산 중입니다</p>
-        <strong>저렴 · 보통 · 비쌈</strong>
+        <strong>DB 추천 2건</strong>
         <div class="loading-bar" aria-hidden="true">
           <span></span>
         </div>

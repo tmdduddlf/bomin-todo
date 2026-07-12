@@ -14,6 +14,13 @@ export default defineConfig({
           origin: 'https://direct.samsunglife.com',
           referer: 'https://direct.samsunglife.com/fcare.eds'
         }
+      },
+      '/recommend-api': {
+        target: 'http://127.0.0.1:8085',
+        changeOrigin: true,
+        rewrite: function rewriteRecommendPath(path) {
+          return path.replace(/^\/recommend-api/, '')
+        }
       }
     }
   }

@@ -4,86 +4,23 @@ import type {
   CalcInput,
   CalcResultItem,
   FcareRecommendation,
-  GenderCode,
-  RecommendationTier
+  RecommendPlan,
+  RecommendPlanResponse,
+  RecommendTreaty
 } from '../types/direct'
-
-// 비쌈 설계에서 선택 가능한 가입금액 중 최대값으로 올릴 특약 id 목록입니다.
-const HIGH_JOIN_AMOUNT_IDS = [1, 13, 14, 17, 21, 22, 36, 42, 56]
-
-// 저렴 설계에서 기존 가입금액을 유지할 핵심 카테고리 목록입니다.
-const LOW_KEEP_CATEGORY_CODES = ['main', 'cancerDiagnosis', 'bheartDiagnosis']
-
-// 연령대별로 추천 카드 문구와 가입금액 변경 방식을 정의한 데이터판입니다.
-const RULES: Record<string, any>[] = [
-  {
-    ageBand: '20-39',
-    minAge: 20,
-    maxAge: 39,
-    gender: 'ALL',
-    tiers: {
-      low: { label: '저렴', summary: '핵심 진단 중심', amountFactor: 0.7, mode: 'low' },
-      standard: { label: '보통', summary: '종합형 라이트 기준', amountFactor: 1, mode: 'standard' },
-      high: { label: '비쌈', summary: '진단/치료 보강형', amountFactor: 1.3, mode: 'high' }
-    }
-  },
-  {
-    ageBand: '40-59',
-    minAge: 40,
-    maxAge: 59,
-    gender: 'ALL',
-    tiers: {
-      low: { label: '저렴', summary: '월 보험료 방어형', amountFactor: 0.7, mode: 'low' },
-      standard: { label: '보통', summary: '암/뇌/심 균형형', amountFactor: 1, mode: 'standard' },
-      high: { label: '비쌈', summary: '주요 치료 보강형', amountFactor: 1.3, mode: 'high' }
-    }
-  },
-  {
-    ageBand: '60-80',
-    minAge: 60,
-    maxAge: 80,
-    gender: 'ALL',
-    tiers: {
-      low: { label: '저렴', summary: '가입 가능성 우선형', amountFactor: 0.7, mode: 'low' },
-      standard: { label: '보통', summary: '주요 치료 균형형', amountFactor: 1, mode: 'standard' },
-      high: { label: '비쌈', summary: '고액 담보 보강형', amountFactor: 1.3, mode: 'high' }
-    }
-  }
-]
 
 export function createPlanDrafts(
   seedResult: CalcResultItem,
-  insuranceAge: number,
-  gender: GenderCode
+  response: RecommendPlanResponse
 ): FcareRecommendation[] {
-  // 고객 나이/성별에 맞는 추천 데이터판을 고릅니다.
-  const rule = findRule(insuranceAge, gender)
-  const tiers: RecommendationTier[] = ['low', 'standard', 'high']
+  checkResponse(response)
+
+  const plans = response.planList
   const list: FcareRecommendation[] = []
 
-  for (const tier of tiers) {
-    const tierList = _.get(rule, 'tiers', {})
-    const tierInfo = _.get(tierList, tier, {})
-    const label = String(_.get(tierInfo, 'label', ''))
-    const summary = String(_.get(tierInfo, 'summary', ''))
-    const amountFactor = Number(_.get(tierInfo, 'amountFactor', 1))
-    const ageBand = String(_.get(rule, 'ageBand', ''))
-
-    // LT seed 결과를 복사해 추천 등급별 single 재계산 입력으로 바꿉니다.
-    const input = createInput(seedResult, tier, tierInfo)
-
-    list.push({
-      tier,
-      label,
-      summary,
-      amountFactor,
-      premium: null,
-      pricingMessage: '운영 API single 재계산 대기',
-      ageBand,
-      gender,
-      input,
-      results: []
-    })
+  for (const plan of plans) {
+    const draft = createDraft(seedResult, plan)
+    list.push(draft)
   }
 
   return list
@@ -93,7 +30,6 @@ export function fillPlanPrice(
   plan: FcareRecommendation,
   results: CalcResultItem[]
 ): FcareRecommendation {
-  // single 재계산은 응답 1건이 정상이라 첫 번째 결과만 추천 카드에 연결합니다.
   const result = results[0]
 
   if (_.isNil(result)) {
@@ -116,61 +52,65 @@ export function fillPlanPrice(
   }
 }
 
-function findRule(insuranceAge: number, gender: GenderCode) {
-  // 현재 고객이 속한 연령대와 성별 조건에 맞는 추천 규칙을 찾습니다.
-  for (const rule of RULES) {
-    const minAge = Number(_.get(rule, 'minAge', 0))
-    const maxAge = Number(_.get(rule, 'maxAge', 0))
-    const ruleGender = String(_.get(rule, 'gender', 'ALL'))
-    const isAgeMatched = insuranceAge >= minAge && insuranceAge <= maxAge
-    const isGenderMatched = ruleGender === 'ALL' || ruleGender === gender
+function createDraft(seedResult: CalcResultItem, plan: RecommendPlan) {
+  const planNo = Number(_.get(plan, 'planNo', 0))
+  const planName = getPlanName(plan)
+  const treatyList = getTreatyList(plan)
+  const input = createInput(seedResult, planNo, treatyList)
 
-    if (isAgeMatched && isGenderMatched) {
-      return rule
-    }
+  return {
+    planNo,
+    planName,
+    label: planName,
+    premium: null,
+    pricingMessage: '운영 API single 재계산 대기',
+    input,
+    results: [],
+    treatyList,
+    treatyCount: treatyList.length
   }
-
-  return RULES[1]
 }
 
 function createInput(
   seedResult: CalcResultItem,
-  tier: RecommendationTier,
-  tierInfo: Record<string, any>
+  planNo: number,
+  treatyList: RecommendTreaty[]
 ): CalcInput {
-  // 운영 API 입력 원본이 망가지지 않도록 seed inputObj를 깊은 복사합니다.
   const seedInput = _.get(seedResult, 'inputObj', {}) as CalcInput
   const input = copyData(seedInput)
-  const treatyList = listTreaty(input)
-  const amountFactor = Number(_.get(tierInfo, 'amountFactor', 1))
-  const mode = String(_.get(tierInfo, 'mode', 'standard'))
-  const originTreatyList = _.get(input, 'treatyList', []) as unknown[]
-  const copiedTreatyList = copyData(originTreatyList)
+  const seedTreatyList = listSeedTreaty(input)
 
-  // 추천설계는 템플릿이 아니라 셀프 탭 single 재계산으로 호출합니다.
   input.planType = 'single'
   input.selectedPackageTab = 'SF'
   input.selectedCcPackageIndex = '2'
   input.planIndex = '2'
   input.calculateTargetList = [0]
-  input.packageNm = '셀프'
-  input.recommendationTier = tier
-  input.recommendationAmountFactor = amountFactor
-  input.treatyList = copiedTreatyList
-  // 특약별 가입금액 변경 규칙을 적용해 API에 보낼 treatyRequestList를 만듭니다.
-  input.treatyRequestList = createReqList(treatyList, mode)
+  input.packageNm = getPlanNameByNo(planNo)
+  input.recommendPlanNo = planNo
+  input.treatyList = copyData(_.get(input, 'treatyList', []))
+  input.treatyRequestList = createReqList(planNo, seedTreatyList, treatyList)
 
   return input
 }
 
-function createReqList(items: Record<string, unknown>[], mode: string) {
-  // 운영 API가 받는 최소 형태인 title, id, joinAmount 배열로 변환합니다.
+function createReqList(
+  planNo: number,
+  seedTreatyList: Record<string, unknown>[],
+  treatyList: RecommendTreaty[]
+) {
   const list: Record<string, unknown>[] = []
 
-  for (const item of items) {
-    const title = _.get(item, 'trtyNm')
-    const id = _.get(item, 'id')
-    const joinAmount = getJoinAmt(item, mode)
+  for (const treaty of treatyList) {
+    const seedTreaty = findSeedTreaty(seedTreatyList, treaty.treatyCode)
+
+    if (_.isNil(seedTreaty)) {
+      const message = `추천설계 ${planNo} 특약 매칭 실패: ${treaty.treatyCode}`
+      throw new Error(message)
+    }
+
+    const title = _.get(seedTreaty, 'trtyNm')
+    const id = _.get(seedTreaty, 'id')
+    const joinAmount = String(treaty.joinAmount)
 
     list.push({
       title,
@@ -182,59 +122,126 @@ function createReqList(items: Record<string, unknown>[], mode: string) {
   return list
 }
 
-function getJoinAmt(item: Record<string, unknown>, mode: string) {
-  // 저렴은 핵심 카테고리 외 특약을 0원으로 낮춥니다.
-  const category = String(_.get(item, 'categoryCd', ''))
-  const rawId = _.get(item, 'id')
-  const id = Number(rawId)
-  const joinAmount = _.get(item, 'joinAmount', '0')
+function findSeedTreaty(seedTreatyList: Record<string, unknown>[], treatyCode: string) {
+  for (const item of seedTreatyList) {
+    const seedCode = getSeedTreatyCode(item)
 
-  if (mode === 'low' && !LOW_KEEP_CATEGORY_CODES.includes(category)) {
-    return '0'
-  }
-
-  // 비쌈은 지정한 특약 id만 선택 가능한 최대 가입금액으로 올립니다.
-  if (mode === 'high' && HIGH_JOIN_AMOUNT_IDS.includes(id)) {
-    return getMaxAmt(item)
-  }
-
-  return String(joinAmount)
-}
-
-function getMaxAmt(item: Record<string, unknown>) {
-  // selectableJoinAmounts 안에서 숫자로 비교 가능한 가장 큰 가입금액을 찾습니다.
-  const values = _.get(item, 'selectableJoinAmounts', [])
-  const joinAmount = _.get(item, 'joinAmount', 0)
-  let max = Number(joinAmount)
-
-  if (!Array.isArray(values)) {
-    return String(max)
-  }
-
-  for (const value of values) {
-    const numericValue = Number(value)
-    if (Number.isFinite(numericValue) && numericValue > max) {
-      max = numericValue
+    if (seedCode === treatyCode) {
+      return item
     }
   }
 
-  return String(max)
+  return null
 }
 
-function listTreaty(input: CalcInput) {
-  // seed 결과 안의 특약 목록이 없으면 추천 입력을 만들 수 없으므로 빈 배열로 방어합니다.
+function getSeedTreatyCode(item: Record<string, unknown>) {
+  const trtyCd = _.get(item, 'trtyCd')
+  if (!_.isNil(trtyCd) && String(trtyCd)) {
+    return String(trtyCd)
+  }
+
+  const treatyCode = _.get(item, 'treatyCode')
+  if (!_.isNil(treatyCode) && String(treatyCode)) {
+    return String(treatyCode)
+  }
+
+  return ''
+}
+
+function checkResponse(response: RecommendPlanResponse) {
+  const planList = _.get(response, 'planList', [])
+
+  if (_.isEmpty(planList)) {
+    throw new Error('추천 데이터가 없습니다.')
+  }
+
+  const seen: Record<string, boolean> = {}
+  let hasPlan1 = false
+  let hasPlan2 = false
+
+  for (const plan of planList) {
+    const planNo = Number(_.get(plan, 'planNo', 0))
+
+    if (seen[String(planNo)]) {
+      throw new Error(`추천설계 ${planNo}이 중복되었습니다.`)
+    }
+
+    seen[String(planNo)] = true
+
+    if (planNo === 1) {
+      hasPlan1 = true
+    }
+
+    if (planNo === 2) {
+      hasPlan2 = true
+    }
+
+    const treatyList = _.get(plan, 'treatyList', [])
+    if (_.isEmpty(treatyList)) {
+      throw new Error(`추천설계 ${planNo} 특약 데이터가 없습니다.`)
+    }
+  }
+
+  if (!hasPlan1) {
+    throw new Error('추천설계 1 데이터가 없습니다.')
+  }
+
+  if (!hasPlan2) {
+    throw new Error('추천설계 2 데이터가 없습니다.')
+  }
+}
+
+function getTreatyList(plan: RecommendPlan) {
+  const source = _.get(plan, 'treatyList', [])
+  const list: RecommendTreaty[] = []
+
+  for (const item of source) {
+    const treatyCode = String(_.get(item, 'treatyCode', ''))
+    const joinAmount = Number(_.get(item, 'joinAmount', 0))
+
+    list.push({
+      treatyCode,
+      joinAmount
+    })
+  }
+
+  return list
+}
+
+function getPlanName(plan: RecommendPlan) {
+  const planName = String(_.get(plan, 'planName', ''))
+
+  if (planName) {
+    return planName
+  }
+
+  const planNo = Number(_.get(plan, 'planNo', 0))
+  return getPlanNameByNo(planNo)
+}
+
+function getPlanNameByNo(planNo: number) {
+  if (planNo === 1) {
+    return '설계 1'
+  }
+
+  if (planNo === 2) {
+    return '설계 2'
+  }
+
+  return `설계 ${planNo}`
+}
+
+function listSeedTreaty(input: CalcInput) {
   const list = _.get(input, 'treatyOverviewDtoList', [])
 
   if (_.isEmpty(list) || !Array.isArray(list)) {
-    return []
+    throw new Error('LT seed 특약 목록이 없습니다.')
   }
 
-  const treatyList = list as Record<string, unknown>[]
-  return copyData(treatyList)
+  return copyData(list as Record<string, unknown>[])
 }
 
 function copyData<T>(value: T): T {
-  // API 응답 객체를 직접 수정하지 않기 위해 JSON 기반으로 단순 깊은 복사합니다.
   const json = JSON.stringify(value)
   return JSON.parse(json) as T
 }

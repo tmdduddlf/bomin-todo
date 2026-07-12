@@ -6,13 +6,13 @@ import {
   buildFcareCalcInput,
   checkJoinAge,
   getBirthError,
-  getInsuranceAge,
-  resolveFcareProType
+  getInsuranceAge
 } from '../services/fcareCalculator'
 import {
   createPlanDrafts,
   fillPlanPrice
 } from '../services/fcareRecommendationService'
+import { getRecommendPlan } from '../services/recommendApi'
 import {
   calculateFcareBasicPlan,
   calculateFcareRecommendationPlan,
@@ -26,7 +26,9 @@ import type {
   CalcResultItem,
   FcareRecommendation,
   FcareProType,
+  FocusType,
   GenderCode,
+  PayType,
   ProductPlanTab,
   ProductGroup,
   ProductMaster,
@@ -40,6 +42,8 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   const proType = ref<FcareProType>('106')
   const birth = ref('')
   const gender = ref<GenderCode>('1')
+  const payType = ref<PayType>('MID')
+  const focusType = ref<FocusType>('BALANCED')
   const calcInput = ref<CalcInput | null>(null)
   const calcResults = ref<CalcResultItem[]>([])
   const baseResults = ref<CalcResultItem[]>([])
@@ -118,10 +122,18 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     errorMessage.value = ''
 
     try {
-      // 보험나이에 맞는 상품코드와 상품 마스터를 다시 결정합니다.
+      // 고객 선택값으로 DB 추천 데이터판을 먼저 조회합니다.
       const birthValue = birth.value
       const genderValue = gender.value
-      const nextProType = resolveFcareProType(birthValue)
+      const payTypeValue = payType.value
+      const focusTypeValue = focusType.value
+      const recommend = await getRecommendPlan({
+        birth: birthValue,
+        gender: genderValue,
+        payType: payTypeValue,
+        focusType: focusTypeValue
+      })
+      const nextProType = recommend.productType
       const nextProduct = await getProductMaster(nextProType, birthValue)
 
       proType.value = nextProType
@@ -148,13 +160,11 @@ export const useFcareStore = defineStore('fcare', function createStore() {
         return false
       }
 
-      // 추천설계는 LT 결과를 seed로 삼아 저렴/보통/비쌈 single 입력 3건을 만듭니다.
+      // 추천설계는 LT 결과를 seed로 삼아 DB 추천 single 입력 2건을 만듭니다.
       const seed = findSeed(baseResults.value)
-      const age = insuranceAge.value ?? 0
       const drafts = createPlanDrafts(
         seed,
-        age,
-        genderValue
+        recommend
       )
       const list = await calcPlans(drafts)
 
@@ -184,7 +194,7 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   }
 
   async function calcPlans(drafts: FcareRecommendation[]) {
-    // 추천설계 3건은 서로 의존하지 않으므로 동시에 계산합니다.
+    // 추천설계 2건은 서로 의존하지 않으므로 동시에 계산합니다.
     const jobs: Promise<FcareRecommendation>[] = []
 
     for (const draft of drafts) {
@@ -226,6 +236,16 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   function setGender(value: GenderCode) {
     // 성별 라디오 변경값을 추천 계산 입력에 반영합니다.
     gender.value = value
+  }
+
+  function setPayType(value: PayType) {
+    // 보험료 구간 선택값을 DB 추천 조회 조건에 반영합니다.
+    payType.value = value
+  }
+
+  function setFocusType(value: FocusType) {
+    // 집중 보장 선택값을 DB 추천 조회 조건에 반영합니다.
+    focusType.value = value
   }
 
   function closeReco() {
@@ -281,7 +301,9 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     gender,
     initialize,
     insuranceAge,
+    focusType,
     loading,
+    payType,
     planTabList,
     productGroup,
     product,
@@ -295,7 +317,9 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     selectPlan,
     setActivePlanTab,
     setBirth,
+    setFocusType,
     setGender,
+    setPayType,
     tabCustomInfo
   }
 })

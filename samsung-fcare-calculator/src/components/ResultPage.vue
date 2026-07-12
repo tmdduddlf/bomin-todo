@@ -83,7 +83,7 @@ function formatWon(value: unknown) {
         <h2>선택 추천 설계</h2>
         <div class="selected-summary">
           <strong>{{ store.selectedPlan.label }}</strong>
-          <span>{{ store.selectedPlan.summary }}</span>
+          <span>특약 {{ store.selectedPlan.treatyCount }}개</span>
           <span>single 재계산 결과</span>
         </div>
       </article>
