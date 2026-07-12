@@ -44,6 +44,8 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   const gender = ref<GenderCode>('1')
   const payType = ref<PayType>('MID')
   const focusType = ref<FocusType>('BALANCED')
+  const isStepOpen = ref(false)
+  const stepNo = ref(1)
   const calcInput = ref<CalcInput | null>(null)
   const calcResults = ref<CalcResultItem[]>([])
   const baseResults = ref<CalcResultItem[]>([])
@@ -54,6 +56,7 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   const isRecoOpen = ref(false)
   const selectedPlan = ref<FcareRecommendation | null>(null)
   const loading = ref(false)
+  const recoLoading = ref(false)
   const errorMessage = ref('')
   const currentView = ref<'product' | 'result'>('product')
 
@@ -63,6 +66,9 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   const productName = computed(getName)
 
   const mainPrice = computed(getPrice)
+  const payLabel = computed(getPayText)
+  const focusLabel = computed(getFocusText)
+  const profileText = computed(getProfileText)
 
   function getAge() {
     if (birth.value.length !== 8) return null
@@ -89,6 +95,31 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     return Number.isFinite(numeric) && numeric > 0 ? numeric : null
   }
 
+  function getPayText() {
+    if (payType.value === 'LOW') return '월 10만원 이하'
+    if (payType.value === 'HIGH') return '월 15만원 이상'
+    return '월 10만~15만원'
+  }
+
+  function getFocusText() {
+    if (focusType.value === 'CANCER') return '암'
+    if (focusType.value === 'BRAIN_HEART') return '뇌·심장'
+    if (focusType.value === 'CARE') return '간병·케어'
+    return '균형 보장'
+  }
+
+  function getProfileText() {
+    const age = insuranceAge.value
+    const genderText = gender.value === '1' ? '남성' : '여성'
+
+    if (!age) {
+      return `${genderText}을 위한 AI 보험설계`
+    }
+
+    const decade = Math.floor(age / 10) * 10
+    return `${decade}대 ${genderText}을 위한 AI 보험설계`
+  }
+
   async function initialize() {
     // 상품 페이지 최초 진입 시 기본 상품 정보만 미리 조회합니다.
     loading.value = true
@@ -105,9 +136,17 @@ export const useFcareStore = defineStore('fcare', function createStore() {
   }
 
   async function calculate() {
-    // 보험료 확인하기 버튼에서 호출되는 진입점입니다.
-    const result = await calcReco()
-    return result
+    // 첫 화면 버튼은 계산 시작 전 선택 모달을 엽니다.
+    const birthError = getBirthError(birth.value)
+    if (birthError) {
+      errorMessage.value = birthError
+      return false
+    }
+
+    errorMessage.value = ''
+    stepNo.value = 1
+    isStepOpen.value = true
+    return true
   }
 
   async function calcReco() {
@@ -119,6 +158,7 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     }
 
     loading.value = true
+    recoLoading.value = true
     errorMessage.value = ''
 
     try {
@@ -190,6 +230,7 @@ export const useFcareStore = defineStore('fcare', function createStore() {
       return false
     } finally {
       loading.value = false
+      recoLoading.value = false
     }
   }
 
@@ -225,6 +266,16 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     // 결과 화면에서 상품 입력 화면으로 돌아갈 때 모달 상태를 닫습니다.
     currentView.value = 'product'
     isRecoOpen.value = false
+    isStepOpen.value = false
+    stepNo.value = 1
+  }
+
+  async function startReco() {
+    // 선택 모달 마지막 단계에서 실제 추천 계산을 시작합니다.
+    isStepOpen.value = false
+    stepNo.value = 1
+    const result = await calcReco()
+    return result
   }
 
   function setBirth(value: string) {
@@ -248,9 +299,32 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     focusType.value = value
   }
 
+  function closeStep() {
+    // 선택 모달 닫기 버튼과 dim 클릭에서 호출합니다.
+    isStepOpen.value = false
+    stepNo.value = 1
+  }
+
+  function nextStep() {
+    // 보험료 구간 선택 뒤 집중 보장 단계로 이동합니다.
+    stepNo.value = 2
+  }
+
+  function prevStep() {
+    // 집중 보장 단계에서 이전 단계로 돌아갑니다.
+    stepNo.value = 1
+  }
+
   function closeReco() {
     // 추천 모달 닫기 버튼과 dim 영역 클릭에서 호출합니다.
     isRecoOpen.value = false
+  }
+
+  function backToFocus() {
+    // 추천 결과에서 이전을 누르면 집중 보장 선택 단계로 돌아갑니다.
+    isRecoOpen.value = false
+    stepNo.value = 2
+    isStepOpen.value = true
   }
 
   function selectPlan(plan: FcareRecommendation) {
@@ -292,6 +366,7 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     tabIndex,
     birth,
     baseResults,
+    backToFocus,
     calcInput,
     calcResults,
     calculate,
@@ -299,20 +374,28 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     currentView,
     errorMessage,
     gender,
+    focusLabel,
+    profileText,
     initialize,
     insuranceAge,
     focusType,
+    isStepOpen,
     loading,
+    recoLoading,
+    nextStep,
     payType,
+    payLabel,
     planTabList,
     productGroup,
     product,
     productName,
+    prevStep,
     isRecoOpen,
     plans,
     mainPrice,
     resetToProduct,
     proType,
+    closeStep,
     selectedPlan,
     selectPlan,
     setActivePlanTab,
@@ -320,6 +403,8 @@ export const useFcareStore = defineStore('fcare', function createStore() {
     setFocusType,
     setGender,
     setPayType,
+    startReco,
+    stepNo,
     tabCustomInfo
   }
 })

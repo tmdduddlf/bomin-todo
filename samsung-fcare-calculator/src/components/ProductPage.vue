@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import FcareStepModal from './FcareStepModal.vue'
 import FcareRecommendationModal from './FcareRecommendationModal.vue'
 import { useFcareStore } from '../stores/fcareStore'
 
@@ -20,196 +21,81 @@ function submit() {
 
 <template>
   <main class="product-shell">
-    <section class="hero-panel" aria-labelledby="product-title">
-      <div class="hero-copy">
-        <p class="eyebrow">삼성생명 다이렉트 상품 Lab</p>
-        <h1 id="product-title">삼성 팩 건강보험</h1>
-        <p class="hero-text">필요한 것만 골라 담는 건강 종합팩. 운영 번들 흐름을 로컬 실험용으로 분리했습니다.</p>
-      </div>
-      <div class="hero-badge">
-        <span>운영 API</span>
-        <strong>/pd/pn/productCalc</strong>
-        <a class="guide-link" href="/fcare-recommendation-guide.html" target="_blank">
-          추천 로직 가이드
-        </a>
-        <a class="guide-link" href="/fcare-recommendation-porting.html" target="_blank">
-          모바일 이식 노트
-        </a>
-        <a class="guide-link" href="/fcare-tab-info-custom-masterclass.html" target="_blank">
-          tabInfoCustom 일타강의
-        </a>
-      </div>
-    </section>
-
-    <section class="content-grid">
-      <article class="feature-board">
-        <h2>상품 페이지 핵심 구간</h2>
-        <div class="feature-list">
-          <div>
-            <span>01</span>
-            <strong>생년월일/성별 입력</strong>
-            <p>원본 `BirthInputModal` 역할을 단일 폼으로 분리했습니다.</p>
-          </div>
-          <div>
-            <span>02</span>
-            <strong>보험나이 기준 상품코드 결정</strong>
-            <p>보험나이 41세 미만은 106, 이상은 109로 계산합니다.</p>
-          </div>
-          <div>
-            <span>03</span>
-            <strong>DB 추천 설계 2건 API 계산</strong>
-            <p>백엔드 추천 데이터판을 조회한 뒤 `productCalc`를 병렬 호출합니다.</p>
-          </div>
+    <div class="mobile-product">
+      <header class="product-header" aria-label="상품 상세 헤더">
+        <div class="status-line">
+          <span>SKT 3:50</span>
+          <span>5G ▮▮ <b>83</b></span>
         </div>
-      </article>
-
-      <form class="calculator-card" @submit.prevent="submit">
-        <div class="form-head">
-          <p>보험료 확인하기</p>
-          <h2>{{ store.productName }}</h2>
+        <div class="nav-line">
+          <button type="button" class="back-icon" aria-label="이전 화면">‹</button>
+          <strong>삼성 팩 건강보험</strong>
+          <button type="button" class="consult-button">상담</button>
         </div>
+      </header>
 
-        <label class="field">
-          <span>생년월일</span>
-          <input
-            :value="store.birth"
-            inputmode="numeric"
-            maxlength="8"
-            placeholder="예) 19860101"
-            @input="store.setBirth(($event.target as HTMLInputElement).value)"
-          />
-        </label>
+      <section class="product-scroll" aria-label="팩건강보험 상품 상세페이지">
+        <img src="/fcare-product-body.png" alt="삼성 팩 건강보험 상품 상세 본문" />
+      </section>
 
-        <fieldset class="gender-field">
-          <legend>성별</legend>
-          <label :class="{ selected: store.gender === '1' }">
-            <input
-              type="radio"
-              name="gender"
-              value="1"
-              :checked="store.gender === '1'"
-              @change="store.setGender('1')"
-            />
-            남
-          </label>
-          <label :class="{ selected: store.gender === '2' }">
-            <input
-              type="radio"
-              name="gender"
-              value="2"
-              :checked="store.gender === '2'"
-              @change="store.setGender('2')"
-            />
-            여
-          </label>
-        </fieldset>
+      <form class="quote-cta" aria-label="보험료 확인 입력 영역" @submit.prevent="submit">
+        <p class="discount-copy">
+          <img src="/fcare-discount-icon.png" alt="" />
+          오프라인 상품 대비 <strong>저렴한 보험료</strong>로 가입해 보세요!
+        </p>
 
-        <fieldset class="gender-field">
-          <legend>보험료 구간</legend>
-          <label :class="{ selected: store.payType === 'LOW' }">
+        <div class="quick-input-row">
+          <label class="birth-line">
+            <span class="sr-only">생년월일</span>
             <input
-              type="radio"
-              name="payType"
-              value="LOW"
-              :checked="store.payType === 'LOW'"
-              @change="store.setPayType('LOW')"
+              :value="store.birth"
+              inputmode="numeric"
+              maxlength="8"
+              aria-label="생년월일 8자리"
+              placeholder="생년월일 입력"
+              @input="store.setBirth(($event.target as HTMLInputElement).value)"
             />
-            낮은 보험료
           </label>
-          <label :class="{ selected: store.payType === 'MID' }">
-            <input
-              type="radio"
-              name="payType"
-              value="MID"
-              :checked="store.payType === 'MID'"
-              @change="store.setPayType('MID')"
-            />
-            적정 보험료
-          </label>
-          <label :class="{ selected: store.payType === 'HIGH' }">
-            <input
-              type="radio"
-              name="payType"
-              value="HIGH"
-              :checked="store.payType === 'HIGH'"
-              @change="store.setPayType('HIGH')"
-            />
-            높은 보험료
-          </label>
-        </fieldset>
 
-        <fieldset class="gender-field">
-          <legend>집중 보장</legend>
-          <label :class="{ selected: store.focusType === 'CANCER' }">
-            <input
-              type="radio"
-              name="focusType"
-              value="CANCER"
-              :checked="store.focusType === 'CANCER'"
-              @change="store.setFocusType('CANCER')"
-            />
-            암
-          </label>
-          <label :class="{ selected: store.focusType === 'BRAIN_HEART' }">
-            <input
-              type="radio"
-              name="focusType"
-              value="BRAIN_HEART"
-              :checked="store.focusType === 'BRAIN_HEART'"
-              @change="store.setFocusType('BRAIN_HEART')"
-            />
-            뇌·심장
-          </label>
-          <label :class="{ selected: store.focusType === 'CARE' }">
-            <input
-              type="radio"
-              name="focusType"
-              value="CARE"
-              :checked="store.focusType === 'CARE'"
-              @change="store.setFocusType('CARE')"
-            />
-            케어
-          </label>
-          <label :class="{ selected: store.focusType === 'BALANCED' }">
-            <input
-              type="radio"
-              name="focusType"
-              value="BALANCED"
-              :checked="store.focusType === 'BALANCED'"
-              @change="store.setFocusType('BALANCED')"
-            />
-            균형
-          </label>
-        </fieldset>
-
-        <div class="meta-line">
-          <span>보험나이</span>
-          <strong>{{ store.insuranceAge ?? '-' }}세</strong>
+          <div class="gender-buttons" role="group" aria-label="성별 선택">
+            <button
+              type="button"
+              :class="{ selected: store.gender === '1' }"
+              @click="store.setGender('1')"
+            >
+              남
+            </button>
+            <button
+              type="button"
+              :class="{ selected: store.gender === '2' }"
+              @click="store.setGender('2')"
+            >
+              여
+            </button>
+          </div>
         </div>
 
         <p v-if="store.errorMessage" class="error-message">{{ store.errorMessage }}</p>
 
-        <button class="primary-action" type="submit" :disabled="store.loading">
-          {{ store.loading ? '추천안 계산 중' : '보험료 확인하기' }}
-        </button>
+        <div class="quote-actions">
+          <button type="button" class="ask-button">부담없이 물어보기</button>
+          <button type="submit" class="quote-button" :disabled="store.loading">
+            보험료 확인하기
+          </button>
+        </div>
+
+        <p class="withdraw-copy">가입 후 30일까지 청약 철회 할 수 있어요</p>
       </form>
-    </section>
+    </div>
+
+    <FcareStepModal />
 
     <FcareRecommendationModal
       :open="store.isRecoOpen"
       :plans="store.plans"
+      @back="store.backToFocus"
       @close="store.closeReco"
       @select="store.selectPlan"
     />
-
-    <div v-if="store.loading" class="calc-loading" role="status" aria-live="polite">
-      <div class="calc-loading-box">
-        <p>운영 API로 추천 설계를 계산 중입니다</p>
-        <strong>DB 추천 2건</strong>
-        <div class="loading-bar" aria-hidden="true">
-          <span></span>
-        </div>
-      </div>
-    </div>
   </main>
 </template>

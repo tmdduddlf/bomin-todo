@@ -186,3 +186,6 @@
 - DB 조회 결과는 기존 보험료 계산 API의 `productType/treatyList` 입력으로 변환한다.
 - `samsung-fcare-calculator` 프런트는 프런트 하드코딩 추천 3건을 만들지 않고, `/recommend-api/api/recommend/plans/search`의 DB 추천 planNo 1·2를 single 계산 입력 2건으로 변환한다.
 - DB 추천 특약의 `treatyCode`는 LT seed 결과의 특약코드와 매칭하고, productCalc 요청에는 seed의 기존 특약 식별값과 DB `joinAmount`를 사용한다.
+- `samsung-fcare-calculator` 상품 첫 화면은 프로토타입과 같은 모바일 상품 이미지와 하단 생년월일/성별 입력 영역으로 구성한다.
+- 보험료 구간은 하단 시트에서 선택하며 선택 즉시 집중 보장 단계로 이동하고, 집중 보장을 선택하면 별도 시작 버튼 없이 추천 계산을 시작한다.
+- 추천 계산 중에는 같은 하단 시트에 AI 분석 상태를 표시하고, 완료 후 추천 2건·비교 안내·상세설계·셀프설계 연결을 제공한다.
